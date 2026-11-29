@@ -59,3 +59,13 @@ Chat with Blobby properly, backed by an AI model, rather than only pressing butt
 - **Added:** 2026-11-29
 
 Add a button on each row in the reviewed list to return just that email to the Inbox, instead of undoing a whole batch.
+
+### B-005 — Hide the bubbles around Blobby until clicked or focused
+
+- **Status:** 💡 idea (2026-11-29)
+- **Slug:** hide-orbit-bubbles
+- **Kind:** improvement
+- **Area:** Orbit UI
+- **Added:** 2026-11-29
+
+Gary wants the round buttons that encircle Blobby to be hidden by default. They should only appear when he clicks Blobby or when Blobby has focus, so the desktop stays uncluttered.

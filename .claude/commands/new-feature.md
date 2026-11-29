@@ -82,11 +82,15 @@ Spawn the **plan-reviewer** subagent (`.claude/agents/plan-reviewer.md`) on
 `plan.md`. It writes `plans/<slug>/review-N.md` and ends with a verdict line:
 `VERDICT: APPROVED` or `VERDICT: GAPS`.
 
-- On `GAPS`: spawn the planner again, pointing it at the latest `review-N.md`,
-  and telling it to revise `plan.md` (not start over) and add a "Changes from
-  review N" section. Then review again.
-- **Maximum 3 review rounds.** If gaps remain after round 3, stop looping and
-  tell the owner exactly what is still open; let them decide.
+- The reviewer looks only for **high-level issues**: a missing or contradicted
+  requirement, a wrong approach, or a serious risk. Never petty ones (wording,
+  style, formatting, minor detail).
+- Aim for **one review**. On `GAPS`: spawn the planner again, pointing it at
+  `review-1.md`, telling it to revise `plan.md` (not start over) and add a short
+  "Changes from review 1" section. A second review is allowed only to check
+  those fixes.
+- **Maximum 2 reviews, ever.** If gaps remain after review 2, stop and tell the
+  owner exactly what is still open; let them decide.
 - If a gap can only be settled by the owner (a missing decision, not a missing
   detail), handle it as a clarification (see above): ask the owner, record the
   answer in `questions-and-answers.md`, then send it back to the planner.
@@ -115,12 +119,15 @@ on the approved plan. It writes `plans/<slug>/tickets.md`.
 plans/<slug>/
   questions-and-answers.md   interview record
   plan.md                    current plan
-  review-1.md, review-2.md   reviewer findings, one per round
+  review-1.md, review-2.md   reviewer findings (2 at most)
   tickets.md                 executable tickets for the build step
 ```
 
 ## Rules
 
+- **Keep every document concise and clear.** Short sentences, plain words, no
+  filler, no repeating what another file already says. Every plan, review and
+  ticket file should be easy to skim in a couple of minutes.
 - Planning only: no changes to app code, workflows or releases.
 - Subagents get the slug and file paths, not your paraphrase of the plan; they
   read the files themselves.

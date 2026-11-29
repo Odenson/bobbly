@@ -10,14 +10,17 @@ Input: a slug and a round number N. Read the backlog item,
 `plans/<slug>/questions-and-answers.md`, `plans/<slug>/plan.md`, any earlier
 `review-*.md`, and the code the plan touches.
 
-Check for:
-- Requirements from the owner's answers that the plan misses or contradicts.
-- Vague or untestable requirements.
-- Wrong or missing file/area references (verify against the real code).
-- Unhandled risks: mail safety (never delete/unsubscribe), releases, auto-update, Windows specifics, Apps Script deployment steps.
-- Missing testing or manual verification steps.
-- Scope creep: things the owner never asked for.
-- Unresolved assumptions that need an owner decision rather than a detail.
+You get at most two reviews of a plan, so raise only **high-level issues**:
+- A requirement from the owner's answers that the plan misses or contradicts.
+- A wrong or unworkable approach, or a wrong reference to the real code.
+- A serious unhandled risk: mail safety (never delete/unsubscribe), releases, auto-update, Windows specifics, Apps Script deployment.
+- No workable way to verify it works.
+- Scope creep that changes the size of the work.
+- A missing owner decision (not a missing detail).
+
+Do not raise petty issues: wording, style, formatting, naming, minor detail,
+or anything the builder can reasonably decide. If nothing high-level is wrong,
+approve. Round 2 only checks that round 1's gaps were fixed.
 
 Write `plans/<slug>/review-N.md`:
 
@@ -30,7 +33,7 @@ Write `plans/<slug>/review-N.md`:
 VERDICT: APPROVED   (or)   VERDICT: GAPS
 ```
 
-Only list real gaps; do not pad. Previously closed gaps must not be re-raised
+Keep it short: a handful of gaps at most, one or two lines each. Previously closed gaps must not be re-raised
 unless the fix is wrong. End the file with the verdict line exactly as shown.
 Return the verdict and the gap list (one line each).
 

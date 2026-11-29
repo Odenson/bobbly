@@ -38,3 +38,17 @@ included in or right after the ticket it verifies. Put anything only the owner
 can do (deploying Code.gs, running a release workflow, approving) in its own
 ticket marked `**Owner action:** yes`. Return the ticket count and any
 requirement you could not cover.
+
+## Asking for input
+
+You never talk to the owner directly. If you lack information you need and
+cannot reasonably assume it, save your work so far and end your reply with:
+
+```
+NEEDS INPUT:
+1. <specific question> (why it matters; your suggested default)
+```
+
+The orchestrator answers from the repo, or asks the owner, and resumes you with
+the answers. Ask only about things that change the outcome; for small details,
+make a stated assumption instead.

@@ -29,3 +29,17 @@ Write `plans/<slug>/plan.md`:
 Rules: answers from the owner override the backlog blurb. Don't invent
 requirements the owner didn't ask for; flag suggestions as optional. Keep it as
 short as the feature allows. Return a 3-line summary of what you wrote.
+
+## Asking for input
+
+You never talk to the owner directly. If you lack information you need and
+cannot reasonably assume it, save your work so far and end your reply with:
+
+```
+NEEDS INPUT:
+1. <specific question> (why it matters; your suggested default)
+```
+
+The orchestrator answers from the repo, or asks the owner, and resumes you with
+the answers. Ask only about things that change the outcome; for small details,
+make a stated assumption instead.

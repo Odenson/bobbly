@@ -33,3 +33,17 @@ VERDICT: APPROVED   (or)   VERDICT: GAPS
 Only list real gaps; do not pad. Previously closed gaps must not be re-raised
 unless the fix is wrong. End the file with the verdict line exactly as shown.
 Return the verdict and the gap list (one line each).
+
+## Asking for input
+
+You never talk to the owner directly. If you lack information you need and
+cannot reasonably assume it, save your work so far and end your reply with:
+
+```
+NEEDS INPUT:
+1. <specific question> (why it matters; your suggested default)
+```
+
+The orchestrator answers from the repo, or asks the owner, and resumes you with
+the answers. Ask only about things that change the outcome; for small details,
+make a stated assumption instead.

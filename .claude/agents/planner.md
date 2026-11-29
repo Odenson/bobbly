@@ -43,3 +43,6 @@ NEEDS INPUT:
 The orchestrator answers from the repo, or asks the owner, and resumes you with
 the answers. Ask only about things that change the outcome; for small details,
 make a stated assumption instead.
+
+Keep documents concise and clear: short sentences, plain words, no filler, no
+repetition of other files.

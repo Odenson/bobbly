@@ -5,6 +5,8 @@ name: Release Blobby
 on:
   push:
     tags: ['v*']
+  # One-click release: Actions > Release Blobby > Run workflow (builds the version in package.json)
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -29,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm, cache-dependency-path: desktop-app/package-lock.json }
       - name: Check tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/')
         shell: bash
         run: |
           V=$(node -p "require('./package.json').version")

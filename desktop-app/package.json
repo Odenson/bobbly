@@ -46,7 +46,8 @@
       {
         "provider": "github",
         "owner": "Odenson",
-        "repo": "bobbly"
+        "repo": "bobbly",
+        "releaseType": "release"
       }
     ]
   },

@@ -46,6 +46,30 @@ Backlog item: B-NNN · Interviewed: <date>
 Record answers exactly as given; do not invent answers the owner didn't give.
 Mark anything left open as `**Answer:** (open — assumed: …)`.
 
+## Questions from the subagents (applies to steps 3–5)
+
+Every subagent may stop and ask for input instead of guessing. When a subagent
+needs clarity it ends its reply with a block starting `NEEDS INPUT:` and a
+numbered list of questions (it must still save any work done so far). Subagents
+never talk to the owner; only you do.
+
+When a reply contains `NEEDS INPUT:`:
+
+1. **Try to answer it yourself** from the backlog item, `questions-and-answers.md`,
+   the code, docs and plans already in the repo. If you can, resume that same
+   subagent with the answers (spawn it again with the questions and your answers
+   quoted), and append them to `questions-and-answers.md` under
+   `## Clarifications` marked `(answered by orchestrator, from <source>)`.
+2. **If you cannot answer with confidence, ask the owner.** Batch the open
+   questions, give a recommended answer for each, and say which agent asked and
+   why it matters. Append the owner's answers to `questions-and-answers.md`
+   under `## Clarifications` marked `(answered by owner)`, then resume the agent.
+3. Don't pass the owner's raw words as new requirements unrecorded: everything
+   that changes a plan goes in the Q&A file first.
+4. If the same agent asks again after being answered, treat it as a signal the
+   plan is unclear; summarise for the owner rather than looping. Maximum 2
+   clarification rounds per agent per step.
+
 ## 3. Plan
 
 Spawn the **planner** subagent (`.claude/agents/planner.md`). Tell it the
@@ -64,8 +88,8 @@ Spawn the **plan-reviewer** subagent (`.claude/agents/plan-reviewer.md`) on
 - **Maximum 3 review rounds.** If gaps remain after round 3, stop looping and
   tell the owner exactly what is still open; let them decide.
 - If a gap can only be settled by the owner (a missing decision, not a missing
-  detail), ask the owner, append the question and answer to
-  `questions-and-answers.md`, then send it back to the planner.
+  detail), handle it as a clarification (see above): ask the owner, record the
+  answer in `questions-and-answers.md`, then send it back to the planner.
 
 ## 5. Tickets
 

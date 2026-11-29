@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.zip
+*.exe
+# Your real Apps Script link and secret live only in Google and in Blobby's settings, never here.
+.env
+*.local

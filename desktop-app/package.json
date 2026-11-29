@@ -1,0 +1,60 @@
+{
+  "name": "blobby",
+  "version": "1.0.0",
+  "description": "Blobby, a little desktop helper that sorts Gmail using rules (no AI).",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "release": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "author": "Gary",
+  "build": {
+    "appId": "com.gary.blobby",
+    "productName": "Blobby",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "panel.html",
+      "panel.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Blobby",
+      "artifactName": "Blobby-Setup-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Odenson",
+        "repo": "bobbly"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Odenson/bobbly.git"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  }
+}

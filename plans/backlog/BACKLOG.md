@@ -69,3 +69,13 @@ Add a button on each row in the reviewed list to return just that email to the I
 - **Added:** 2026-11-29
 
 Gary wants the round buttons that encircle Blobby to be hidden by default. They should only appear when he clicks Blobby or when Blobby has focus, so the desktop stays uncluttered.
+
+### B-006 — Workflows use actions on the deprecated Node.js 20
+
+- **Status:** 💡 idea (2026-11-29)
+- **Slug:** workflow-node-update
+- **Kind:** bug
+- **Area:** releases
+- **Added:** 2026-11-29
+
+GitHub shows a warning on the Release Blobby workflow, and probably the test workflow too: "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4." The workflows should be moved to action versions that support the newer Node.js so the warning goes away and releases don't break later.

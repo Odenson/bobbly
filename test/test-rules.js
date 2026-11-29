@@ -1,0 +1,58 @@
+// Run: node test-rules.js   (loads Code.gs with stubbed Google globals)
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const code = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8');
+const ctx = {}; vm.createContext(ctx); vm.runInContext(code, ctx);
+const classify = ctx.classify;
+let fail = 0;
+function t(from, subject, expect, extra) {
+  const r = classify(Object.assign({ from, subject }, extra || {}));
+  const ok = r.action === expect;
+  if (!ok) fail++;
+  console.log((ok ? 'ok   ' : 'FAIL ') + from + ' | ' + subject + ' -> ' + r.action + ' (' + r.rule + ') expected ' + expect);
+}
+// from the 26 Oct log
+t('Temu <x@temuemail.com>', 'AU$17.91 pending', 'junk');
+t('Woolworths <a@woolworths.com.au>', 'Hundreds of ways to save this week', 'junk');
+t('Uber <a@uber.com>', '50% off your next 5 trips', 'junk');
+t('Uber <a@uber.com>', 'Your Saturday trip receipt', 'keep');
+t('Medibank <a@marketing.medibank.com.au>', 'want to earn double Live Better Rewards points?', 'junk');
+t('Medibank <a@marketing.medibank.com.au>', "We're updating our Live Better Rewards T&Cs", 'keep');
+t('LinkedIn <a@linkedin.com>', 'Avinash wants to join your network', 'junk');
+t('SSAA <a@ssaa.org.au>', 'Newsletter', 'subs');
+t('Medium <a@medium.com>', 'Daily Digest', 'subs');
+t('SBS <a@sbs.com.au>', 'Sport', 'junk');
+t('Amazon <a@amazon.com.au>', 'Your order has shipped', 'orders');
+t('Amazon <a@amazon.com.au>', 'Deals you will love', 'junk');
+t('Amazon Music <a@amazonmusic.com>', 'New releases', 'junk');
+t('Temu <orders@order.temu.com>', 'Your parcel is on the way', 'orders');
+t('AusPost <a@notifications.auspost.com.au>', 'Parcel update', 'orders');
+t('iiNet <a@iinet.net.au>', 'Your tax invoice', 'keep');
+t('AGL <a@agl.com.au>', 'Your bill is ready', 'keep');
+t('AGL <a@members.agl.com.au>', 'Switch to AGL mobile', 'junk');
+t('AGL <a@members.agl.com.au>', 'Your account is overdue', 'keep');
+t('CBA <a@cba.com.au>', 'Alert', 'keep');
+t('Google <a@accounts.google.com>', 'Security alert', 'keep');
+t('Dan <a@dansnews.com.au>', 'Weekend deals', 'junk');
+t('Dan <a@verify.danmurphys.com.au>', 'Your delivery code', 'keep');
+t('PayPal <service@paypal.com.au>', 'Account notice', 'keep');
+t('PayPal <a@news.paypal.com>', 'Send money fast', 'junk');
+t('CEX <a@cex.io>', 'Weekly update', 'keep');
+t('NT <a@nt.gov.au>', 'Permit', 'keep');
+t('Council <a@whittlesea.vic.gov.au>', 'Rates', 'keep');
+t('Booking <a@booking.com>', 'You have a message from TocToc Suites', 'keep');
+t('Booking <a@booking.com>', 'Genius deals just for you', 'junk');
+t('Booking <a@booking.com>', 'Something odd', 'review');
+t('Gemini <google-gemini-noreply@google.com>', 'Gemini update', 'junk');
+t('Calendar <calendar-notification@google.com>', 'Agenda for today', 'review');
+t('Alerts <googlealerts-noreply@google.com>', 'Google Alert', 'subs');
+t('WV <a@worldvision.com.au>', 'Stories of hope', 'subs');
+t('WV <a@worldvision.com.au>', 'Your sponsorship account', 'review');
+t('Random <a@unknown-shop.com>', 'Big sale', 'junk', { promo: true });
+t('Medibank <a@medibank.com.au>', 'Something', 'review', { promo: true });
+t('Friend <matis.febb@gmail.com>', 'Dinner?', 'keep');
+t('Bob <bob@example.com>', 'Hi Gary', 'keep', { replied: true });
+t('Bob <bob@example.com>', 'Hi Gary', 'keep');
+t('News <n@unknown-news.com>', 'Weekly', 'review', { bulk: true });
+t('Boss <a@sbs.com.au>', 'x', 'keep', { starred: true });
+console.log(fail ? fail + ' FAILED' : 'all passed');
+process.exit(fail ? 1 : 0);

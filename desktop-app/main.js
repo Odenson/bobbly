@@ -1,0 +1,142 @@
+const { app, BrowserWindow, ipcMain, screen, shell } = require('electron');
+const fs = require('fs');
+const path = require('path');
+
+const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
+function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')); } catch (e) { return {}; } }
+
+const BW = 300, BH = 300, PW = 700;
+let win, panel, busy = false, lastView = null;
+const prefs = { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false };
+
+function createWindows() {
+  const wa = screen.getPrimaryDisplay().workArea;
+  win = new BrowserWindow({
+    width: BW, height: BH, x: wa.x + wa.width - BW - 20, y: wa.y + wa.height - BH - 10,
+    frame: false, transparent: true, resizable: false, alwaysOnTop: true, hasShadow: false, webPreferences: prefs
+  });
+  win.setAlwaysOnTop(true, 'floating');
+  win.loadFile('index.html');
+  panel = new BrowserWindow({
+    width: PW, height: 600, show: false, frame: false, transparent: true, resizable: false,
+    alwaysOnTop: true, skipTaskbar: true, hasShadow: false, webPreferences: prefs
+  });
+  panel.setAlwaysOnTop(true, 'floating');
+  panel.loadFile('panel.html');
+  panel.webContents.once('did-finish-load', () => {
+    if (!readCfg().url) {
+      toPanel({ type: 'settings', cfg: {}, first: true });
+      mood('idle', 'Hi Gary! Paste your web app link and secret to get started.');
+    }
+  });
+}
+
+function placePanel() {
+  const b = win.getBounds();
+  const wa = screen.getDisplayMatching(b).workArea;
+  const h = Math.min(780, wa.height - 40);
+  let x = b.x - PW - 6;
+  if (x < wa.x) x = b.x + b.width + 6;
+  panel.setBounds({ x, y: wa.y + Math.round((wa.height - h) / 2), width: PW, height: h });
+}
+function toPanel(v) { lastView = v; panel.webContents.send('view', v); placePanel(); panel.show(); }
+function mood(m, msg) { if (win && !win.isDestroyed()) win.webContents.send('mood', { mood: m, msg }); }
+
+// Only these actions are ever sent to the script. Nothing here can delete or send mail.
+const ACTIONS = ['status', 'preview', 'sort', 'undo', 'changes'];
+async function callApi(action) {
+  const cfg = readCfg();
+  if (!ACTIONS.includes(action)) return { error: 'Unknown action' };
+  if (!cfg.url || !cfg.token) return { error: 'Open settings (the gear) and add the web app link and secret first.' };
+  try {
+    const u = new URL(cfg.url);
+    if (u.protocol !== 'https:' || u.hostname !== 'script.google.com') return { error: 'The link must be a script.google.com web app link.' };
+    u.searchParams.set('action', action);
+    u.searchParams.set('token', cfg.token);
+    const res = await fetch(u, { signal: AbortSignal.timeout(300000) });
+    const text = await res.text();
+    try { return JSON.parse(text); } catch (e) { return { error: 'Google did not return data. Check the web app is deployed for "Anyone".' }; }
+  } catch (err) {
+    return { error: 'Could not reach Google: ' + (err && err.message || err) };
+  }
+}
+
+async function work(action, thinking, panelText) {
+  busy = true; mood('thinking', thinking); toPanel({ type: 'working', text: panelText });
+  const r = await callApi(action);
+  busy = false;
+  if (!r || r.error) { const m = (r && r.error) || 'Something went wrong.'; mood('oops', m); toPanel({ type: 'error', text: m }); return null; }
+  return r;
+}
+
+async function cmd(name) {
+  if (busy) return;
+  if (name === 'settings') { toPanel({ type: 'settings', cfg: readCfg() }); return; }
+  if (name === 'preview' || name === 'sort') {
+    const r = await work('preview', 'Having a look. Nothing will change.', 'Looking through your inbox...');
+    if (!r) return;
+    mood('idle', r.wouldMove ? `I'd sort ${r.wouldMove} of ${r.scanned}. Nothing has moved.` : 'Nothing to sort right now!');
+    toPanel({ type: 'preview', data: r, intent: name });
+  } else if (name === 'sort-run') {
+    const r = await work('sort', 'Sorting...', 'Sorting your emails...');
+    if (!r) return;
+    mood('happy', `Done! Sorted ${r.moved} emails.`);
+    toPanel({ type: 'sorted', data: r });
+  } else if (name === 'log') {
+    const r = await work('changes', 'Fetching my notes...', 'Loading the move log...');
+    if (!r) return;
+    mood('idle', 'Here is what I have sorted.');
+    toPanel({ type: 'log', data: r });
+  } else if (name === 'undo') {
+    const r = await work('undo', 'Putting them back...', 'Putting the last batch back...');
+    if (!r) return;
+    mood('idle', r.restored ? `Put ${r.restored} emails back in your inbox.` : (r.note || 'Nothing to undo.'));
+    await cmd('log');
+  }
+}
+
+ipcMain.on('cmd', (_e, name) => { if (typeof name === 'string') cmd(name); });
+ipcMain.handle('cfg:get', () => readCfg());
+ipcMain.handle('cfg:set', (_e, cfg) => {
+  fs.mkdirSync(path.dirname(cfgFile()), { recursive: true });
+  fs.writeFileSync(cfgFile(), JSON.stringify({ url: String(cfg.url || '').trim(), token: String(cfg.token || '').trim() }));
+  panel.hide(); mood('happy', 'Saved! Try the eye button.');
+  return true;
+});
+ipcMain.on('blobby:toggle', () => {
+  if (panel.isVisible()) panel.hide();
+  else if (lastView) { placePanel(); panel.show(); }
+  else mood('happy', 'Hi Gary! Try the buttons around me.');
+});
+ipcMain.on('panel:close', () => panel.hide());
+ipcMain.on('win:ignore', (_e, ignore) => { if (win) win.setIgnoreMouseEvents(!!ignore, { forward: true }); });
+ipcMain.on('win:moveBy', (_e, dx, dy) => {
+  if (!win) return;
+  const b = win.getBounds();
+  win.setBounds({ x: b.x + Math.round(dx), y: b.y + Math.round(dy), width: b.width, height: b.height });
+  if (panel.isVisible()) placePanel();
+});
+// Opens one Gmail link in the normal browser. Nothing else can be opened.
+ipcMain.on('open:mail', (_e, url) => {
+  if (typeof url === 'string' && url.startsWith('https://mail.google.com/mail/u/')) shell.openExternal(url);
+});
+ipcMain.on('win:minimize', () => { win && win.minimize(); panel && panel.hide(); });
+ipcMain.on('win:quit', () => app.quit());
+
+// Auto-update: only in the installed app (not when started with Start-Blobby.bat).
+// Looks at GitHub Releases, downloads quietly, and installs when Blobby is next closed.
+function setupAutoUpdate() {
+  if (!app.isPackaged) return;
+  let autoUpdater;
+  try { ({ autoUpdater } = require('electron-updater')); } catch (e) { return; }
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('update-available', (i) => mood('idle', `A new version (${i.version}) is downloading.`));
+  autoUpdater.on('update-downloaded', (i) => mood('happy', `Version ${i.version} is ready. It installs when you next close me.`));
+  autoUpdater.on('error', () => {});
+  autoUpdater.checkForUpdates().catch(() => {});
+  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 60 * 60 * 1000);
+}
+
+app.whenReady().then(() => { createWindows(); setupAutoUpdate(); });
+app.on('window-all-closed', () => app.quit());

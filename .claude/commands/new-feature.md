@@ -46,7 +46,7 @@ Backlog item: B-NNN · Interviewed: <date>
 Record answers exactly as given; do not invent answers the owner didn't give.
 Mark anything left open as `**Answer:** (open — assumed: …)`.
 
-## Questions from the subagents (applies to steps 3–5)
+## Questions from the subagents (applies to steps 3–6)
 
 Every subagent may stop and ask for input instead of guessing. When a subagent
 needs clarity it ends its reply with a block starting `NEEDS INPUT:` and a
@@ -76,10 +76,22 @@ Spawn the **planner** subagent (`.claude/agents/planner.md`). Tell it the
 slug and that it must read the backlog item and
 `plans/<slug>/questions-and-answers.md`. It writes `plans/<slug>/plan.md`.
 
-## 4. Review loop
+## 4. Requirement changes
+
+Spawn the **requirements-manager** subagent
+(`.claude/agents/requirements-manager.md`). It compares the plan with
+`docs/requirements.md` and writes `plans/<slug>/requirements-changes.md`: each
+requirement to add, change or delete. It does not edit the core file; the build
+step applies the changes with the code.
+
+If any core document (`docs/architecture.md`, `docs/ui-design.md`,
+`docs/requirements.md`) is missing, tell the owner once, carry on, and note it
+in `plan.md`. Creating them from the current code is a good first piece of work.
+
+## 5. Review loop
 
 Spawn the **plan-reviewer** subagent (`.claude/agents/plan-reviewer.md`) on
-`plan.md`. It writes `plans/<slug>/review-N.md` and ends with a verdict line:
+`plan.md` and `requirements-changes.md`. It writes `plans/<slug>/review-N.md` and ends with a verdict line:
 `VERDICT: APPROVED` or `VERDICT: GAPS`.
 
 - The reviewer looks only for **high-level issues**: a missing or contradicted
@@ -87,7 +99,8 @@ Spawn the **plan-reviewer** subagent (`.claude/agents/plan-reviewer.md`) on
   style, formatting, minor detail).
 - Aim for **one review**. On `GAPS`: spawn the planner again, pointing it at
   `review-1.md`, telling it to revise `plan.md` (not start over) and add a short
-  "Changes from review 1" section. A second review is allowed only to check
+  "Changes from review 1" section. If the gaps touch requirements, run the
+  requirements manager again too. A second review is allowed only to check
   those fixes.
 - **Maximum 2 reviews, ever.** If gaps remain after review 2, stop and tell the
   owner exactly what is still open; let them decide.
@@ -95,12 +108,13 @@ Spawn the **plan-reviewer** subagent (`.claude/agents/plan-reviewer.md`) on
   detail), handle it as a clarification (see above): ask the owner, record the
   answer in `questions-and-answers.md`, then send it back to the planner.
 
-## 5. Tickets
+## 6. Tickets
 
 Spawn the **ticket-breakdown** subagent (`.claude/agents/ticket-breakdown.md`)
-on the approved plan. It writes `plans/<slug>/tickets.md`.
+on the approved plan and requirement changes. It writes `plans/<slug>/tickets.md`,
+including a ticket to apply each core document change.
 
-## 6. Close off
+## 7. Close off
 
 1. Check `tickets.md` exists and every plan requirement maps to at least one
    ticket (the ticket agent includes a coverage table; sanity-check it).
@@ -122,13 +136,14 @@ one commit each time, with a clear message:
 
 - after the interview: `questions-and-answers.md`, plus the backlog status change
 - after each planner run: `plan.md` (first draft, then each revision)
+- after the requirements manager: `requirements-changes.md`
 - after each review: `review-N.md`
 - after tickets: `tickets.md`
 - after any clarification: the updated `questions-and-answers.md`
 - at close off: the backlog change
 
 Before the first commit, if you are on `main`, create and switch to a branch
-`plan/<slug>`. **Commit after each file, but do not push until close off (step 6). Never merge
+`plan/<slug>`. **Commit after each file, but do not push until close off (step 7). Never merge
 or open a PR unless the owner asks.**
 
 ## Folder layout
@@ -137,6 +152,7 @@ or open a PR unless the owner asks.**
 plans/<slug>/
   questions-and-answers.md   interview record
   plan.md                    current plan
+  requirements-changes.md    requirements to add, change or delete
   review-1.md, review-2.md   reviewer findings (2 at most)
   tickets.md                 executable tickets for the build step
 ```

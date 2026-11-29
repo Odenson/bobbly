@@ -110,8 +110,24 @@ on the approved plan. It writes `plans/<slug>/tickets.md`.
    mention `🛠 planning` and `📋 plan complete`, add them.
 4. Tell the owner, briefly: what the plan is (3–5 sentences), how many tickets,
    anything they should look at, and the files in `plans/<slug>/`.
-5. Offer to commit the plan files on a branch. **Never commit or push without
-   being asked.**
+5. Make the final commit (see "Committing" below), then say which branch it is
+   on.
+
+## Committing
+
+Commit plan files **as they are created**, and again whenever a later step
+updates them. Don't wait until the end. Commit only the files you just wrote,
+one commit each time, with a clear message:
+
+- after the interview: `questions-and-answers.md`, plus the backlog status change
+- after each planner run: `plan.md` (first draft, then each revision)
+- after each review: `review-N.md`
+- after tickets: `tickets.md`
+- after any clarification: the updated `questions-and-answers.md`
+- at close off: the backlog change
+
+Before the first commit, if you are on `main`, create and switch to a branch
+`plan/<slug>`. **Commit only; never push or merge unless the owner asks.**
 
 ## Folder layout
 
@@ -128,7 +144,8 @@ plans/<slug>/
 - **Keep every document concise and clear.** Short sentences, plain words, no
   filler, no repeating what another file already says. Every plan, review and
   ticket file should be easy to skim in a couple of minutes.
-- Planning only: no changes to app code, workflows or releases.
+- Planning only: no changes to app code, workflows or releases. The only git
+  action is committing plan files and backlog changes, as described above.
 - Subagents get the slug and file paths, not your paraphrase of the plan; they
   read the files themselves.
 - If anything in the backlog item conflicts with the owner's answers, the

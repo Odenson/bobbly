@@ -110,8 +110,9 @@ on the approved plan. It writes `plans/<slug>/tickets.md`.
    mention `🛠 planning` and `📋 plan complete`, add them.
 4. Tell the owner, briefly: what the plan is (3–5 sentences), how many tickets,
    anything they should look at, and the files in `plans/<slug>/`.
-5. Make the final commit (see "Committing" below), then say which branch it is
-   on.
+5. Make the final commit (see "Committing" below), then **push the branch**
+   (`git push -u origin plan/<slug>`). This is the only push, and only now that
+   the whole orchestration is complete. Say which branch it is on.
 
 ## Committing
 
@@ -127,7 +128,8 @@ one commit each time, with a clear message:
 - at close off: the backlog change
 
 Before the first commit, if you are on `main`, create and switch to a branch
-`plan/<slug>`. **Commit only; never push or merge unless the owner asks.**
+`plan/<slug>`. **Commit after each file, but do not push until close off (step 6). Never merge
+or open a PR unless the owner asks.**
 
 ## Folder layout
 
@@ -145,7 +147,8 @@ plans/<slug>/
   filler, no repeating what another file already says. Every plan, review and
   ticket file should be easy to skim in a couple of minutes.
 - Planning only: no changes to app code, workflows or releases. The only git
-  action is committing plan files and backlog changes, as described above.
+  actions are committing plan files and backlog changes as they are written,
+  and one push at the end, as described above.
 - Subagents get the slug and file paths, not your paraphrase of the plan; they
   read the files themselves.
 - If anything in the backlog item conflicts with the owner's answers, the

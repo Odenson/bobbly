@@ -8,7 +8,7 @@ to; items are listed and prioritised later.
 ```
 ### B-NNN — <title>
 
-- **Status:** 💡 idea (YYYY-MM-DD)
+- **Status:** 💡 idea (YYYY-MM-DD)   (later: 🛠 planning, 📋 plan complete — set by /new-feature)
 - **Slug:** kebab-case-folder-name
 - **Kind:** bug | feature | improvement
 - **Area:** Orbit UI | side sheet | sorting rules | Code.gs | releases | ...

@@ -79,3 +79,13 @@ Gary wants the round buttons that encircle Blobby to be hidden by default. They 
 - **Added:** 2026-11-29
 
 GitHub shows a warning on the Release Blobby workflow, and probably the test workflow too: "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4." The workflows should be moved to action versions that support the newer Node.js so the warning goes away and releases don't break later.
+
+### B-007 — Show the secret in Blobby settings and clearer token errors
+
+- **Status:** 💡 idea (2026-11-29)
+- **Slug:** show-secret-setting
+- **Kind:** improvement
+- **Area:** side sheet
+- **Added:** 2026-11-29
+
+The secret box in settings is masked, so Gary can't check that what he pasted matches the secret in Code.gs. Add a "Show" checkbox next to the field. Also make the error clearer, telling a missing secret apart from a wrong one.

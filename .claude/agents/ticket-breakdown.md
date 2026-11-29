@@ -8,7 +8,7 @@ You break an approved Blobby feature plan into tickets that a later build step
 can execute one at a time, each by an agent with no memory of the plan
 discussion.
 
-Input: a slug. Read `plans/<slug>/plan.md` (and the Q&A for context) and check
+Input: a slug. Read `plans/<slug>/plan.md`, `plans/<slug>/requirements-changes.md` (and the Q&A for context) and check
 the code paths it names.
 
 Write `plans/<slug>/tickets.md`:
@@ -32,7 +32,7 @@ Plan: plans/<slug>/plan.md
 - **Done when:** observable checks (tests to run/add, behaviour to see)
 ```
 
-Rules: each ticket small (one sitting, ideally one commit), ordered so
+Rules: add a ticket to apply each core document change (including each requirement change) and make tickets cite the REQ IDs they satisfy; each ticket small (one sitting, ideally one commit), ordered so
 dependencies come first, every requirement covered at least once, test work
 included in or right after the ticket it verifies. Put anything only the owner
 can do (deploying Code.gs, running a release workflow, approving) in its own

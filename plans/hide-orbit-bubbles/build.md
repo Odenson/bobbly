@@ -16,3 +16,10 @@ Plan: plans/hide-orbit-bubbles/
 - Deviations: none. Test change: none; `test-orbit.js` (already present) passes. All tests in `test/` pass.
 - Check: real focus, paint, fade and click-through are manual only (T-05). T-04 workflow and traceability edits are not part of this change.
 
+
+### 2026-11-30 — Dev-lead code sanity review (G1: T-03, T-04)
+- Diff (`desktop-app`, `test`, `.github`) touches only UI files, one test and two workflow lines. No `main.js`, `preload.js`, `Code.gs` or IPC change (R10 holds). No safety-sensitive code or secrets.
+- Code matches the tech spec: `show-orbit` on `body`, hidden `.orb` with delayed `visibility`, `catches`/`syncIgnore`/`setOrbit`, `tipShown`, focus/blur/mousedown/focusin/keydown wiring, `svg:focus-visible` rules, `onMood` untouched. No deviations to log.
+- All 8 tests in `test/` pass; `test-orbit.js` is in both workflows.
+- Open, not blocking: T-01, T-02, `docs/test-traceability.md` and the `architecture.md` phrase are still pending (docs step). T-05 manual check by Gary pending. Greeting text in `main.js` is slightly off while buttons are hidden (spec Limits).
+- Verdict: OK.

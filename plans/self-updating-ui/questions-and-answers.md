@@ -12,3 +12,7 @@ Backlog item: B-001 · Interviewed: 2026-11-30
 ## Q3. What if the downloaded UI is missing, broken or fails its fingerprint check?
 **Recommended:** Use built-in UI and tell me
 **Answer:** Use the built-in UI and tell me (message in Blobby's bubble).
+
+## Q4. How should the installed app itself update?
+**Recommended:** Check at start, Restart button
+**Answer:** Check at every start (and every few hours); show a "Restart to update" button when an update is ready.

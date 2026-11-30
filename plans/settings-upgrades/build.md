@@ -8,7 +8,7 @@ Branch note: work is on `claude/project-thread-4oekil` (the branch this session 
 |---|---|---|---|
 | G1 | T-06, T-07, T-08, T-12 | App side: apiLevel 3, versions and check-now IPC, preload, version bump. Tests share test-main-ui.js. | done |
 | G2 | T-09, T-10 | Settings panel UI (Show checkbox, versions, check button) all in showSettings. | done |
-| G3 | T-11 | Code.gs token messages, separate file and test. | pending |
+| G3 | T-11 | Code.gs token messages, separate file and test. | done |
 | Docs | T-01–T-05, T-13 | Core documents; applied in step 8 (requirements manager, dev, testing lead). | pending |
 | Owner | T-15–T-17 | Owner actions after merge. | not built by Claude |
 
@@ -30,3 +30,9 @@ T-14 (full test run) is step 8.
 - `panel.html`: small styles only (Show row, version lines, status). CSP and scripts unchanged.
 - `test-panel-settings.js` added to `test.yml` and `publish-ui.yml` after `test-orbit.js`.
 - Review (2026-11-30, G2 sanity check): OK. `panel.js` matches T-09/T-10: secret built `password` and Show unchecked on each call, `onchange` property handlers only, feature detection per function, status updated in place (typed text kept), exact status strings, throw and unknown status give the failure text, Save unchanged. `panel.html`: CSS only; CSP and script tag untouched (REQ-065 holds: no inline script, handler attribute or external URL). Workflows run the new suite in both files. The `busy` text differs from the spec ("keep Checking...") but follows the logged owner answer in questions-and-answers.md; tech-spec.md still says the old thing, so fix it in the as-built pass. Later: version lines render async into a detached node if Settings is reopened fast (harmless). Tests were read, not run.
+
+### 2026-11-30 G3 (T-11)
+- `doGet` in `Code.gs` now checks in order: placeholder secret, then missing/empty token (`!p.token`), then `p.token !== CONFIG.SECRET`. Wording is exact from T-11. Order means the placeholder case wins even if a token is sent. Access check stays strict `!==`.
+- `scriptVersion` is still set on every reply; `SCRIPT_VERSION` stays 1. Replies never include the secret or the token.
+- Deviation: T-11 says keep the `ACTIONS` allow-list, but `Code.gs` has none (action dispatch is an if/else chain with `status_` as default). Nothing changed there. Risk: none new.
+- Follow-up: owner must redeploy Code.gs (T-16) for the new messages to appear.

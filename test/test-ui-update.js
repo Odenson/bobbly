@@ -327,6 +327,47 @@ t('REQ-055 pickUiDir uses an older good cache when the newest is bad', () => {
   eq(U.pickUiDir({ userDataDir: ud, builtinDir: APP }).dir, d1);
 });
 
+// ---- clearCacheOnAppChange (REQ-055: stale cache must not shadow a newer built-in UI) ----
+t('REQ-055 clearCacheOnAppChange is exported', () => {
+  eq(typeof U.clearCacheOnAppChange, 'function');
+});
+t('REQ-055 clearCacheOnAppChange: changed app version wipes userData/ui and writes .appver', () => {
+  const ud = tmp(); seedCache(ud, V1, GOOD); seedCache(ud, V2, GOOD);
+  fs.writeFileSync(path.join(ud, 'ui', '.appver'), '1.0.0');
+  U.clearCacheOnAppChange({ userDataDir: ud, appVersion: '1.1.0' });
+  const left = fs.readdirSync(path.join(ud, 'ui')).filter(n => n !== '.appver');
+  eq(left.length, 0, 'cache folders left: ' + left.join(','));
+  eq(fs.readFileSync(path.join(ud, 'ui', '.appver'), 'utf8'), '1.1.0');
+  eq(U.pickUiDir({ userDataDir: ud, builtinDir: APP }).source, 'builtin');
+});
+t('REQ-055 clearCacheOnAppChange: same app version keeps the cache', () => {
+  const ud = tmp(); const d = seedCache(ud, V1, GOOD);
+  fs.writeFileSync(path.join(ud, 'ui', '.appver'), '1.1.0');
+  U.clearCacheOnAppChange({ userDataDir: ud, appVersion: '1.1.0' });
+  ok(fs.existsSync(path.join(d, 'index.html')), 'cache folder was removed');
+  eq(fs.readFileSync(path.join(ud, 'ui', '.appver'), 'utf8'), '1.1.0');
+  eq(U.pickUiDir({ userDataDir: ud, builtinDir: APP }).source, 'cache');
+});
+t('REQ-055 clearCacheOnAppChange: first run (no .appver, no ui folder) writes the marker and does not throw', () => {
+  const ud = tmp();
+  U.clearCacheOnAppChange({ userDataDir: ud, appVersion: '1.1.0' });
+  eq(fs.readFileSync(path.join(ud, 'ui', '.appver'), 'utf8'), '1.1.0');
+});
+t('REQ-055 clearCacheOnAppChange: touches only userData/ui (config.json survives)', () => {
+  const ud = tmp(); seedCache(ud, V1, GOOD);
+  fs.writeFileSync(path.join(ud, 'config.json'), '{"url":"u","token":"t"}');
+  fs.writeFileSync(path.join(ud, 'ui', '.appver'), '1.0.0');
+  U.clearCacheOnAppChange({ userDataDir: ud, appVersion: '2.0.0' });
+  eq(fs.readFileSync(path.join(ud, 'config.json'), 'utf8'), '{"url":"u","token":"t"}');
+});
+t('REQ-055 clearCacheOnAppChange: a cache installed after the wipe survives the next start of the same version', () => {
+  const ud = tmp();
+  U.clearCacheOnAppChange({ userDataDir: ud, appVersion: '1.1.0' });
+  const d = seedCache(ud, V1, GOOD);
+  U.clearCacheOnAppChange({ userDataDir: ud, appVersion: '1.1.0' });
+  ok(fs.existsSync(path.join(d, 'index.html')), 'cache removed on same-version start');
+});
+
 (async () => {
   for (const [name, fn] of tests) {
     if (!U && !name.includes('package.json')) { fail++; console.log('FAIL ' + name + ' -> ui-update.js missing'); continue; }

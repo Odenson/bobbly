@@ -65,7 +65,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** the three items appear in the IPC and preload sections.
 
 ### T-06 — Raise apiLevel to 3 and fix tests
-- **Status:** ☐ todo
+- **Status:** in build
 - **Depends on:** T-03
 - **Covers:** REQ-082
 - **Files:** desktop-app/preload.js, desktop-app/ui-update.js, test/test-manifest.js, test/test-ui-update.js, test/test-app-update.js
@@ -73,7 +73,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** all test files in test/ pass; the equality test is labelled REQ-082.
 
 ### T-07 — main.js: ui:versions handler and preload getVersions
-- **Status:** ☐ todo
+- **Status:** in build
 - **Depends on:** T-06
 - **Covers:** REQ-077, REQ-086
 - **Files:** desktop-app/main.js, desktop-app/preload.js, test/test-main-ui.js
@@ -81,7 +81,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** new tests pass; existing tests pass.
 
 ### T-08 — main.js: ui:check-now handler and preload checkUiNow
-- **Status:** ☐ todo
+- **Status:** in build
 - **Depends on:** T-07
 - **Covers:** REQ-078, REQ-080, REQ-081, REQ-086
 - **Files:** desktop-app/main.js, desktop-app/preload.js, test/test-main-ui.js
@@ -113,7 +113,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** test-code-gs.js and test-script-version.js pass.
 
 ### T-12 — Bump package version
-- **Status:** ☐ todo
+- **Status:** in build
 - **Depends on:** T-08
 - **Covers:** REQ-085
 - **Files:** desktop-app/package.json (and its lockfile version field if present)

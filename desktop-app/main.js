@@ -94,9 +94,12 @@ function mood(m, msg) {
 }
 
 // Background UI check (start and every 4 h). A new verified UI is applied only when idle.
+let checkingNow = false; // shared by the scheduled check and the Settings button so they never overlap
 async function checkUiUpdate() {
+  if (checkingNow) return;
+  checkingNow = true;
   let r;
-  try { r = await checkAndInstall({ userDataDir: app.getPath('userData') }); } catch (e) { return; }
+  try { r = await checkAndInstall({ userDataDir: app.getPath('userData') }); } catch (e) { return; } finally { checkingNow = false; }
   if (r.ok) { if (r.changed) { pendingUi = true; tryApplyUi(); } return; }
   if (r.reason === 'api-level') {
     if (!apiLevelShown) { apiLevelShown = true; mood('idle', "There's a newer look, but I need an app update first."); }
@@ -183,6 +186,21 @@ ipcMain.handle('cfg:set', (_e, cfg) => {
   fs.writeFileSync(cfgFile(), JSON.stringify({ url: String(cfg.url || '').trim(), token: String(cfg.token || '').trim() }));
   panel.hide(); mood('happy', 'Saved! Try the eye button.');
   return true;
+});
+// Settings: versions line (no secret, no config) and the manual look check (REQ-077 to REQ-081, REQ-086).
+ipcMain.handle('ui:versions', () => {
+  const m = uiSource.manifest;
+  return { app: app.getVersion(), ui: m && typeof m.uiVersion === 'string' ? m.uiVersion.slice(0, 7) : null, source: uiSource.source };
+});
+ipcMain.handle('ui:check-now', async () => {
+  if (checkingNow) return { status: 'busy' };
+  checkingNow = true;
+  try {
+    const r = await checkAndInstall({ userDataDir: app.getPath('userData'), retryMs: 2000 });
+    if (r.ok && r.changed) { pendingUi = true; return { status: 'ready' }; } // applied on panel hide
+    if (r.ok) return { status: pendingUi ? 'ready' : 'latest' };
+    return { status: r.reason === 'api-level' ? 'needs-app-update' : 'failed' };
+  } catch (e) { return { status: 'failed' }; } finally { checkingNow = false; }
 });
 ipcMain.on('blobby:toggle', () => {
   if (panel.isVisible()) panel.hide();

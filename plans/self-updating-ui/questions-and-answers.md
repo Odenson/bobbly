@@ -16,3 +16,11 @@ Backlog item: B-001 · Interviewed: 2026-11-30
 ## Q4. How should the installed app itself update?
 **Recommended:** Check at start, Restart button
 **Answer:** Check at every start (and every few hours); show a "Restart to update" button when an update is ready.
+
+## Q5. What to do about Code.gs (lives in Gary's Google account)?
+**Recommended:** Warn when it's out of date
+**Answer:** Warn when out of date: Code.gs reports its version and Blobby tells Gary when the script is older than the app expects. Redeploy stays manual; automating it is a separate later item.
+
+## Assumptions (not asked)
+- Out of scope: new features, other operating systems, signing the app, automating the Code.gs deploy.
+- UI files are served from this GitHub repo and checked against a fingerprint (hash) published with each release; the UI keeps to the five fixed actions and the secret never leaves the PC.

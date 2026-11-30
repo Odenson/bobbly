@@ -86,7 +86,7 @@ GitHub shows a warning on the Release Blobby workflow, and probably the test wor
 
 ### B-007 — Show the secret in Blobby settings and clearer token errors
 
-- **Status:** 📋 plan complete (2026-11-30), combined with B-008
+- **Status:** 🔨 building (2026-11-30), combined with B-008
 - **Slug:** show-secret-setting
 - **Kind:** improvement
 - **Area:** side sheet
@@ -97,7 +97,7 @@ The secret box in settings is masked, so Gary can't check that what he pasted ma
 
 ### B-008 — Show the UI version and check for a new look on demand
 
-- **Status:** 📋 plan complete (2026-11-30), combined with B-007
+- **Status:** 🔨 building (2026-11-30), combined with B-007
 - **Slug:** pull-ui-update
 - **Kind:** feature
 - **Area:** settings, self-updating UI

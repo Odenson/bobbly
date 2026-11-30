@@ -1,6 +1,6 @@
 // Run: node test/test-app-update.js
 // REQ-050 (4 h timer, check at start, restart), REQ-061 (Restart to update button),
-// REQ-082 (preload apiLevel equals API_LEVEL in ui-update.js, both >= 3), REQ-085 (package version > 1.1.0), REQ-065 (index.html CSP and inline checks).
+// REQ-082 (preload apiLevel equals API_LEVEL in ui-update.js, both 4), REQ-085 (package version 1.3.0, above 1.2.0), REQ-065 (index.html CSP and inline checks).
 // ACTIONS (REQ-006) is in test-main-ui.js; checkCsp on built-in pages is in test-ui-update.js.
 // Electron cannot run here, so these are static source-level checks.
 const fs = require('fs');
@@ -81,14 +81,15 @@ t('REQ-082 preload exposes apiLevel equal to API_LEVEL in ui-update.js', () => {
   const m = preload.match(/apiLevel\s*:\s*(\d+)/);
   ok(m, 'no numeric apiLevel in preload.js');
   eq(Number(m[1]), U.API_LEVEL);
-  ok(Number(m[1]) >= 3, 'apiLevel should be at least 3');
-  ok(U.API_LEVEL >= 3, 'API_LEVEL should be at least 3');
+  eq(Number(m[1]), 4); // REQ-082: level 4 (Gmail in app)
+  eq(U.API_LEVEL, 4);
 });
-t('REQ-085 package.json version is higher than 1.1.0 (lockfile agrees)', () => {
+t('REQ-085 package.json version is 1.3.0, higher than 1.2.0 (lockfile agrees)', () => {
   const gt = (a, b) => { for (let i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return false; };
   const parse = v => { const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v); ok(m, 'bad version ' + v); return m.slice(1).map(Number); };
   const pkg = JSON.parse(read('package.json'));
-  ok(gt(parse(pkg.version), [1, 1, 0]), 'version ' + pkg.version + ' is not above 1.1.0');
+  ok(gt(parse(pkg.version), [1, 2, 0]), 'version ' + pkg.version + ' is not above 1.2.0');
+  eq(pkg.version, '1.3.0');
   const lock = JSON.parse(read('package-lock.json'));
   eq(lock.version, pkg.version);
   if (lock.packages && lock.packages['']) eq(lock.packages[''].version, pkg.version);

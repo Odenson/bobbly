@@ -16,5 +16,11 @@ contextBridge.exposeInMainWorld('blobby', {
   restartToUpdate: () => ipcRenderer.send('app:restart-update'),
   getVersions: () => ipcRenderer.invoke('ui:versions'),
   checkUiNow: () => ipcRenderer.invoke('ui:check-now'),
-  apiLevel: 3 // must equal API_LEVEL in ui-update.js
+  engineGet: () => ipcRenderer.invoke('engine:get'),
+  engineSet: (v) => ipcRenderer.invoke('engine:set', v),
+  googleStatus: () => ipcRenderer.invoke('google:status'),
+  googleSaveClient: (c) => ipcRenderer.invoke('google:save-client', c),
+  googleConnect: () => ipcRenderer.invoke('google:connect'),
+  googleDisconnect: (o) => ipcRenderer.invoke('google:disconnect', o),
+  apiLevel: 4 // must equal API_LEVEL in ui-update.js
 });

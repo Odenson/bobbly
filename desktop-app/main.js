@@ -1,11 +1,29 @@
-const { app, BrowserWindow, ipcMain, screen, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, session, shell, safeStorage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { checkAndInstall, pickUiDir, clearCacheOnAppChange } = require('./ui-update');
 const { isScriptOutdated } = require('./script-version');
+const { createAuth, GMAIL_MODIFY, describeError } = require('./google-auth');
+const { createGmail } = require('./gmail-client');
+const { createSorter } = require('./sorter');
+const { createLog } = require('./move-log');
 
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')); } catch (e) { return {}; } }
+function writeCfg(c) { fs.mkdirSync(path.dirname(cfgFile()), { recursive: true }); fs.writeFileSync(cfgFile(), JSON.stringify(c)); }
+const engineOf = () => (readCfg().engine === 'direct' ? 'direct' : 'script');
+
+// One auth, Gmail client, log and sorter for the whole app life (the sorter holds the replied-to cache and run lock).
+// Built on first use; creating them makes no network call and reads no file.
+let direct = null;
+function getDirect() {
+  if (direct) return direct;
+  const auth = createAuth({ dir: app.getPath('userData'), safeStorage });
+  const gmail = createGmail({ getToken: (o) => auth.getAccessToken([GMAIL_MODIFY], o && o.force ? { force: true } : undefined) });
+  const log = createLog(path.join(app.getPath('userData'), 'move-log.jsonl'));
+  direct = { auth, gmail, log, sorter: createSorter({ gmail, log }) };
+  return direct;
+}
 
 const BW = 300, BH = 300, PW = 700;
 let win, panel, busy = false, lastView = null;
@@ -71,7 +89,9 @@ function createWindows() {
   panel.on('hide', tryApplyUi);
   lockWindows();
   panel.webContents.once('did-finish-load', () => {
-    if (!readCfg().url) {
+    let google = false;
+    try { const g = getDirect().auth.getState(); google = !!(g && (g.hasClient || g.connected)); } catch (e) { /* local read only */ }
+    if (!readCfg().url && !google) {
       toPanel({ type: 'settings', cfg: {}, first: true });
       mood('idle', 'Hi Gary! Paste your web app link and secret to get started.');
     }
@@ -124,6 +144,9 @@ const ACTIONS = ['status', 'preview', 'sort', 'undo', 'changes'];
 async function callApi(action) {
   const cfg = readCfg();
   if (!ACTIONS.includes(action)) return { error: 'Unknown action' };
+  if (engineOf() === 'direct') {
+    try { return await getDirect().sorter[action](); } catch (e) { return { error: describeError(e) }; }
+  }
   if (!cfg.url || !cfg.token) return { error: 'Open settings (the gear) and add the web app link and secret first.' };
   try {
     const u = new URL(cfg.url);
@@ -182,10 +205,57 @@ async function cmd(name) {
 ipcMain.on('cmd', (_e, name) => { if (typeof name === 'string') cmd(name); });
 ipcMain.handle('cfg:get', () => readCfg());
 ipcMain.handle('cfg:set', (_e, cfg) => {
-  fs.mkdirSync(path.dirname(cfgFile()), { recursive: true });
-  fs.writeFileSync(cfgFile(), JSON.stringify({ url: String(cfg.url || '').trim(), token: String(cfg.token || '').trim() }));
+  cfg = cfg || {};
+  writeCfg(Object.assign({}, readCfg(), { url: String(cfg.url || '').trim(), token: String(cfg.token || '').trim() }));
   panel.hide(); mood('happy', 'Saved! Try the eye button.');
   return true;
+});
+// Engine choice and Google sign-in (REQ-087 to REQ-093). Replies never hold a secret or a token.
+ipcMain.handle('engine:get', () => engineOf());
+ipcMain.handle('engine:set', (_e, v) => {
+  if (v !== 'script' && v !== 'direct') return false;
+  writeCfg(Object.assign({}, readCfg(), { engine: v }));
+  return true;
+});
+const SIGNIN_PREFIX = 'https://accounts.google.com/o/oauth2/v2/auth?';
+// Opens only the sign-in URL that google-auth built during google:connect. Not an IPC channel.
+function openSignIn(url) { if (typeof url === 'string' && url.startsWith(SIGNIN_PREFIX)) shell.openExternal(url); }
+ipcMain.handle('google:status', async () => {
+  const g = getDirect();
+  const st = g.auth.getState() || {};
+  const r = { hasClient: !!st.hasClient, clientId: String(st.clientId || ''), connected: !!st.connected, address: null };
+  if (r.connected) {
+    try { const p = await g.gmail.getProfile(); r.address = (p && p.emailAddress) || null; }
+    catch (e) { r.error = 'I could not read the Gmail address. Check the internet, or press Connect Gmail again.'; }
+  }
+  return r;
+});
+ipcMain.handle('google:save-client', async (_e, a) => {
+  const id = a && typeof a === 'object' && typeof a.clientId === 'string' ? a.clientId.trim() : '';
+  const secret = a && typeof a === 'object' && (a.clientSecret === undefined || typeof a.clientSecret === 'string') ? String(a.clientSecret || '').trim() : null;
+  if (!id || secret === null) return { ok: false, error: 'Paste your Google client ID (and the secret, if Google gave one) first.' };
+  try {
+    const r = await getDirect().auth.saveClient({ clientId: id, clientSecret: secret });
+    return r && r.ok ? { ok: true, clientId: String(r.clientId || id) } : { ok: false, error: String((r && r.error) || 'I could not save that.') };
+  } catch (e) { return { ok: false, error: 'I could not save that.' }; }
+});
+ipcMain.handle('google:connect', async () => {
+  const g = getDirect();
+  try {
+    const c = g.auth.beginConnect();
+    if (c && !c.blocked) openSignIn(c.url);
+    const d = await c.done;
+    if (!d || !d.ok) return { ok: false, error: String((d && d.error) || 'Sign-in did not finish. Press Connect Gmail to try again.') };
+    let address = null;
+    try { const p = await g.gmail.getProfile(); address = (p && p.emailAddress) || null; } catch (e) { /* connected; address shown later */ }
+    return { ok: true, address };
+  } catch (e) { return { ok: false, error: describeError(e) }; }
+});
+ipcMain.handle('google:disconnect', async (_e, a) => {
+  try {
+    const r = await getDirect().auth.disconnect({ forget: !!(a && a.forget === true) });
+    return { ok: !!(r && r.ok), revoked: !!(r && r.revoked) };
+  } catch (e) { return { ok: false, revoked: false }; }
 });
 // Settings: versions line (no secret, no config) and the manual look check (REQ-077 to REQ-081, REQ-086).
 ipcMain.handle('ui:versions', () => {
@@ -256,6 +326,6 @@ app.whenReady().then(() => {
   initUi(); createWindows(); setupAutoUpdate(); checkUiUpdate();
   if (!app.isPackaged) setInterval(() => checkUiUpdate(), 4 * 60 * 60 * 1000); // unpackaged: UI check only
   const c = readCfg();
-  if (c.url && c.token) callApi('status'); // sets the script-version warning early; result unused
+  if (engineOf() === 'script' && c.url && c.token) callApi('status'); // sets the script-version warning early; result unused
 });
 app.on('window-all-closed', () => app.quit());

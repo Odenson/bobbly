@@ -74,3 +74,14 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - `index.html`/`renderer.js`: hidden `#upd` button (`hidden` attribute, CSS in existing style block), wired with `$('upd')`. CSP meta and script tag unchanged.
 - Workflows: `test-app-update.js` added to `test.yml` and `publish-ui.yml` (before build/publish).
 - Follow-up for G5: if the Blobby window is reloaded from a new UI dir, the existing `did-finish-load` listener (bound to `win.webContents`) keeps working; keep `sendUpdateReady` when restructuring. The listener is added only when packaged.
+
+### 2026-11-30 G5 (T-12, T-13, T-14) built
+- `main.js`: UI loads from `pickUiDir` (after `clearCacheOnAppChange`); `preload.js`/`main.js` stay built-in. `checkUiUpdate()` runs at start and on the 4 h timer (inside the packaged updater interval; a separate 4 h timer when unpackaged, so `setupAutoUpdate` keeps its early return that test-app-update needs).
+- New UI applies via `tryApplyUi()` only when `pendingUi && !busy && !panel.isVisible()`. It re-checks on the panel `hide` event. Both windows reload, `lastView` clears, then "I've got a fresh look." G4's `did-finish-load` listener stays valid (same window objects).
+- `mood()` queues one message (`pendingMood`) until `win` finishes loading; the first-run prompt stays `once` on the panel.
+- T-13: `persist:blobby-ui` partition in `prefs`; `onBeforeRequest` cancels http/https/ws/wss; permission requests denied on that session; will-navigate prevented and window open denied on both windows. Default session untouched.
+- T-14: `EXPECTED_SCRIPT_VERSION = 1`, overridden by the verified manifest's integer `expectedScriptVersion` (re-evaluated after each `pickUi`). Check sits after JSON.parse in `callApi`; one warning per session; `status` call at start when config exists.
+- Deviation: the spec also re-checks pending UI "when `work()` ends". Not done: the panel is open then (result view), so it could never apply. The panel `hide` event covers it.
+- Deviation: failure bubble is shown once per failure reason, not per `uiVersion` (the check does not return the version on failure).
+- RISK, test bug (not edited): `test-main-ui.js` "UI check runs at start and on the 4 h timer" counts calls with `count(main, new RegExp(...))`, a non-global regex, so `count` can never exceed 1. It cannot pass for any `main.js`. Dev lead or test author must fix (add the `g` flag). The code has the definition, the start call and two timer calls. All other tests in all seven files pass (main-ui: 30 of 31).
+- Both workflows now run `test-main-ui.js`.

@@ -1,28 +1,75 @@
-const { app, BrowserWindow, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, session, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { checkAndInstall, pickUiDir, clearCacheOnAppChange } = require('./ui-update');
+const { isScriptOutdated } = require('./script-version');
 
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')); } catch (e) { return {}; } }
 
 const BW = 300, BH = 300, PW = 700;
 let win, panel, busy = false, lastView = null;
-const prefs = { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false };
+// UI windows use their own session so the network block below never touches electron-updater.
+const prefs = { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, partition: 'persist:blobby-ui' };
+
+// UI files come from a verified cache folder or the built-in folder. preload.js and main.js are always built-in.
+let uiSource = { dir: __dirname, manifest: null, source: 'builtin' };
+let pendingUi = false, winLoaded = false, pendingMood = null;
+let scriptWarned = false, apiLevelShown = false, failShownFor = null;
+const EXPECTED_SCRIPT_VERSION = 1; // overridden by a verified manifest's expectedScriptVersion
+let expectedScriptVersion = EXPECTED_SCRIPT_VERSION;
+
+function useExpectedVersion() {
+  const m = uiSource.manifest;
+  expectedScriptVersion = m && Number.isInteger(m.expectedScriptVersion) ? m.expectedScriptVersion : EXPECTED_SCRIPT_VERSION;
+}
+function initUi() {
+  clearCacheOnAppChange({ userDataDir: app.getPath('userData'), appVersion: app.getVersion() });
+  pickUi();
+}
+function pickUi() {
+  uiSource = pickUiDir({ userDataDir: app.getPath('userData'), builtinDir: __dirname });
+  useExpectedVersion();
+}
+
+// The UI windows may not reach the network, open windows or navigate away (REQ-066).
+function lockWindow(w) {
+  w.webContents.on('will-navigate', (e) => { e.preventDefault(); });
+  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+}
+const lockWindows = () => [win, panel].forEach(lockWindow); // covers [win, panel]
+function lockSession() {
+  const ses = session.fromPartition('persist:blobby-ui');
+  ses.webRequest.onBeforeRequest((details, cb) => {
+    let blocked = true;
+    try { blocked = ['http:', 'https:', 'ws:', 'wss:'].includes(new URL(details.url).protocol); } catch (e) {}
+    if (blocked) return cb({ cancel: true });
+    cb({ cancel: false });
+  });
+  ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+}
 
 function createWindows() {
+  lockSession();
   const wa = screen.getPrimaryDisplay().workArea;
   win = new BrowserWindow({
     width: BW, height: BH, x: wa.x + wa.width - BW - 20, y: wa.y + wa.height - BH - 10,
     frame: false, transparent: true, resizable: false, alwaysOnTop: true, hasShadow: false, webPreferences: prefs
   });
   win.setAlwaysOnTop(true, 'floating');
-  win.loadFile('index.html');
+  win.webContents.on('did-finish-load', () => {
+    winLoaded = true;
+    if (pendingMood) { const p = pendingMood; pendingMood = null; mood(p.mood, p.msg); }
+  });
+  win.loadFile(path.join(uiSource.dir, 'index.html'));
   panel = new BrowserWindow({
     width: PW, height: 600, show: false, frame: false, transparent: true, resizable: false,
     alwaysOnTop: true, skipTaskbar: true, hasShadow: false, webPreferences: prefs
   });
   panel.setAlwaysOnTop(true, 'floating');
-  panel.loadFile('panel.html');
+  panel.loadFile(path.join(uiSource.dir, 'panel.html'));
+  panel.on('hide', tryApplyUi);
+  lockWindows();
   panel.webContents.once('did-finish-load', () => {
     if (!readCfg().url) {
       toPanel({ type: 'settings', cfg: {}, first: true });
@@ -40,7 +87,34 @@ function placePanel() {
   panel.setBounds({ x, y: wa.y + Math.round((wa.height - h) / 2), width: PW, height: h });
 }
 function toPanel(v) { lastView = v; panel.webContents.send('view', v); placePanel(); panel.show(); }
-function mood(m, msg) { if (win && !win.isDestroyed()) win.webContents.send('mood', { mood: m, msg }); }
+function mood(m, msg) {
+  if (!win || win.isDestroyed()) return;
+  if (!winLoaded) { pendingMood = { mood: m, msg }; return; } // sent when the window has loaded
+  win.webContents.send('mood', { mood: m, msg });
+}
+
+// Background UI check (start and every 4 h). A new verified UI is applied only when idle.
+async function checkUiUpdate() {
+  let r;
+  try { r = await checkAndInstall({ userDataDir: app.getPath('userData') }); } catch (e) { return; }
+  if (r.ok) { if (r.changed) { pendingUi = true; tryApplyUi(); } return; }
+  if (r.reason === 'api-level') {
+    if (!apiLevelShown) { apiLevelShown = true; mood('idle', "There's a newer look, but I need an app update first."); }
+  } else if (!r.silent && failShownFor !== r.reason) {
+    failShownFor = r.reason;
+    mood('oops', "I couldn't load my new look, so I'm using the one I have.");
+  }
+}
+function tryApplyUi() {
+  if (pendingUi && !busy && !panel.isVisible()) {
+    pendingUi = false;
+    pickUi();
+    lastView = null; winLoaded = false;
+    win.loadFile(path.join(uiSource.dir, 'index.html'));
+    panel.loadFile(path.join(uiSource.dir, 'panel.html'));
+    mood('happy', "I've got a fresh look.");
+  }
+}
 
 // Only these actions are ever sent to the script. Nothing here can delete or send mail.
 const ACTIONS = ['status', 'preview', 'sort', 'undo', 'changes'];
@@ -55,7 +129,14 @@ async function callApi(action) {
     u.searchParams.set('token', cfg.token);
     const res = await fetch(u, { signal: AbortSignal.timeout(300000) });
     const text = await res.text();
-    try { return JSON.parse(text); } catch (e) { return { error: 'Google did not return data. Check the web app is deployed for "Anyone".' }; }
+    let r;
+    try { r = JSON.parse(text); } catch (e) { return { error: 'Google did not return data. Check the web app is deployed for "Anyone".' }; }
+    // Only a real reply counts. The reply is returned unchanged; the warning never blocks the action.
+    if (!scriptWarned && isScriptOutdated(r, expectedScriptVersion)) {
+      scriptWarned = true;
+      mood('oops', 'My Google script is out of date. Redeploy it as in RELEASING.md.');
+    }
+    return r;
   } catch (err) {
     return { error: 'Could not reach Google: ' + (err && err.message || err) };
   }
@@ -150,8 +231,13 @@ function setupAutoUpdate() {
   win.webContents.on('did-finish-load', sendUpdateReady);
   autoUpdater.on('error', () => {});
   autoUpdater.checkForUpdates().catch(() => {});
-  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 4 * 60 * 60 * 1000);
+  setInterval(() => { autoUpdater.checkForUpdates().catch(() => {}); checkUiUpdate(); }, 4 * 60 * 60 * 1000);
 }
 
-app.whenReady().then(() => { createWindows(); setupAutoUpdate(); });
+app.whenReady().then(() => {
+  initUi(); createWindows(); setupAutoUpdate(); checkUiUpdate();
+  if (!app.isPackaged) setInterval(() => checkUiUpdate(), 4 * 60 * 60 * 1000); // unpackaged: UI check only
+  const c = readCfg();
+  if (c.url && c.token) callApi('status'); // sets the script-version warning early; result unused
+});
 app.on('window-all-closed', () => app.quit());

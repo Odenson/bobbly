@@ -13,9 +13,10 @@ only high-level things:
 - Does the code do what the tickets and requirements say, and nothing unrelated?
 - Does it follow the architecture and UI design?
 - Any safety break (delete, spam, send, unsubscribe, secret in the repo)?
+- Does `plans/<slug>/tech-spec.md` describe what was actually built, with correct names and behaviour, and cover this group?
 - Any serious bug, missing error handling at a boundary, or risk to existing behaviour?
 
-Skip style, naming and small tidy-ups. Add a short dated entry under
+Skip style, naming and small tidy-ups. Do not rewrite the spec; list any mismatch for the developer. Add a short dated entry under
 "Approaches and considerations" in `plans/<slug>/build.md` with what you found
 and any consideration for later. Do not edit code.
 

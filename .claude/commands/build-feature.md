@@ -45,7 +45,8 @@ requirement changes and tickets, adding to `test/`. Tests must trace to REQ IDs.
 
 Spawn **developer**. It writes the code for the group's tickets, reading the
 tickets, plan and core documents. It records approaches and build
-considerations in `build.md`.
+considerations in `build.md`, and writes the group's part of the **technical
+specification** `plans/<slug>/tech-spec.md` (see below).
 
 ## 4. Run tests
 
@@ -58,8 +59,8 @@ what fails. Never delete or skip a test to get green.
 ## 5. Dev lead
 
 Spawn **dev-lead** for one code sanity review of the group's changes against
-the tickets, plan and core documents. High-level issues only. It records its
-notes in `build.md`. On `VERDICT: CHANGES`, send the list to the developer once,
+the tickets, plan and core documents, and checks that `tech-spec.md` matches
+the code. High-level issues only. It records its notes in `build.md`. On `VERDICT: CHANGES`, send the list to the developer once,
 run the tests again, and move on. No second review.
 
 ## 6. Checkpoint
@@ -80,13 +81,13 @@ Then the next group. Do not push yet.
 
 ## 8. Ship
 
-1. Mark every ticket `done` in `tickets.md`. Backlog status to
+1. Check `tech-spec.md` exists and is complete. Mark every ticket `done` in `tickets.md`. Backlog status to
    `✅ built (<today>)`, with `- **Built:** PR #N`.
 2. Commit, push `build/<slug>` once, open a PR (template and attribution as the
    repo and session require), assign the owner, and subscribe to its activity.
 3. When CI is green, squash-merge it (standing permission from the owner; always
    squash). If CI fails, fix the root cause; never skip a test.
-4. Tell the owner: what was built, what to try, and the PR. If `Code.gs` changed,
+4. Tell the owner: what was built, where the technical specification is, what to try, and the PR. If `Code.gs` changed,
    remind them it needs **Deploy > Manage deployments > New version**. If the
    change should ship to the installed app, offer `/release-blobby`.
 
@@ -104,6 +105,32 @@ resume the agent. Max 2 rounds per agent per step.
 `build.md` records each group's state. If it exists, continue from the first
 group not marked done; never redo finished groups. Check the branch has the
 commits it lists.
+
+## Technical specification
+
+Architecture is the high-level view. `plans/<slug>/tech-spec.md` describes **this
+feature as built**: enough detail that someone could maintain it without reading
+the diff. The developer writes it, group by group; the dev lead checks it against
+the code. It describes what was built, not what was planned. Sections:
+
+```
+# <title> — technical specification
+Built: <date> · Plan: plans/<slug>/ · Requirements: REQ-…
+
+## Overview        what it does, in a few sentences
+## Design          how it works: components touched, data flow, key decisions and why
+## Interfaces      new or changed actions, functions, messages, settings, files, with inputs and outputs
+## Data            stored data, labels, log columns, config, and any migration
+## Behaviour       rules, edge cases, error handling
+## Safety          what could go wrong and how it is guarded
+## Tests           which tests cover it (the traceability doc has the full table)
+## Deploy          anything to redeploy or reconfigure (e.g. new Code.gs version)
+## Limits          known gaps and follow-ups
+```
+
+Skip a section that does not apply, and keep it short. For now each spec stays in
+its plan folder, which travels with the feature. If feature-by-feature
+documentation later moves into the core documents, the specs are the source.
 
 ## build.md
 

@@ -1,6 +1,6 @@
 // Run: node test/test-app-update.js
 // REQ-050 (4 h timer, check at start, restart), REQ-061 (Restart to update button),
-// REQ-058 (preload apiLevel equals API_LEVEL in ui-update.js), REQ-065 (index.html CSP and inline checks).
+// REQ-082 (preload apiLevel equals API_LEVEL in ui-update.js, both >= 3), REQ-085 (package version > 1.1.0), REQ-065 (index.html CSP and inline checks).
 // ACTIONS (REQ-006) is in test-main-ui.js; checkCsp on built-in pages is in test-ui-update.js.
 // Electron cannot run here, so these are static source-level checks.
 const fs = require('fs');
@@ -77,11 +77,21 @@ t('REQ-061 preload exposes restartToUpdate sending app:restart-update', () => {
   ok(/restartToUpdate\s*:/.test(preload), 'no restartToUpdate');
   ok(/ipcRenderer\.(send|invoke)\(\s*['"]app:restart-update['"]/.test(preload));
 });
-t('REQ-058 preload exposes apiLevel equal to API_LEVEL in ui-update.js', () => {
+t('REQ-082 preload exposes apiLevel equal to API_LEVEL in ui-update.js', () => {
   const m = preload.match(/apiLevel\s*:\s*(\d+)/);
   ok(m, 'no numeric apiLevel in preload.js');
   eq(Number(m[1]), U.API_LEVEL);
-  ok(U.API_LEVEL >= 2, 'API_LEVEL should be bumped to at least 2');
+  ok(Number(m[1]) >= 3, 'apiLevel should be at least 3');
+  ok(U.API_LEVEL >= 3, 'API_LEVEL should be at least 3');
+});
+t('REQ-085 package.json version is higher than 1.1.0 (lockfile agrees)', () => {
+  const gt = (a, b) => { for (let i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return false; };
+  const parse = v => { const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v); ok(m, 'bad version ' + v); return m.slice(1).map(Number); };
+  const pkg = JSON.parse(read('package.json'));
+  ok(gt(parse(pkg.version), [1, 1, 0]), 'version ' + pkg.version + ' is not above 1.1.0');
+  const lock = JSON.parse(read('package-lock.json'));
+  eq(lock.version, pkg.version);
+  if (lock.packages && lock.packages['']) eq(lock.packages[''].version, pkg.version);
 });
 
 // ---- index.html / renderer.js ----

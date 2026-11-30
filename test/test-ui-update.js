@@ -35,7 +35,7 @@ function tmp() { return fs.mkdtempSync(path.join(os.tmpdir(), 'blobby-ui-')); }
 function manifestFor(files, ver, over) {
   const f = {};
   for (const n of NAMES) f[n] = sha(Buffer.from(files[n]));
-  return Object.assign({ uiVersion: ver, apiLevel: 2, expectedScriptVersion: 1, files: f }, over || {});
+  return Object.assign({ uiVersion: ver, apiLevel: 3, expectedScriptVersion: 1, files: f }, over || {});
 }
 const BASE = 'https://raw.githubusercontent.com/Odenson/bobbly/ui-published/';
 // A fake "server": returns a fetchFn and records calls.
@@ -82,7 +82,7 @@ t('REQ-065 CSP constant equals built-in string', () => eq(U.CSP, CSP_STR));
 t('REQ-055 UI_FILES, SIZE_CAP, API_LEVEL, BASE exported', () => {
   eq(JSON.stringify(U.UI_FILES), JSON.stringify(NAMES));
   eq(U.SIZE_CAP, 1048576);
-  eq(U.API_LEVEL, 2);
+  eq(U.API_LEVEL, 3); // REQ-082
   eq(U.BASE, BASE);
 });
 
@@ -229,7 +229,7 @@ t('REQ-057 failed update keeps the previous good version and its files', async (
   eq(U.pickUiDir({ userDataDir: ud, builtinDir: APP }).dir, path.join(ud, 'ui', V1));
 });
 t('REQ-059 higher apiLevel: reason api-level, nothing installed, no retry', async () => {
-  const ud = tmp(); const s = server(V1, GOOD, { manifestOver: { apiLevel: 3 } }); let slept = 0;
+  const ud = tmp(); const s = server(V1, GOOD, { manifestOver: { apiLevel: 4 } }); let slept = 0;
   const r = await U.checkAndInstall({ fetchFn: s.fetchFn, userDataDir: ud, sleep: async () => { slept++; } });
   eq(r.ok, false); eq(r.reason, 'api-level'); eq(slept, 0);
   eq(s.calls.filter(u => u.endsWith('ui-manifest.json')).length, 1);
@@ -316,7 +316,7 @@ t('REQ-055 pickUiDir falls back when the cache manifest is corrupt', () => {
   eq(U.pickUiDir({ userDataDir: ud, builtinDir: APP }).source, 'builtin');
 });
 t('REQ-059 pickUiDir skips a cache whose apiLevel is higher than the app', () => {
-  const ud = tmp(); seedCache(ud, V1, GOOD, { apiLevel: 3 });
+  const ud = tmp(); seedCache(ud, V1, GOOD, { apiLevel: 4 });
   eq(U.pickUiDir({ userDataDir: ud, builtinDir: APP }).source, 'builtin');
 });
 t('REQ-055 pickUiDir uses an older good cache when the newest is bad', () => {

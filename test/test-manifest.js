@@ -46,7 +46,7 @@ t('REQ-053 makeManifest returns uiVersion, apiLevel, expectedScriptVersion, file
   const d = makeUiDir();
   const m = makeManifest(d, 'abc1234', 2);
   eq(m.uiVersion, 'abc1234');
-  eq(m.apiLevel, 2);
+  eq(m.apiLevel, 3); // REQ-082
   eq(typeof m.expectedScriptVersion, 'number');
   eq(JSON.stringify(Object.keys(m.files).sort()), JSON.stringify(UI_FILES.slice().sort()));
 });

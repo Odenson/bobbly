@@ -17,3 +17,6 @@ Backlog items: B-007, B-008 (combined, slug `settings-upgrades`) · Interviewed:
 - B-007: the secret box is hidden each time Settings opens; a "Show" checkbox reveals it. "Missing" = no secret sent (or Code.gs still has the placeholder); "wrong" = secret sent but different.
 - B-008: the check-now button reuses the existing verified download rules (same checks, same folder rules); it shows "You're on the latest look", "New look ready" or a plain failure message in Settings.
 - Out of scope: checking for installer (app) updates from Settings.
+
+## Clarifications
+- Busy result of the check button (answered by orchestrator, from dev-lead note; REQ-079/081 don't conflict): if a check is already running (e.g. the scheduled one), Settings shows "A check is already running. Try again soon." and re-enables the button. It never stays on "Checking..." after the call returns.

@@ -8,7 +8,7 @@ Docs tickets (T-01, T-02, T-03, T-16, T-17) are done in step 8 (requirements man
 |---|---|---|---|
 | G1 | T-04, T-05 | Script version: Code.gs reply field and the pure check function | done |
 | G2 | T-06, T-07, T-18 | Manifest builder, publish workflow and the workflows' test lists | pending |
-| G3 | T-08, T-09, T-15 | `ui-update.js`: validation, fetch, install, packaging | pending |
+| G3 | T-08, T-09, T-15 | `ui-update.js`: validation, fetch, install, packaging | done |
 | G4 | T-10, T-11 | App update: 4 h timer, restart IPC, Restart button | pending |
 | G5 | T-12, T-13, T-14 | `main.js` integration: load verified UI, blocking, script-version warning | pending |
 
@@ -35,3 +35,13 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - Matches T-04, T-05, REQ-062, REQ-063. Every `doGet` path sets `scriptVersion` before the reply; no mail logic touched; no safety break or secret added.
 - Deviation (missing counts as 0): accepted. It follows the ticket and plan ("missing counts as 0"). It differs from the spec wording only when expected is 0, which never happens (built-in is 1). Update the spec line to match the ticket. Also, `test-script-version.js` has no case for `({}, 0)` as the ticket's test note implies; optional to add.
 - Later (G5): `callApi` must treat error replies from a network failure (no JSON, so no reply object) as "not checked", not as outdated, or Gary gets a false warning.
+
+### 2026-11-30 G3 (T-08, T-09, T-15) built
+- `desktop-app/ui-update.js` follows the spec interfaces. `package.json` `build.files` now lists `ui-update.js` and `script-version.js`.
+- `silent` = plain network error (no numeric `.status` on the cause) AND `pickUiDir` finds a verified cache. Default `fetchFn` sets `.status` on non-200.
+- Retry once after `retryMs` for every failure except `api-level` and `write`. The spec says fetch or hash only; manifest, csp and size are retried too (harmless, covers a half-published folder).
+- Already-installed verified version: returns `changed: false` after only `latest.json` (no manifest fetch).
+- Prune keeps the new folder and the newest other verified one. Folders are ordered by mtime.
+- `.appver` clearing: added as exported `clearCacheOnAppChange({ userDataDir, appVersion })` (not in the spec's export list, no test yet). G5 must call it in `main.js` before `pickUiDir`, with `app.getVersion()`. It deletes everything under `userData/ui` when the version differs. Risk: it is untested until a test is added.
+- `pickUiDir` also requires the folder name to equal the manifest `uiVersion`.
+- Tests pass: test-ui-update (57), test-rules, test-script-version, test-code-gs.

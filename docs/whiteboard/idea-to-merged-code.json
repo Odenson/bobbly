@@ -1,0 +1,973 @@
+{
+ "title": "Idea to merged code",
+ "elements": {
+  "b1": {
+   "size": "title",
+   "text": "Phase 2: building with /build-feature",
+   "type": "text",
+   "x": 2132.172487804878,
+   "y": -420
+  },
+  "b10": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/tickets.md",
+   "type": "shape",
+   "w": 220,
+   "x": 2122.172487804878,
+   "y": 400
+  },
+  "b11": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "test/ (new tests)",
+   "type": "shape",
+   "w": 220,
+   "x": 2386.172487804878,
+   "y": 400
+  },
+  "b12": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "GitHub pull request",
+   "type": "shape",
+   "w": 220,
+   "x": 3970.172487804878,
+   "y": 400
+  },
+  "b13": {
+   "from": "b3",
+   "fromSide": "bottom",
+   "label": "starts it",
+   "to": "b4",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "b14": {
+   "from": "b4",
+   "fromSide": "right",
+   "to": "b5",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "b15": {
+   "from": "b5",
+   "fromSide": "right",
+   "to": "b6",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "b16": {
+   "from": "b6",
+   "fromSide": "right",
+   "to": "b7",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "b17": {
+   "from": "b7",
+   "fromSide": "right",
+   "to": "b8",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "b18": {
+   "from": "b8",
+   "fromSide": "right",
+   "to": "b41",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "b19": {
+   "bends": [
+    "v",
+    -190
+   ],
+   "dash": true,
+   "from": "b7",
+   "fromSide": "top",
+   "to": "b5",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "b2": {
+   "size": "large",
+   "text": "Tests first, then code, then a sanity check, then a merge.",
+   "type": "text",
+   "wrap": 1100,
+   "x": 2132.172487804878,
+   "y": -340
+  },
+  "b20": {
+   "bends": [
+    "v",
+    -135
+   ],
+   "dash": true,
+   "from": "b8",
+   "fromSide": "top",
+   "to": "b6",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "b21": {
+   "from": "b10",
+   "fromSide": "top",
+   "label": "reads",
+   "to": "b4",
+   "toSide": "bottom",
+   "type": "arrow"
+  },
+  "b22": {
+   "from": "b5",
+   "fromSide": "bottom",
+   "label": "writes",
+   "to": "b11",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "b23": {
+   "from": "b9",
+   "fromSide": "bottom",
+   "label": "opens, approves, merges",
+   "to": "b12",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "b24": {
+   "text": "**Tests fail:** the orchestrator sends the failures to the test creator. It decides: the test is wrong (it fixes the test) or the code is wrong (the developer fixes it). One round, then Gary is asked.",
+   "type": "text",
+   "wrap": 560,
+   "x": 2480.172487804878,
+   "y": -151.6081951219512
+  },
+  "b25": {
+   "text": "**Issues found:** the developer simplifies, then the tests run again. One review only.",
+   "type": "text",
+   "wrap": 420,
+   "x": 3032.172487804878,
+   "y": -150
+  },
+  "b26": {
+   "color": "blue",
+   "h": 90,
+   "kind": "rounded",
+   "text": "**Any agent can ask**\nIt returns NEEDS INPUT. The orchestrator answers from the repo and plan first, and only then asks Gary.",
+   "type": "shape",
+   "w": 464,
+   "x": 2660.172487804878,
+   "y": -251.6081951219512
+  },
+  "b27": {
+   "from": "b26",
+   "fromSide": "left",
+   "label": "only if it can't answer",
+   "to": "b3",
+   "toSide": "right",
+   "type": "arrow"
+  },
+  "b3": {
+   "color": "peach",
+   "h": 110,
+   "kind": "person",
+   "text": "Gary",
+   "type": "shape",
+   "w": 120,
+   "x": 2172.172487804878,
+   "y": -261.6081951219512
+  },
+  "b33": {
+   "groups": [
+    "bq1"
+   ],
+   "size": "large",
+   "text": "Questions for Gary",
+   "type": "text",
+   "x": 2132.172487804878,
+   "y": 620
+  },
+  "b34": {
+   "groups": [
+    "bq1"
+   ],
+   "text": "Work through every ticket in one run, or one ticket at a time?",
+   "type": "text",
+   "wrap": 560,
+   "x": 2132.172487804878,
+   "y": 680
+  },
+  "b35": {
+   "groups": [
+    "bq1"
+   ],
+   "placeholder": "Every ticket, in order",
+   "text": "Group tickets that belong together and build the rest one at a time. Steps 2 to 6 run once per group.",
+   "type": "text",
+   "wrap": 560,
+   "x": 2132.172487804878,
+   "y": 712
+  },
+  "b36": {
+   "groups": [
+    "bq1"
+   ],
+   "text": "May the orchestrator squash-merge once tests pass and the dev lead is happy?",
+   "type": "text",
+   "wrap": 560,
+   "x": 2132.172487804878,
+   "y": 749
+  },
+  "b37": {
+   "groups": [
+    "bq1"
+   ],
+   "placeholder": "Yes, under your standing permission",
+   "text": "",
+   "type": "text",
+   "wrap": 560,
+   "x": 2132.172487804878,
+   "y": 792
+  },
+  "b38": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/build.md approaches and build considerations",
+   "type": "shape",
+   "w": 260,
+   "x": 2832.172487804878,
+   "y": 400
+  },
+  "b39": {
+   "from": "b6",
+   "fromSide": "bottom",
+   "label": "adds approach",
+   "to": "b38",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "b4": {
+   "color": "blue",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**1 · Start**\nPicks a plan-complete backlog item, reads its tickets, creates a build branch. Groups tickets that belong together; the rest are built one at a time.",
+   "type": "shape",
+   "w": 200,
+   "x": 2132.172487804878,
+   "y": 0
+  },
+  "b40": {
+   "from": "b8",
+   "fromSide": "bottom",
+   "label": "adds review notes",
+   "to": "b38",
+   "toSide": "right",
+   "type": "arrow"
+  },
+  "b41": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**6 · Testing lead**\nComparing new tests with all existing ones: removes doubles, merges overlaps, keeps the suite lean. Tests run once more.",
+   "type": "shape",
+   "w": 200,
+   "x": 3452.172487804878,
+   "y": 0
+  },
+  "b42": {
+   "from": "b41",
+   "fromSide": "right",
+   "to": "r5",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "b43": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/tech-spec.md what was built, in detail",
+   "type": "shape",
+   "w": 260,
+   "x": 2832.172487804878,
+   "y": 580
+  },
+  "b44": {
+   "from": "b6",
+   "fromSide": "bottom",
+   "label": "writes the spec",
+   "to": "b43",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "b45": {
+   "dash": true,
+   "from": "b8",
+   "fromSide": "bottom",
+   "label": "checks it matches the code",
+   "to": "b43",
+   "toSide": "right",
+   "type": "arrow"
+  },
+  "b5": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**2 · Test creator**\nReads the plan and tickets, decides what tests are needed, and writes them first.",
+   "type": "shape",
+   "w": 200,
+   "x": 2396.172487804878,
+   "y": 0
+  },
+  "b6": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**3 · Developer**\nBuilds the components that satisfy the tickets and the tests. Records approaches in build.md and writes the technical spec.",
+   "type": "shape",
+   "w": 200,
+   "x": 2660.172487804878,
+   "y": 0
+  },
+  "b7": {
+   "color": "blue",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**4 · Run tests**\nThe orchestrator runs them. All pass: move on. Any fail: failures go to the test creator.",
+   "type": "shape",
+   "w": 200,
+   "x": 2924.172487804878,
+   "y": 0
+  },
+  "b8": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**5 · Dev lead**\nSanity check: too complex? Simpler way? Reuse existing methods? Checks the tech spec matches the code. Notes go in build.md.",
+   "type": "shape",
+   "w": 200,
+   "x": 3188.172487804878,
+   "y": 0
+  },
+  "b9": {
+   "color": "blue",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**8 · Ship**\nChecks the tech spec exists. Commit, push, open a pull request. The orchestrator approves and squash-merges. Tickets marked done.",
+   "type": "shape",
+   "w": 200,
+   "x": 3980.172487804878,
+   "y": 0
+  },
+  "c1": {
+   "bends": [
+    "v",
+    154.13326829268294,
+    -507.25112304390245
+   ],
+   "dash": true,
+   "from": "p14",
+   "fromSide": "bottom",
+   "label": "plan complete: ready to build",
+   "to": "b1",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "h1": {
+   "groups": [
+    "cq1"
+   ],
+   "size": "large",
+   "text": "Questions on core documents",
+   "type": "text",
+   "x": 1040,
+   "y": 1460
+  },
+  "h2": {
+   "groups": [
+    "cq1"
+   ],
+   "text": "None of the three documents exist yet. Create them from the current code first?",
+   "type": "text",
+   "wrap": 560,
+   "x": 1040,
+   "y": 1520
+  },
+  "h3": {
+   "groups": [
+    "cq1"
+   ],
+   "placeholder": "Yes, as the first piece of work",
+   "text": "",
+   "type": "text",
+   "wrap": 560,
+   "x": 1040,
+   "y": 1570
+  },
+  "h4": {
+   "groups": [
+    "cq1"
+   ],
+   "text": "Update them only when building, in the same pull request as the code?",
+   "type": "text",
+   "wrap": 560,
+   "x": 1040,
+   "y": 1620
+  },
+  "h5": {
+   "groups": [
+    "cq1"
+   ],
+   "placeholder": "Yes: planning proposes, building applies",
+   "text": "",
+   "type": "text",
+   "wrap": 560,
+   "x": 1040,
+   "y": 1670
+  },
+  "k0": {
+   "h": 400,
+   "text": "Core documents: permanent, kept in docs/, shared by both phases",
+   "type": "container",
+   "w": 4604,
+   "x": -420,
+   "y": 1000
+  },
+  "k1": {
+   "color": "white",
+   "h": 190,
+   "kind": "document",
+   "text": "**Architecture**\ndocs/architecture.md\nHow Blobby is built: app, Apps Script, data flow, releases.",
+   "type": "shape",
+   "w": 260,
+   "x": 1040,
+   "y": 1060
+  },
+  "k2": {
+   "color": "white",
+   "h": 190,
+   "kind": "document",
+   "text": "**UI design**\ndocs/ui-design.md\nOrbit UI, side sheet, behaviour and look.",
+   "type": "shape",
+   "w": 260,
+   "x": 1340,
+   "y": 1060
+  },
+  "k3": {
+   "color": "white",
+   "h": 190,
+   "kind": "document",
+   "text": "**Requirements**\ndocs/requirements.md\nWhat Blobby must do, as numbered testable items. Tests trace back to them.",
+   "type": "shape",
+   "w": 260,
+   "x": 1640,
+   "y": 1060
+  },
+  "k4": {
+   "text": "**/new-feature reads and proposes**\n- The orchestrator reads every core document first\n- The planner reads requirements, UI design and architecture\n- The requirements manager reads requirements.md and proposes changes\n- Reviews check the plan against the designs\n- The ticket agent adds a ticket for each doc change",
+   "type": "text",
+   "wrap": 500,
+   "x": 440,
+   "y": 1060
+  },
+  "k5": {
+   "text": "**/build-feature reads and applies**\n- Test creator: tests for the new and changed requirements\n- Developer and dev lead: tickets, plan and core documents\n- Developer writes a technical spec for the feature; dev lead checks it\n- Testing lead: keeps test traceability current\n- Requirements manager: updates requirements.md after tests pass",
+   "type": "text",
+   "wrap": 500,
+   "x": 2400,
+   "y": 1060
+  },
+  "k6": {
+   "dash": true,
+   "from": "k4",
+   "fromSide": "right",
+   "to": "k1",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "k7": {
+   "dash": true,
+   "from": "k5",
+   "fromSide": "left",
+   "to": "k3",
+   "toSide": "right",
+   "type": "arrow"
+  },
+  "k8": {
+   "color": "white",
+   "h": 190,
+   "kind": "document",
+   "text": "**Test traceability**\ndocs/test-traceability.md\nEach built requirement, the tests that cover it, and how.",
+   "type": "shape",
+   "w": 260,
+   "x": 1940,
+   "y": 1060
+  },
+  "k9": {
+   "bends": [
+    "v",
+    1190
+   ],
+   "dash": true,
+   "from": "b41",
+   "fromSide": "bottom",
+   "label": "updates test tracing",
+   "to": "k8",
+   "toSide": "bottom",
+   "type": "arrow"
+  },
+  "p1": {
+   "size": "title",
+   "text": "Phase 1: planning with /new-feature",
+   "type": "text",
+   "x": 0,
+   "y": -420
+  },
+  "p10": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/backlog/BACKLOG.md",
+   "type": "shape",
+   "w": 220,
+   "x": -10,
+   "y": 400
+  },
+  "p11": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/questions-and-answers.md",
+   "type": "shape",
+   "w": 220,
+   "x": 254,
+   "y": 400
+  },
+  "p12": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/plan.md",
+   "type": "shape",
+   "w": 220,
+   "x": 518,
+   "y": 400
+  },
+  "p13": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/review-1…3.md",
+   "type": "shape",
+   "w": 220,
+   "x": 1046,
+   "y": 400
+  },
+  "p14": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/tickets.md",
+   "type": "shape",
+   "w": 220,
+   "x": 1310,
+   "y": 400
+  },
+  "p15": {
+   "from": "p3",
+   "fromSide": "bottom",
+   "label": "picks",
+   "to": "p4",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p16": {
+   "from": "p3",
+   "fromSide": "bottom",
+   "label": "answers",
+   "to": "p5",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p17": {
+   "from": "p4",
+   "fromSide": "right",
+   "to": "p5",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "p18": {
+   "from": "p5",
+   "fromSide": "right",
+   "to": "p6",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "p19": {
+   "from": "p6",
+   "fromSide": "right",
+   "to": "r1",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "p2": {
+   "size": "large",
+   "text": "Pick an idea, answer a few questions, get a reviewed plan and tickets.",
+   "type": "text",
+   "wrap": 1100,
+   "x": 0,
+   "y": -340
+  },
+  "p20": {
+   "from": "p7",
+   "fromSide": "right",
+   "to": "p8",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "p21": {
+   "from": "p8",
+   "fromSide": "right",
+   "to": "p9",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "p22": {
+   "bends": [
+    "v",
+    -150
+   ],
+   "dash": true,
+   "from": "p7",
+   "fromSide": "top",
+   "to": "p6",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p23": {
+   "from": "p4",
+   "fromSide": "bottom",
+   "head": "both",
+   "label": "reads, marks planning",
+   "to": "p10",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p24": {
+   "from": "p5",
+   "fromSide": "bottom",
+   "label": "writes",
+   "to": "p11",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p25": {
+   "from": "p6",
+   "fromSide": "bottom",
+   "label": "writes",
+   "to": "p12",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p26": {
+   "from": "p7",
+   "fromSide": "bottom",
+   "label": "writes",
+   "to": "p13",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p27": {
+   "from": "p8",
+   "fromSide": "bottom",
+   "label": "writes",
+   "to": "p14",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p28": {
+   "bends": [
+    "v",
+    440
+   ],
+   "from": "p9",
+   "fromSide": "bottom",
+   "label": "sets plan complete",
+   "to": "p10",
+   "toSide": "bottom",
+   "type": "arrow"
+  },
+  "p29": {
+   "text": "**GAPS:** the planner revises the plan, and the requirements manager updates its changes if needed. One review is the aim, 2 at most, and only high-level issues count. Gaps only Gary can settle are asked of Gary first.",
+   "type": "text",
+   "wrap": 520,
+   "x": 560,
+   "y": -130
+  },
+  "p3": {
+   "color": "peach",
+   "h": 110,
+   "kind": "person",
+   "text": "Gary",
+   "type": "shape",
+   "w": 120,
+   "x": 172,
+   "y": -270
+  },
+  "p30": {
+   "size": "large",
+   "text": "Key",
+   "type": "text",
+   "x": 0,
+   "y": 620
+  },
+  "p31": {
+   "color": "blue",
+   "h": 70,
+   "kind": "rounded",
+   "text": "Skill step",
+   "type": "shape",
+   "w": 220,
+   "x": 0,
+   "y": 680
+  },
+  "p32": {
+   "color": "purple",
+   "h": 70,
+   "kind": "rounded",
+   "text": "Subagent",
+   "type": "shape",
+   "w": 220,
+   "x": 244,
+   "y": 680
+  },
+  "p33": {
+   "color": "peach",
+   "h": 70,
+   "kind": "rounded",
+   "text": "Gary is asked",
+   "type": "shape",
+   "w": 220,
+   "x": 488,
+   "y": 680
+  },
+  "p34": {
+   "color": "white",
+   "h": 70,
+   "kind": "document",
+   "text": "File in the repo",
+   "type": "shape",
+   "w": 220,
+   "x": 732,
+   "y": 680
+  },
+  "p36": {
+   "text": "**Decided:** 3 to 7 interview questions. Each plan file is committed as soon as it is written, and again when updated (commit only). The branch is pushed once, at close off, when everything is complete.",
+   "type": "text",
+   "wrap": 900,
+   "x": 0,
+   "y": 820
+  },
+  "p37": {
+   "color": "blue",
+   "h": 106,
+   "kind": "rounded",
+   "text": "**Subagent questions**\nAny agent can return NEEDS INPUT. The orchestrator answers from the repo and Q&A first, and only then asks Gary.",
+   "type": "shape",
+   "w": 464,
+   "x": 538,
+   "y": -270
+  },
+  "p39": {
+   "from": "p37",
+   "fromSide": "left",
+   "label": "only if it can't answer",
+   "to": "p3",
+   "toSide": "right",
+   "type": "arrow"
+  },
+  "p4": {
+   "color": "blue",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**1 · Pick item**\nThe orchestrator lists backlog ideas. Gary picks one. Status becomes planning.",
+   "type": "shape",
+   "w": 200,
+   "x": 0,
+   "y": 0
+  },
+  "p41": {
+   "text": "Every file above is committed the moment it is written or updated. Nothing is pushed until step 6.",
+   "type": "text",
+   "wrap": 1000,
+   "x": 0,
+   "y": 585
+  },
+  "p42": {
+   "color": "blue",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**0 · /idea (separate skill)**\nGary describes an idea in his own words. A scribe adds a short backlog item with status idea. No interview, no plan.",
+   "type": "shape",
+   "w": 240,
+   "x": -786.7406048780485,
+   "y": -4.922692682926936
+  },
+  "p43": {
+   "from": "p3",
+   "fromSide": "left",
+   "label": "has an idea",
+   "to": "p42",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "p44": {
+   "from": "p42",
+   "fromSide": "bottom",
+   "label": "adds B-NNN",
+   "to": "p10",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "p45": {
+   "size": "small",
+   "text": "Run any time, before planning. Steps 1 to 7 start from what /idea saved.",
+   "type": "text",
+   "wrap": 240,
+   "x": -786.7406048780485,
+   "y": 245.0773073170733
+  },
+  "p5": {
+   "color": "peach",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**2 · Interview**\nAsks Gary 3 to 7 questions, each with a recommended answer. Saves every Q&A.",
+   "type": "shape",
+   "w": 200,
+   "x": 264,
+   "y": 0
+  },
+  "p6": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**3 · Planner agent**\nReads the backlog item, the Q&A and the code. Writes the plan.",
+   "type": "shape",
+   "w": 200,
+   "x": 528,
+   "y": 0
+  },
+  "p7": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**5 · Reviewer agent**\nChecks only for high-level gaps in the plan and the requirement changes. Verdict: APPROVED or GAPS.",
+   "type": "shape",
+   "w": 200,
+   "x": 1056,
+   "y": 0
+  },
+  "p8": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**6 · Ticket agent**\nSplits the approved plan into small tickets tied to requirements, with a ticket for each doc change.",
+   "type": "shape",
+   "w": 200,
+   "x": 1320,
+   "y": 0
+  },
+  "p9": {
+   "color": "blue",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**7 · Close off**\nStatus becomes plan complete, plan folder linked. Pushes the branch. Reports to Gary.",
+   "type": "shape",
+   "w": 200,
+   "x": 1584,
+   "y": 0
+  },
+  "r1": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**4 · Requirements manager**\nCompares the plan with docs/requirements.md. Proposes each requirement to add, change or delete.",
+   "type": "shape",
+   "w": 200,
+   "x": 792,
+   "y": 0
+  },
+  "r2": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/requirements-changes.md",
+   "type": "shape",
+   "w": 220,
+   "x": 782,
+   "y": 400
+  },
+  "r3": {
+   "from": "r1",
+   "fromSide": "right",
+   "to": "p7",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "r4": {
+   "from": "r1",
+   "fromSide": "bottom",
+   "label": "writes",
+   "to": "r2",
+   "toSide": "top",
+   "type": "arrow"
+  },
+  "r5": {
+   "color": "purple",
+   "h": 220,
+   "kind": "rounded",
+   "text": "**7 · Requirements manager**\nOnce tests pass, updates docs/requirements.md from the changes file, matching what was built.",
+   "type": "shape",
+   "w": 200,
+   "x": 3716.172487804878,
+   "y": 0
+  },
+  "r6": {
+   "from": "r5",
+   "fromSide": "right",
+   "to": "b9",
+   "toSide": "left",
+   "type": "arrow"
+  },
+  "r7": {
+   "bends": [
+    "v",
+    1220
+   ],
+   "dash": true,
+   "from": "r5",
+   "fromSide": "bottom",
+   "label": "updates requirements",
+   "to": "k3",
+   "toSide": "bottom",
+   "type": "arrow"
+  },
+  "t0": {
+   "size": "title",
+   "text": "Phase 0: Idea to merged code",
+   "type": "text",
+   "x": -941.8054243902438,
+   "y": -420
+  },
+  "t1": {
+   "size": "large",
+   "text": "Three skills: /idea captures, /new-feature plans, /build-feature builds.",
+   "type": "text",
+   "wrap": 729,
+   "x": -941.8054243902438,
+   "y": -340
+  }
+ }
+}

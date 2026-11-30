@@ -190,7 +190,7 @@ Shown only if `window.blobby` has all six new bridge calls, else hidden and link
 ## Safety
 
 - Mail changes are label changes only (`ai-*` add, `INBOX` remove, and the reverse). `modifyThread` validates labels before any request. `gmail-client.js` exposes no other write call. `gmail.modify` technically allows trash, so safety rests on this and on its test.
-- Source scan test (`test-gmail-client.js`) over `google-auth.js`, `gmail-client.js`, `classify.js`, `sorter.js`, `move-log.js` (skip files not yet present): fails on endpoint or method names for trash, untrash, delete, batchDelete, spam, send, drafts, messages, unsubscribe (the header name `List-Unsubscribe` is allowed), `method: 'DELETE'`, and on any `https://` host other than `script.google.com`, `accounts.google.com`, `oauth2.googleapis.com`, `gmail.googleapis.com`, `www.googleapis.com` (scope string only).
+- Source scan test (`test-gmail-client.js`) over `google-auth.js`, `gmail-client.js`, `classify.js`, `sorter.js`, `move-log.js` (skip files not yet present): fails on endpoint strings and method names for trash, untrash, delete, batchDelete, spam, send, unsubscribe, and on the path strings `/messages` and `/drafts`. It scans for those path strings, not for the bare word `messages`: `getThread` legitimately reads `thread.messages` from the reply. The header name `List-Unsubscribe` is allowed. It also fails on `method: 'DELETE'`, and on any `https://` host other than `script.google.com`, `accounts.google.com`, `oauth2.googleapis.com`, `gmail.googleapis.com`, `www.googleapis.com` (scope string only).
 - Network allow-list is enforced twice: each module checks the host of every URL it fetches against its own fixed list before calling `fetch`; the scan test covers the source.
 - Secrets: client secret and tokens are never returned by an IPC reply, logged, put in an error text, or present in `panel.*`, `index.html`, `renderer.js`. Tests scan replies and files. `console` is not used in the new modules.
 - The sign-in listener binds to `127.0.0.1` only, accepts one matching request, checks `state`, and closes on any end. The sign-in URL is built by main only; the renderer cannot supply a URL to open.
@@ -207,7 +207,7 @@ Manual (owner): T-21 to T-23 in tickets.md.
 ## Deploy
 
 1. Merge. UI files (Settings) publish to `ui-published`, but apiLevel 4 means level-3 apps keep the old look and say they need an app update.
-2. Tag and run the release workflow right away (1.3.0). Installed apps auto-update; the engine stays `script`.
+2. Tag and run the release workflow right away (1.3.0). 1.3.0 also carries the Electron upgrade (T-24), so T-21 depends on T-24. The owner checks that the installer runs and Blobby starts. Installed apps auto-update; the engine stays `script`.
 3. Gary follows SETUP.md Part 1b (Google Cloud project, Gmail API, External consent screen, publish "In production", add `gmail.modify`, Desktop client), pastes the ID and secret, presses Connect Gmail, accepts the one-time "unverified app" warning. SETUP.md tells him to check the console for Google's current wording.
 4. Compare previews, then sort, undo, restart, disconnect (T-22, T-23). Retiring Apps Script is a separate later item.
 
@@ -215,22 +215,22 @@ No change to `Code.gs`, so no Apps Script redeploy.
 
 ## Dependencies
 
-Checked 2026-11-30. I had no web search or fetch tool in this run, so none of the support dates below were looked up. They come from memory and from `build.md`. The orchestrator must confirm each before the build starts.
+Checked 2026-11-30. Electron dates are from endoflife.date, confirmed by web lookup on 2026-11-30. Other rows come from `build.md` (dependency check) and are marked where not re-checked.
 
 | Item | Version in repo | Status |
 |---|---|---|
-| Electron | `^33.2.0` (dev dependency; ships the runtime) | **Almost certainly not supported.** Electron supports the latest three stable major versions only. As I remember the schedule, 33 (Oct 2024) reached end of life in April 2025, so it has had no Chromium security fixes for months. NOT confirmed against Electron's support policy page. `^33.2.0` cannot move past 33.x, so `npm outdated` shows nothing. |
-| electron-builder | `^25.1.8` | Not checked. Must be checked together with an Electron upgrade. |
+| Electron | `^33.2.0` (dev dependency; ships the runtime) | **End of support 2025-04-28.** Supported now: 43, 44, 45 (latest 45, released 2026-10-20). `^33.2.0` cannot move past 33.x, so `npm outdated` shows nothing. T-24 (group G6, built after G5) upgrades to 45 and ships in 1.3.0. |
+| electron-builder | `^25.1.8` | Not checked. T-24 upgrades it to a version compatible with Electron 45 and confirms it is current. |
 | electron-updater | `^6.3.9` (6.8.11 latest per build.md) | Current per build.md. |
 | Node (CI) | 24 | Not checked; 24 is LTS as far as I know. |
 | actions/checkout, actions/setup-node | v5 | Current per build.md (B-006). |
 | Gmail API | v1 (REST) | Stable. Not checked for deprecations this run. |
 | Google OAuth desktop loopback flow with PKCE | n/a | The supported flow for desktop apps (the out-of-band flow is the one that was removed). Not re-checked this run. |
-| Electron `safeStorage` | in Electron 33 and later | Available in the current line; behaviour on Windows is DPAPI. |
+| Electron `safeStorage` | in Electron 33 and later | Available in the current line; behaviour on Windows is DPAPI. T-24 checks it against Electron 45. |
 
 New runtime, library or Action added by this feature: none. Uses Node built-ins `http`, `crypto`, `fs`, global `fetch`.
 
-Flag: this feature puts a stored Google refresh token into the app. Shipping that on an unsupported Chromium is a real risk. Recommend a separate ticket (before T-21): move Electron to the current stable major (and electron-builder to a compatible version), re-run the whole suite, and test the installer on Windows. If the owner chooses not to, record the accepted risk in `build.md`. See Open points.
+This feature stores a Google refresh token, so the unsupported Electron 33 is not acceptable. T-24 upgrades Electron and electron-builder, re-runs the whole suite, and the owner checks the installer starts (part of T-21). Out of scope: any feature change.
 
 ## Limits
 
@@ -243,8 +243,10 @@ Flag: this feature puts a stored Google refresh token into the app. Shipping tha
 
 ## Open points
 
-1. Electron `^33` is very probably unsupported (see Dependencies). Needs a decision: add an upgrade ticket before the 1.3.0 release (recommended), or accept the risk. Please verify the dates with a web lookup, which I could not do.
-2. `status` needs unread counts. `labels.list` has no counts, so the design adds one read-only call, `getLabel(id)`, to the plan's R10 list. It cannot change mail. If the owner would rather keep R10 exactly, `status` on the direct engine returns `inbox` and label counts as 0 (nothing on the sheet reads them today). Default: add `getLabel`.
-3. `cfg:set` currently drops unknown keys. The design makes it merge so `engine` is not lost. Tests cover it.
-4. Undo with partial failure leaves the run open (no undo line) so Undo can be pressed again. This differs slightly from `Code.gs`, which marks each row. Judged safer; easy to change.
-5. Sign-in address is shown via `getProfile()`; the profile call is the only network call `google:status` makes.
+All five points were settled by Clarifications 1 to 5 in `questions-and-answers.md` and by T-24. Kept here as decisions.
+
+1. Electron 33 is unsupported (ended 2025-04-28). Decided: T-24 upgrades Electron and electron-builder before the 1.3.0 release.
+2. `status` needs unread counts. Decided (Clarification 2): add the read-only `getLabel(id)` call to the R10 list. It cannot change mail. T-05 lists it.
+3. `cfg:set` currently drops unknown keys. Decided: it merges so `engine` is not lost. Tests cover it (T-11, T-12, T-16).
+4. Undo with partial failure leaves the run open (no undo line) so Undo can be pressed again. This differs slightly from `Code.gs`, which marks each row. Accepted.
+5. Sign-in address is shown via `getProfile()`; the profile call is the only network call `google:status` makes. Host lists: `www.googleapis.com` appears only as the scope string; `accounts.google.com` is only opened in the browser (Clarification 5).

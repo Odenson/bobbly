@@ -24,3 +24,13 @@ Branch `build/gmail-in-app` starts from the pushed `plan/gmail-in-app` branch be
 Result (2026-11-30): one finding (Electron), ticketed as T-24.
 
 ## Approaches and considerations
+
+### 2026-11-30 Design fit check (tech-spec vs architecture, requirements, tickets, Clarifications)
+Result: sound, fits the architecture, not over-built. No code reviewed. Findings:
+- Spec Dependencies table and Open points 1 to 5 are stale. Clarifications 1 to 5 and T-24 settle them. Update the spec: Electron 33 ended 2025-04-28, T-24 upgrades it (G6, after G5); open points are accepted. Keep the dates from endoflife.date, not "from memory".
+- T-21 (release) does not list T-24 in "Depends on", yet the Electron upgrade must ship in 1.3.0. Add T-24 to T-21. Spec Deploy section should also say 1.3.0 carries the Electron upgrade and the owner checks the installer starts (T-24 owner check).
+- T-05 lists the exact client calls and omits `getLabel(id)`. The spec adds it (accepted, Clarification 2). Add it to T-05 so the ticket and the spec agree.
+- T-05 / T-11 host lists differ slightly from the spec (`www.googleapis.com` for the scope string; `accounts.google.com` for browser sign-in only). Clarification 5 accepts it. Make sure the scan test checks request paths, not the word `messages` as a data field: `getThread` reads `thread.messages` in the reply. Scan for endpoint strings (`/messages`, `/drafts`, `/trash`), not for the bare word.
+- Consideration: `config.json` `cfg:set` merge bug and the partial-undo rule are covered by tests (T-11, T-12, T-16).
+- Consideration: `gmail.modify` can trash. Safety rests on `modifyThread` validation plus the scan test. Both must stay in CI.
+- As-built check later: confirm `Code.gs` parity of the replied-to rule and the 100-thread limit (REQ-011, REQ-023).

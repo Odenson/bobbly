@@ -86,7 +86,7 @@ Every requirement is covered. None left uncovered.
 - **Depends on:** T-02
 - **Covers:** REQ-096, REQ-100, REQ-006
 - **Files:** `desktop-app/gmail-client.js` (new), `test/test-gmail-client.js` (new), `.github/workflows/test.yml`
-- **Do:** Thin `fetch` wrapper to `gmail.googleapis.com` with exactly: list threads (`q`, max), get thread (format=metadata with From, Subject, To, Cc, List-Unsubscribe, Precedence), modify labels (add one of the four `ai-*` label IDs, remove `INBOX`; reverse for undo; reject any other label), list labels, create label, get profile. Concurrency about 5, retry with backoff on 429/5xx. Base URL injectable for tests. No trash, delete, spam, send, draft-send or unsubscribe call. Tests with a fake Gmail server: request shapes, retry on 429, modify rejects other labels. Source scan test: sources of the new modules (`google-auth.js`, `gmail-client.js`, `sorter.js`, `move-log.js`, `classify.js`; skip files not yet present) contain no forbidden endpoint names (trash, delete, spam, send, unsubscribe, draft send) and no hosts other than `script.google.com`, `accounts.google.com`, `oauth2.googleapis.com`, `gmail.googleapis.com`.
+- **Do:** Thin `fetch` wrapper to `gmail.googleapis.com` with exactly: list threads (`q`, max), get thread (format=metadata with From, Subject, To, Cc, List-Unsubscribe, Precedence), modify labels (add one of the four `ai-*` label IDs, remove `INBOX`; reverse for undo; reject any other label), list labels, get label (`getLabel(id)`, read only, for unread counts in `status`), create label, get profile. Concurrency about 5, retry with backoff on 429/5xx. Base URL injectable for tests. No trash, delete, spam, send, draft-send or unsubscribe call. Tests with a fake Gmail server: request shapes, retry on 429, modify rejects other labels. Source scan test: sources of the new modules (`google-auth.js`, `gmail-client.js`, `sorter.js`, `move-log.js`, `classify.js`; skip files not yet present) contain no forbidden endpoint strings (`/trash`, `/untrash`, delete, `batchDelete`, spam, send, unsubscribe, `/drafts`, `/messages`) and no hosts other than `script.google.com`, `accounts.google.com`, `oauth2.googleapis.com`, `gmail.googleapis.com`, plus `www.googleapis.com` as the scope string only. The scan checks request path strings, not the bare word `messages`: `getThread` reads `thread.messages` from the reply. The header name `List-Unsubscribe` is allowed.
 - **Done when:** `node test/test-gmail-client.js` passes; adding a `/trash` call or another host to a module makes the scan fail.
 
 ### T-06 — move-log.js and tests
@@ -211,12 +211,12 @@ Every requirement is covered. None left uncovered.
 
 ### T-21 — Owner action: release the installer
 - **Status:** ☐ todo
-- **Depends on:** T-14, T-16, T-17, T-18, T-19, T-20
+- **Depends on:** T-14, T-16, T-17, T-18, T-19, T-20, T-24
 - **Covers:** REQ-082, REQ-085 (release)
 - **Owner action:** yes
 - **Files:** none
-- **Do:** Owner merges the change, then tags and runs the release workflow right away (apiLevel 4 means old apps stop getting new looks until updated). Installs 1.3.0.
-- **Done when:** Installed app reports 1.3.0 and loads the new Settings.
+- **Do:** Owner merges the change, then tags and runs the release workflow right away (apiLevel 4 means old apps stop getting new looks until updated). 1.3.0 also carries the Electron upgrade (T-24). Installs 1.3.0 and checks the installer runs and Blobby starts.
+- **Done when:** Installed app starts, reports 1.3.0 and loads the new Settings.
 
 ### T-22 — Owner action: Google setup and compare
 - **Status:** ☐ todo

@@ -11,7 +11,7 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-003: Undo puts the latest not-yet-undone run back in the Inbox and removes the label.
 - REQ-004: Preview changes nothing.
 - REQ-005: Every sorter call needs the secret. A wrong or missing secret, or the unchanged default secret, returns an error and does nothing.
-- REQ-006: The app only sends the five known actions, and only to a `script.google.com` HTTPS address.
+- REQ-006: The app only sends the five known actions, and only to a `script.google.com` HTTPS address. Downloaded UI files cannot add actions or change this list.
 - REQ-007: The app opens only Gmail links in the browser.
 - REQ-008: The web app link and secret are never stored in the repo.
 
@@ -47,6 +47,23 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 
 ## Release
 
-- REQ-050: The installed app checks GitHub Releases at start and every 6 hours, downloads quietly, and installs when next closed.
+- REQ-050: The installed app checks GitHub Releases at start and every 4 hours, downloads quietly, and installs when next closed or when the owner presses "Restart to update".
 - REQ-051: A release builds the Windows installer only after the rule tests pass.
 - REQ-052: Rule tests run on every pull request and on main.
+
+## UI updates
+
+- REQ-053: A merge to `main` that changes one of the four UI files (`index.html`, `renderer.js`, `panel.html`, `panel.js`), `apps-script/Code.gs` or `scripts/make-ui-manifest.js` automatically adds a new folder `<uiVersion>/` to the `ui-published` branch and updates `latest.json` to name it. The folder holds the four UI files and `ui-manifest.json` (SHA-256 of each file, `apiLevel`, `expectedScriptVersion`). Existing folders are never rewritten. No installer is built.
+- REQ-054: The UI publish step runs only after all the test files (including the rule tests) pass.
+- REQ-055: The app reads `latest.json` at start and every 4 hours, then fetches that version's manifest and files from the same `<uiVersion>/` folder, and uses them only if every SHA-256 matches.
+- REQ-056: A verified downloaded UI replaces the built-in UI on the next start, or at once when Blobby is idle (no sort running) and the panel is closed. If the panel is open, it is applied when the panel next closes.
+- REQ-057: If a fetch or check fails, the app retries once quietly (after about 30 s) and shows no message if the retry succeeds. If the retry also fails, or the downloaded UI is missing or the manifest is invalid, the app uses the built-in UI (or the last verified copy) and shows a message in Blobby's bubble, once per failure reason per session. A plain network error with a verified copy present shows no message. An HTTP error (such as 404), or a network error with no verified copy, does show the message.
+- REQ-058: The UI downloader accepts only the four known file names (no paths), a `uiVersion` of 7 to 40 lowercase hex characters, only https from `raw.githubusercontent.com` (no redirects), and only files up to 1 MiB; anything else is rejected as in REQ-057.
+- REQ-059: If the manifest's `apiLevel` is higher than the app's built-in level, the new UI is not used (and is not retried) and Blobby says, once per session, that the app needs updating.
+- REQ-060: `preload.js`, `main.js` and the action list always come from the installed app, never from downloaded files. The secret is sent only to Google.
+- REQ-061: When an app update has downloaded, a "Restart to update" button appears near Blobby. Pressing it closes Blobby and installs the update. The button never appears, and a press does nothing, in a non-installed run (Start-Blobby.bat).
+- REQ-062: Every `Code.gs` reply, including error replies, includes `scriptVersion`.
+- REQ-063: If a valid reply from the script has no `scriptVersion`, or one lower than the app expects, Blobby tells the owner once per session that the script is out of date. Work is not blocked. Network errors and non-JSON replies give no warning.
+- REQ-064: `docs/RELEASING.md` describes the UI-merge path, the "Restart to update" button and the script-version warning, including that bumping `SCRIPT_VERSION` makes every PC warn until the new Code.gs is redeployed.
+- REQ-065: The app rejects a downloaded UI (as in REQ-057) unless `index.html` and `panel.html` each contain exactly one CSP meta tag equal to the built-in policy, and contain no inline scripts, `<base>`, `<iframe>`, `<object>`, `<embed>` or `http://` / `https://` URLs.
+- REQ-066: The Blobby and sheet windows cannot make `http`, `https`, `ws` or `wss` requests, cannot navigate away, and cannot open new windows. Only the main process talks to the network.

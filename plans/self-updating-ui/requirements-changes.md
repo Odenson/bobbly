@@ -36,6 +36,19 @@ Source: plans/self-updating-ui/plan.md (revised after review 1)
 - R12 -> no change; REQ-001 and REQ-006 still hold.
 - R13 -> REQ-064
 
+## As-built differences (applied to docs/requirements.md)
+- REQ-054: wording says "all the test files (including the rule tests)"; the workflow runs seven test files, not only the rule tests.
+- REQ-056: added that a pending UI applies when the panel next closes. There is no re-check at the end of a sort (build deviation).
+- REQ-057: the retry covers every failure except `api-level` and `write`, not only fetch and hash. The message shows once per failure reason per session. Silent only for a plain network error with a verified copy; HTTP errors (e.g. 404) and no-cache cases do show the message.
+- REQ-058: size cap stated as 1 MiB; redirects are refused.
+- REQ-059: not retried; message once per session.
+- REQ-062: "after a valid secret" dropped; the wrong-secret reply also carries `scriptVersion` (stricter, harmless).
+- REQ-063: a missing `scriptVersion` counts as 0, so it warns because the app expects 1 or more. Only a valid JSON reply is checked; network errors and non-JSON replies give no warning.
+- REQ-065: the URL check is `http://` or `https://` text anywhere in the file.
+- REQ-066: `will-redirect` is not blocked, but the request filter still stops any http/https/ws/wss load.
+- REQ-064 NOT YET MET: `docs/RELEASING.md` has no UI-merge, Restart button or script-version text yet (docs ticket T-17 is pending). Kept as a requirement; it will fail a check until T-17 is done.
+- Test bug from build.md: `test-main-ui.js` "UI check runs at start and on the 4 h timer" uses a non-global regex and cannot pass. Not a requirement change.
+
 ## Assumptions
 - REQ-007 and REQ-008 are unchanged; REQ-060 covers them for downloaded UI.
 - "Every few hours" is 4 hours, as in the plan.

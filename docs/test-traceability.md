@@ -10,7 +10,8 @@ Test names refer to cases in `test/test-rules.js` by sender and subject. "CI" me
 | REQ-001 | none (gap) | Code review only. No Gmail stub yet. |
 | REQ-002, 003, 004 | none (gap) | Need a Gmail stub for `sort_`, `undo_`, `preview_`. |
 | REQ-005 | none (gap) | `doGet` not yet exercised. |
-| REQ-006, 007 | none (gap) | Electron main process not tested. |
+| REQ-006 | `test-main-ui.js` (ACTIONS is the five fixed actions; unknown action refused with no network call; https and `script.google.com` pinned) | Source check plus `callApi` run with a stubbed electron. Downloaded UI cannot change the list: `main.js` is built-in (REQ-060). |
+| REQ-007 | `test-main-ui.js` (secret used only in `callApi`, host pinned) | Source check only. Rest is code review. |
 | REQ-008 | none | Checked by review; secret is a placeholder in `Code.gs`. |
 | REQ-010 | `Boss sbs.com.au` starred | `classify` returns keep. |
 | REQ-011 | `Bob … replied` | `classify` returns keep. |
@@ -27,8 +28,22 @@ Test names refer to cases in `test/test-rules.js` by sender and subject. "CI" me
 | REQ-022 | all `t()` cases print the rule | Output shows rule; not asserted. |
 | REQ-023 | none (gap) | `scan_` not tested. |
 | REQ-030 to 039 | none (gap) | UI is checked by hand. |
-| REQ-050 | none (gap) | Works only in the installed app. |
+| REQ-050 | `test-app-update.js` | Source checks: 4 h interval, start check before the timer, install on quit kept, skipped when not packaged. `test-main-ui.js` checks the UI timers are 4 h. Real update flow: manual step 4. |
 | REQ-051 | CI `release.yml` | `build` needs `test-rules`. |
 | REQ-052 | CI `test.yml` | Runs `node test/test-rules.js`. |
+| REQ-053 | `test-manifest.js` | `makeManifest` hashes, `apiLevel`, `expectedScriptVersion`; CLI makes a new folder and refuses an existing one; `publish-ui.yml` path filter, push to `main`, no force push, no installer. Manual step 1 for the live branch. |
+| REQ-054 | `test-manifest.js` | `publish-ui.yml` runs every test file before the manifest and push steps. |
+| REQ-055 | `test-ui-update.js`; `test-main-ui.js` | Install into `ui/<uiVersion>/`, same-folder fetch, tampered file rejected, `pickUiDir` fallbacks, cache cleared on app version change. `main.js` uses `pickUiDir` and clears first. 4 h timer is a source check. |
+| REQ-056 | `test-main-ui.js` | Source checks: UI loads from the picked folder, applies only when not busy and panel hidden, reloads both windows. No Electron run; manual step 1. |
+| REQ-057 | `test-ui-update.js`; `test-main-ui.js` | One quiet retry, no error if it works, silent only for plain network error with a verified copy, previous good version kept. `main.js` shows bubble text for non-silent failures. Manual step 2. |
+| REQ-058 | `test-ui-update.js`; `test-app-update.js` | Validators for `uiVersion`, file name, URL host and scheme, size cap; bad `latest.json` and oversize file rejected. Preload `apiLevel` equals `API_LEVEL`. |
+| REQ-059 | `test-ui-update.js`; `test-main-ui.js` | Higher `apiLevel` rejected with no download; equal accepted; cache with higher level skipped. `main.js` handles the `api-level` message. |
+| REQ-060 | `test-main-ui.js` | Source checks: preload path is built-in, no cache path loaded or required, `ACTIONS` fixed. Secret goes only to Google (REQ-007 row). |
+| REQ-061 | `test-app-update.js` | Source checks: `update-downloaded` sends `update-ready`; IPC `app:restart-update` calls `quitAndInstall` only when packaged; preload bridge; button hidden by default. Click and restart: manual step 4. |
+| REQ-062 | `test-code-gs.js`; `test-manifest.js` | Every `doGet` reply has `scriptVersion`, including errors; manifest `expectedScriptVersion` equals `SCRIPT_VERSION`. |
+| REQ-063 | `test-script-version.js`; `test-main-ui.js` | `isScriptOutdated` cases. `callApi` run: warns once, never blocks, no false warning on network or non-JSON failure. Manual step 3. |
+| REQ-064 | none | Docs only. Checked by reading `docs/RELEASING.md` (manual step 5). |
+| REQ-065 | `test-ui-update.js`; `test-app-update.js` | `checkCsp` rejects missing, loosened or duplicate CSP, inline script, `<base>` and other banned tags; built-in pages pass; downloads and cached copies re-checked. `index.html` CSP equals the built-in string. Manual step 6. |
+| REQ-066 | `test-main-ui.js` | Source checks: dedicated partition, `onBeforeRequest` cancels http, https, ws, wss, will-navigate and new windows denied on both windows, default session untouched. Not run in Electron. |
 
 Gaps are known and accepted until a ticket closes them.

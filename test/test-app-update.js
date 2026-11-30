@@ -1,6 +1,7 @@
 // Run: node test/test-app-update.js
 // REQ-050 (4 h timer, check at start, restart), REQ-061 (Restart to update button),
-// REQ-058 (preload apiLevel equals API_LEVEL in ui-update.js), REQ-065 (CSP still passes).
+// REQ-058 (preload apiLevel equals API_LEVEL in ui-update.js), REQ-065 (index.html CSP and inline checks).
+// ACTIONS (REQ-006) is in test-main-ui.js; checkCsp on built-in pages is in test-ui-update.js.
 // Electron cannot run here, so these are static source-level checks.
 const fs = require('fs');
 const path = require('path');
@@ -67,10 +68,6 @@ t('REQ-061 restart only works when packaged (never in Start-Blobby.bat run)', ()
   // setupAutoUpdate must still bail out when not packaged.
   ok(/if\s*\(\s*!app\.isPackaged\s*\)\s*return/.test(updaterBody()), 'setupAutoUpdate not skipped when not packaged');
 });
-t('REQ-006 ACTIONS list unchanged (five actions)', () => {
-  ok(/const ACTIONS = \['status', 'preview', 'sort', 'undo', 'changes'\];/.test(main));
-});
-
 // ---- preload.js ----
 t('REQ-061 preload exposes onUpdateReady listening to update-ready', () => {
   ok(/onUpdateReady\s*:/.test(preload), 'no onUpdateReady');
@@ -113,12 +110,6 @@ t('REQ-065 index.html CSP meta tag is unchanged (built-in string)', () => {
   const tags = html.match(/<meta[^>]+Content-Security-Policy[^>]*>/gi) || [];
   eq(tags.length, 1);
   ok(tags[0].indexOf('content="' + U.CSP + '"') >= 0, 'CSP changed');
-});
-t('REQ-065 index.html and panel.html pass checkCsp', () => {
-  ['index.html', 'panel.html'].forEach(f => {
-    const r = U.checkCsp(read(f));
-    ok(r === true || (r && r.ok === true), f + ' failed checkCsp: ' + JSON.stringify(r));
-  });
 });
 
 process.exit(fail ? 1 : 0);

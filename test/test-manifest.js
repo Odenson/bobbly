@@ -160,10 +160,6 @@ t('REQ-054 publish-ui.yml tests run before the manifest script and ui-published 
   const pub = s.indexOf('ui-published', s.indexOf('steps:'));
   ok(pub > last, 'ui-published used before tests finish');
 });
-t('REQ-054 test.yml runs every test file', () => {
-  const s = wf('test.yml');
-  TESTS.forEach(f => ok(s.indexOf('test/' + f) >= 0, f + ' not run in test.yml'));
-});
 t('REQ-054 every test file in test/ is run by test.yml and publish-ui.yml', () => {
   const files = fs.readdirSync(__dirname).filter(f => /^test-.*\.js$/.test(f));
   ok(files.length >= TESTS.length, 'fewer test files than expected');

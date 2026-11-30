@@ -80,3 +80,14 @@ Result: OK. Read `google-auth.js` and the CI line only; tests not run here. Matc
 - A `getThread` failure with a stop code (revoked, quota, offline) in a scan fails the whole action instead of dropping the thread. Replied-to build errors of any kind give an empty, uncached set (spec).
 - Undo: a move whose label name is no longer in the label list counts as "could not be put back". Undo is sequential.
 - Risk: replied-to cache lives in the sorter instance; main must create one sorter for the app life (G4).
+
+### 2026-11-30 G3 code sanity review (T-07, T-08, T-09, T-10)
+Result: OK. Read `sorter.js` against tickets, tech-spec and `Code.gs` reply shapes; tests not run here. No new dependency, no workflow change beyond the test line.
+- Safety: only `modifyThread` (add `ai-*`, remove `INBOX`, or the reverse), `createLabel` in sort only, and read calls. Preview and status make no write call (labels missing are reported, not created). Undo uses only moves from the local log, so Apps Script runs are untouched. `sort` and `undo` share one `running` guard. A log write failure stops the run at once with the "Undo may miss the last one" text.
+- Reply shapes match `Code.gs` (`mode`, `account`, `scanned`, `counts`, `samples`, `items`, `wouldMove`, `runId`, `moved`, `restored`, `note`). Scan inputs and order follow the spec.
+- Logged deviations (extra stop codes `CONSENT_NEEDED` and `OFFLINE`; error return on a stopped sort) are acceptable and sensible.
+- Considerations for later:
+  1. As-built spec update: list the extra stop codes, and that a stopped sort returns `{ error }` rather than a summary with `note`.
+  2. Minor: on undo, a stop-code error mid-run loses the count restored so far (reply is only `{ error }`). No undo line is written, so Undo can be pressed again. Fine.
+  3. Minor: `preview` and `status` are not exclusive, so they can run during a sort. Read-only, so harmless; `busy` in `main.js` covers it.
+  4. G4 must make one sorter per app life, pass a `gmail` client whose `getToken` forces a refresh on the 401 retry, and call `listLabels` is already handled inside the sorter.

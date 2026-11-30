@@ -182,6 +182,7 @@ function loadMain(cfg) {
     screen: { getPrimaryDisplay: () => ({ workArea: { x: 0, y: 0, width: 1000, height: 800 } }) },
     shell: { openExternal: noop },
     session: { fromPartition: () => sess, defaultSession: sess },
+    safeStorage: { isEncryptionAvailable: () => true, encryptString: s => Buffer.from(String(s)), decryptString: b => String(b) },
   };
   const req = Module.createRequire(path.join(APP, 'main.js'));
   const fakeRequire = id => (id === 'electron' ? electron : req(id));
@@ -265,12 +266,13 @@ function loadIpc(opts) {
   };
   const sess = { webRequest: { onBeforeRequest: noop }, setPermissionRequestHandler: noop };
   const electron = {
-    app: { whenReady: () => ({ then: noop }), on: noop, quit: noop, getPath: () => ud, getVersion: () => '1.2.0', isPackaged: false },
+    app: { whenReady: () => ({ then: noop }), on: noop, quit: noop, getPath: () => ud, getVersion: () => '1.3.0', isPackaged: false },
     ipcMain: { on: noop, handle: (n, f) => { handlers[n] = f; } },
     BrowserWindow: function () { return mk(); },
     screen: { getPrimaryDisplay: () => ({ workArea: { x: 0, y: 0, width: 1000, height: 800 } }), getDisplayMatching: () => ({ workArea: { x: 0, y: 0, width: 1000, height: 800 } }) },
     shell: { openExternal: noop },
     session: { fromPartition: () => sess, defaultSession: sess },
+    safeStorage: { isEncryptionAvailable: () => true, encryptString: s => Buffer.from(String(s)), decryptString: b => String(b) },
   };
   const calls = [];
   const uiStub = {
@@ -291,13 +293,13 @@ t('REQ-077 ui:versions is registered and returns app version, 7-char look code a
   const m = loadIpc();
   ok(typeof m.handlers['ui:versions'] === 'function', 'ui:versions handler missing');
   m.setSource({ dir: APP, manifest: { uiVersion: 'abcdef0123456' }, source: 'cache' });
-  eq(await m.handlers['ui:versions'](), { app: '1.2.0', ui: 'abcdef0', source: 'cache' });
+  eq(await m.handlers['ui:versions'](), { app: '1.3.0', ui: 'abcdef0', source: 'cache' });
 });
 t('REQ-077 ui:versions with a null manifest (built in) gives ui null and does not throw', async () => {
   const m = loadIpc();
   ok(typeof m.handlers['ui:versions'] === 'function', 'ui:versions handler missing');
   m.setSource({ dir: APP, manifest: null, source: 'builtin' });
-  eq(await m.handlers['ui:versions'](), { app: '1.2.0', ui: null, source: 'builtin' });
+  eq(await m.handlers['ui:versions'](), { app: '1.3.0', ui: null, source: 'builtin' });
 });
 t('REQ-086 ui:versions returns no secret, url or config', async () => {
   const m = loadIpc();
@@ -415,6 +417,52 @@ t('REQ-078 manual check adds no second download path: main.js calls checkAndInst
   ok(i >= 0, 'ui:check-now not in main.js');
   ok(/checkAndInstall\(/.test(main.slice(i, i + 900)), 'checkAndInstall not called by the handler');
   ok(!/tryApplyUi\(\)/.test(main.slice(i, i + 900).split(/\nipcMain\./)[0]), 'handler must not call tryApplyUi');
+});
+
+// ---------- T-14: version 1.3.0, build.files covers every local require (REQ-085, REQ-105) ----------
+const PKG = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8'));
+const NEW_MODULES = ['google-auth.js', 'gmail-client.js', 'classify.js', 'sorter.js', 'move-log.js'];
+const localRequires = (file) => {
+  const src = fs.readFileSync(path.join(APP, file), 'utf8');
+  return [...src.matchAll(/require\(\s*['"](\.\/[^'"]+)['"]\s*\)/g)].map(m => { const n = m[1].replace(/^\.\//, ''); return /\.\w+$/.test(n) ? n : n + '.js'; });
+};
+// Local requires of main.js and of the modules it loads (one level deep) that are missing from `files`.
+function unlisted(files) {
+  const first = localRequires('main.js');
+  const all = new Set(first);
+  first.forEach(f => { if (fs.existsSync(path.join(APP, f))) localRequires(f).forEach(x => all.add(x)); });
+  return [...all].filter(f => !files.includes(f));
+}
+t('REQ-085 package.json version is 1.3.0', () => { eq(PKG.version, '1.3.0'); });
+t('REQ-105 build.files lists every new module and still lists the old files', () => {
+  const files = PKG.build.files;
+  for (const f of NEW_MODULES.concat(['main.js', 'preload.js', 'ui-update.js', 'script-version.js', 'index.html', 'renderer.js', 'panel.html', 'panel.js', 'package.json'])) {
+    ok(files.includes(f), f + ' not in build.files');
+  }
+  for (const f of NEW_MODULES) ok(fs.existsSync(path.join(APP, f)), f + ' missing on disk');
+});
+t('REQ-105 every local require() in main.js, and in the modules it loads, is in build.files', () => {
+  const missing = unlisted(PKG.build.files);
+  ok(missing.length === 0, 'not in build.files: ' + missing.join(', '));
+});
+t('REQ-105 main.js loads the engine modules (so the check above has something to check)', () => {
+  const r = localRequires('main.js');
+  for (const f of ['google-auth.js', 'gmail-client.js', 'sorter.js', 'move-log.js']) ok(r.includes(f), f + ' is not required by main.js');
+  ok(localRequires('sorter.js').includes('classify.js'), 'sorter.js should load classify.js');
+});
+t('REQ-105 the check fails when a module is removed from build.files', () => {
+  for (const f of NEW_MODULES) {
+    const without = PKG.build.files.filter(x => x !== f);
+    ok(unlisted(without).includes(f), f + ': removing it from build.files is not detected');
+  }
+});
+t('REQ-105 every new module loads under plain node without electron and without network', () => {
+  const real = global.fetch; let called = 0; global.fetch = () => { called++; throw new Error('network on require'); };
+  try { NEW_MODULES.forEach(f => require(path.join(APP, f))); } finally { global.fetch = real; }
+  eq(called, 0);
+});
+t('REQ-105 no new npm dependency', () => {
+  eq(Object.keys(PKG.dependencies).sort(), ['electron-updater']);
 });
 
 (async () => {

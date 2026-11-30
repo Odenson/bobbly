@@ -100,3 +100,17 @@ Result: OK. Read `sorter.js` against tickets, tech-spec and `Code.gs` reply shap
 - `preload.js` and `ui-update.js` at level 4; version 1.3.0 in `package.json` and both places in `package-lock.json`; five modules added to `build.files`.
 - Workflows: `test-main-gmail.js` added to `test.yml`; `publish-ui.yml` also needed it and the earlier G1 to G3 tests (`test-manifest.js` requires every test file there). `release.yml` unchanged (runs only `test-rules.js`).
 - Risk: the 401-retry force flag resets after each use, so later 429 retries do not force a refresh again.
+
+### 2026-11-30 G4 code sanity review (T-11, T-12, T-13, T-14)
+Result: OK. Read `main.js`, `preload.js`, `package.json`, `ui-update.js` (API_LEVEL), `gmail-client.js` force path, workflow test lists. Tests not run here.
+- Script engine: `callApi` path is the old code after the `ACTIONS` check; startup `status` and first-start rule match the spec. Direct engine never reaches `script.google.com`.
+- Secrets: `google:*` replies hold only flags, client ID, address, fixed or `describeError` text. No secret or token returned or logged. No console in new code.
+- Sign-in URL: opened only from `google:connect` with the `beginConnect` URL, skipped when `blocked`, and must start with the `accounts.google.com/o/oauth2/v2/auth?` prefix. `open:mail` unchanged. No renderer URL path.
+- `cfg:set` and `engine:set` merge into the existing config. One sorter per app life; the 401 retry forces a refresh (G2/G3 notes closed).
+- Versions: 1.3.0, apiLevel 4 both sides, five modules in `build.files`. Workflows use checkout@v5, setup-node@v5, Node 24; `publish-ui.yml` now runs all tests (good, `test-manifest.js` needs that).
+- Dependency: `package.json` still has `electron ^33.2.0` (end of support 2025-04-28) and electron-builder ^25. Expected: T-24 (G6) fixes it before release. Must not be tagged before G6.
+- Considerations for later:
+  1. As-built spec: `google:status` error text is fixed, not `describeError`; `google:connect` can return `{ ok:true, address:null }`; `blocked` and `LISTEN_FAILED`; extra stop codes in sorter; `getThread` header shape.
+  2. Minor: `google:*` handlers do not use `busy`, so Connect or Disconnect can run during a sort. Disconnect mid-sort would stop the sort with REVOKED/NOT_CONNECTED text; acceptable.
+  3. `release.yml` runs only `test-rules.js`; release safety relies on `test.yml` on the PR. Keep that order (merge green, then tag).
+  4. T-14 asked for the `build.files` require test in `test-main-ui.js`; confirm at as-built that it exists there or in `test-main-gmail.js` (both are in CI).

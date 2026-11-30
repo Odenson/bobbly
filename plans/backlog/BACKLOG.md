@@ -22,7 +22,7 @@ and any direction already given.
 
 ### B-001 — Self-updating app and UI served from Apps Script
 
-- **Status:** 💡 idea (2026-11-29)
+- **Status:** 🛠 planning (2026-11-30)
 - **Slug:** self-updating-ui
 - **Kind:** improvement
 - **Area:** releases

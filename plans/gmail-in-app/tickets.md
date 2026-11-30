@@ -50,7 +50,7 @@ Every requirement is covered. None left uncovered.
 ## Tickets
 
 ### T-01 — classify.js and parity test
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** none
 - **Covers:** REQ-095, R12 (REQ-023)
 - **Files:** `desktop-app/classify.js` (new), `test/test-classify.js` (new), `.github/workflows/test.yml`
@@ -58,7 +58,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** `node test/test-classify.js` passes; editing one rule in `classify.js` makes the parity test fail; existing `test-rules.js` still passes.
 
 ### T-02 — google-auth.js: sign-in with PKCE
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** none
 - **Covers:** REQ-090, REQ-091, REQ-092
 - **Files:** `desktop-app/google-auth.js` (new)
@@ -66,7 +66,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Module loads with plain `node -e "require('./desktop-app/google-auth.js')"` (Electron parts injected, not required at top level); no network call happens on require.
 
 ### T-03 — google-auth tests (sign-in and storage)
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-02
 - **Covers:** REQ-089, REQ-090, REQ-091, REQ-092, REQ-060
 - **Files:** `test/test-google-auth.js` (new), `.github/workflows/test.yml`
@@ -74,7 +74,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** `node test/test-google-auth.js` passes and is listed in `test.yml`.
 
 ### T-04 — google-auth: revoke, disconnect, error wording
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-03
 - **Covers:** REQ-093, REQ-101
 - **Files:** `desktop-app/google-auth.js`, `test/test-google-auth.js`
@@ -82,7 +82,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Extended `test-google-auth.js` passes.
 
 ### T-05 — gmail-client.js and tests
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-02
 - **Covers:** REQ-096, REQ-100, REQ-006
 - **Files:** `desktop-app/gmail-client.js` (new), `test/test-gmail-client.js` (new), `.github/workflows/test.yml`
@@ -90,7 +90,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** `node test/test-gmail-client.js` passes; adding a `/trash` call or another host to a module makes the scan fail.
 
 ### T-06 — move-log.js and tests
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** none
 - **Covers:** REQ-099
 - **Files:** `desktop-app/move-log.js` (new), `test/test-move-log.js` (new), `.github/workflows/test.yml`
@@ -98,7 +98,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** `node test/test-move-log.js` passes: append-only (file bytes only grow), undo lines, 200 limit, newest first, undone marking.
 
 ### T-07 — sorter.js: status and preview
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-01, T-05, T-06
 - **Covers:** REQ-004, REQ-097 (setup), R12
 - **Files:** `desktop-app/sorter.js` (new), `test/test-sorter.js` (new), `.github/workflows/test.yml`
@@ -106,7 +106,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** `node test/test-sorter.js` passes, including a recorder test asserting zero write calls in preview.
 
 ### T-08 — sorter.js: sort with per-move logging
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-07
 - **Covers:** REQ-094, REQ-097, REQ-101
 - **Files:** `desktop-app/sorter.js`, `test/test-sorter.js`
@@ -114,7 +114,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Tests pass: log line exists before the next modify call; a failing thread does not stop the run; failed count reported; successful moves are in the log.
 
 ### T-09 — sorter.js: undo
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-08
 - **Covers:** REQ-094, REQ-098
 - **Files:** `desktop-app/sorter.js`, `test/test-sorter.js`
@@ -122,7 +122,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Tests pass: second undo takes the previous run; nothing-to-undo reply; Apps Script runs never touched; undo recorded by appending only.
 
 ### T-10 — sorter.js: changes and reply-shape check
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-09
 - **Covers:** REQ-094, REQ-099, REQ-101
 - **Files:** `desktop-app/sorter.js`, `test/test-sorter.js`
@@ -130,7 +130,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** `node test/test-sorter.js` passes in full.
 
 ### T-11 — main.js: engine switch and IPC
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-04, T-10
 - **Covers:** REQ-087, REQ-088, REQ-102, REQ-006, REQ-100
 - **Files:** `desktop-app/main.js`
@@ -138,7 +138,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** App starts with an old `config.json` and behaves as before (engine `script`); `engine:set` persists to `config.json`; handlers exist.
 
 ### T-12 — main.js: first start, open-link rule, secret hygiene
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-11
 - **Covers:** REQ-007, REQ-037, REQ-060, REQ-089, REQ-093, REQ-102
 - **Files:** `desktop-app/main.js`
@@ -146,7 +146,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Replies from all `google:*` handlers contain no secret or token (checked in T-16); a renderer-supplied URL cannot be opened.
 
 ### T-13 — apiLevel 4 in preload and ui-update
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-11
 - **Covers:** REQ-082
 - **Files:** `desktop-app/preload.js`, `desktop-app/ui-update.js`
@@ -154,7 +154,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Both values are 4 and equal; `test-ui-update.js` and `test-main-ui.js` pass.
 
 ### T-14 — version 1.3.0, build.files and require check
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-10, T-11
 - **Covers:** REQ-085, REQ-105
 - **Files:** `desktop-app/package.json`, `test/test-main-ui.js`
@@ -162,7 +162,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** The test passes; removing one module from `build.files` makes it fail.
 
 ### T-15 — Settings UI (panel)
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-12, T-13
 - **Covers:** REQ-087, REQ-089, REQ-093, REQ-103
 - **Files:** `desktop-app/panel.html`, `desktop-app/panel.js` (and `index.html` / `renderer.js` only if needed)
@@ -170,7 +170,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** With the new bridge the new controls work against stubs; with the old bridge they are hidden and link/secret saving still works.
 
 ### T-16 — UI and main tests
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-14, T-15
 - **Covers:** REQ-004, REQ-007, REQ-037, REQ-060, REQ-082, REQ-087, REQ-088, REQ-089, REQ-103
 - **Files:** `test/test-main-ui.js`, `test/test-panel-settings.js`
@@ -178,7 +178,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Both files pass and the whole suite (every file in `test.yml`) is green.
 
 ### T-17 — Core doc: docs/requirements.md (and traceability)
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-16
 - **Covers:** REQ-004, REQ-006, REQ-007, REQ-037, REQ-060, REQ-064, REQ-082, REQ-085, REQ-087 to REQ-105
 - **Files:** `docs/requirements.md`, `docs/test-traceability.md`
@@ -186,7 +186,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Each ID matches the wording in requirements-changes.md; no old ID reused; traceability lists every new REQ.
 
 ### T-18 — Core docs: ui-design.md and architecture.md
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-16
 - **Covers:** plan section 9 (core doc changes); REQ-087, REQ-093, REQ-101, REQ-082
 - **Files:** `docs/ui-design.md`, `docs/architecture.md`
@@ -194,7 +194,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** Both files describe the shipped behaviour; no secret or project detail included.
 
 ### T-19 — docs/SETUP.md Part 1b
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-15
 - **Covers:** REQ-104
 - **Files:** `docs/SETUP.md`
@@ -202,7 +202,7 @@ Every requirement is covered. None left uncovered.
 - **Done when:** A reader can follow it end to end; grep finds no client ID, secret or token in the repo.
 
 ### T-20 — docs/RELEASING.md
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-13
 - **Covers:** REQ-064
 - **Files:** `docs/RELEASING.md`

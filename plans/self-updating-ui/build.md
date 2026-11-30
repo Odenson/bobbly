@@ -12,6 +12,8 @@ Docs tickets (T-01, T-02, T-03, T-16, T-17) are done in step 8 (requirements man
 | G4 | T-10, T-11 | App update: 4 h timer, restart IPC, Restart button | pending |
 | G5 | T-12, T-13, T-14 | `main.js` integration: load verified UI, blocking, script-version warning | pending |
 
+Order note: G3 is built before G2, because the manifest tests need `API_LEVEL` from `ui-update.js` and the test lists include `test-ui-update.js`.
+
 Branch note: this session may only push to `claude/project-thread-olxukw`, so it is used instead of `build/self-updating-ui`.
 
 ## Approaches and considerations

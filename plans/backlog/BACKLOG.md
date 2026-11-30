@@ -103,6 +103,7 @@ The secret box in settings is masked, so Gary can't check that what he pasted ma
 - **Kind:** feature
 - **Area:** settings, self-updating UI
 - **Added:** 2026-11-30
+- **Plan:** plans/gmail-in-app/
 - **Plan:** plans/settings-upgrades/ (combined with B-007)
 - **Built:** with B-007; spec in plans/settings-upgrades/tech-spec.md
 
@@ -112,10 +113,11 @@ Gary also wants settings to show the version number Blobby is on, so he can tell
 
 ### B-009 — Sort Gmail inside Blobby (no Apps Script)
 
-- **Status:** 🛠 planning (2026-11-30)
+- **Status:** 📋 plan complete (2026-11-30)
 - **Slug:** gmail-in-app
 - **Kind:** improvement
 - **Area:** sorting engine, Code.gs, settings, releases
 - **Added:** 2026-11-30
+- **Plan:** plans/gmail-in-app/
 
 Gary wants the Gmail sorting to move out of Google Apps Script and into the Blobby app itself, so there is no redeploy step and no secret to paste. Direction from the assessment (docs: blobby/architecture-assessment-gmail-in-app.md): sign in with Google OAuth for desktop apps (loopback and PKCE), keep the token encrypted with Electron safeStorage, and use the Gmail API with the gmail.modify scope, published unverified for one user. Keep Apps Script as a switchable engine while the new one is compared in preview, then retire it and the SECRET. Sorting only needs to work while the PC is on, and a local move log is fine. Mail is the only function for now, but the Google and Gmail layer should be built so Blobby can take on non-mail jobs later.

@@ -45,3 +45,10 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - `.appver` clearing: added as exported `clearCacheOnAppChange({ userDataDir, appVersion })` (not in the spec's export list, no test yet). G5 must call it in `main.js` before `pickUiDir`, with `app.getVersion()`. It deletes everything under `userData/ui` when the version differs. Risk: it is untested until a test is added.
 - `pickUiDir` also requires the folder name to equal the manifest `uiVersion`.
 - Tests pass: test-ui-update (57), test-rules, test-script-version, test-code-gs.
+
+### 2026-11-30 G3 code sanity review (reviewer)
+- Matches T-08, T-09, T-15 and the spec. Security holds: host and https pin on every fetch (and `redirect: 'error'`), `uiVersion` regex and file allow-list so no traversal, size cap while streaming, SHA-256 and `checkCsp` before any write, temp folder then rename, no `eval`/`require`/exec of downloaded content. `package.json` lists both new files and the four UI files.
+- Deviations accepted: wider retry (harmless, covers half-published folder); `clearCacheOnAppChange` (the behaviour is in spec section 5, only the export is new); folder name must equal manifest `uiVersion` (stricter, fine).
+- Gap: spec section 7 lists a test "cache cleared when app version changes". It does not exist, and the function runs `rmSync` on `userData/ui`. Add the test (also: same version keeps cache) before G5 is done. Add the export to the spec in the as-built check.
+- Minor: an oversize stream in `defaultFetch` surfaces as reason `fetch` (not `size`), so it is retried and is not silent only if HTTP; with a cache a too-large file could be silent. Harmless, note for the as-built spec.
+- Later: G5 must call `clearCacheOnAppChange` before `pickUiDir`, and pass `userDataDir` from `app.getPath('userData')` only.

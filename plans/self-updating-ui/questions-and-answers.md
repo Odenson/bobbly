@@ -24,3 +24,8 @@ Backlog item: B-001 · Interviewed: 2026-11-30
 ## Assumptions (not asked)
 - Out of scope: new features, other operating systems, signing the app, automating the Code.gs deploy.
 - UI files are served from this GitHub repo and checked against a fingerprint (hash) published with each release; the UI keeps to the five fixed actions and the secret never leaves the PC.
+
+## Clarifications
+### C1. When should a UI change go live on the PC? (raised by review 1)
+**Recommended:** On a manual Publish UI run
+**Answer (owner):** Automatically on merge to main. Accepted risk: the hash comes from the same repo, so it guards against corruption, not a hijacked repo; the app's built-in main process, five actions and CSP stay fixed.

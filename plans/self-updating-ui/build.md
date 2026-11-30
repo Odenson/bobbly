@@ -7,7 +7,7 @@ Docs tickets (T-01, T-02, T-03, T-16, T-17) are done in step 8 (requirements man
 | Group | Tickets | Why together | State |
 |---|---|---|---|
 | G1 | T-04, T-05 | Script version: Code.gs reply field and the pure check function | done |
-| G2 | T-06, T-07, T-18 | Manifest builder, publish workflow and the workflows' test lists | pending |
+| G2 | T-06, T-07, T-18 | Manifest builder, publish workflow and the workflows' test lists | done |
 | G3 | T-08, T-09, T-15 | `ui-update.js`: validation, fetch, install, packaging | done |
 | G4 | T-10, T-11 | App update: 4 h timer, restart IPC, Restart button | pending |
 | G5 | T-12, T-13, T-14 | `main.js` integration: load verified UI, blocking, script-version warning | pending |
@@ -52,3 +52,10 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - Gap: spec section 7 lists a test "cache cleared when app version changes". It does not exist, and the function runs `rmSync` on `userData/ui`. Add the test (also: same version keeps cache) before G5 is done. Add the export to the spec in the as-built check.
 - Minor: an oversize stream in `defaultFetch` surfaces as reason `fetch` (not `size`), so it is retried and is not silent only if HTTP; with a cache a too-large file could be silent. Harmless, note for the as-built spec.
 - Later: G5 must call `clearCacheOnAppChange` before `pickUiDir`, and pass `userDataDir` from `app.getPath('userData')` only.
+
+### 2026-11-30 G2 (T-06, T-07, T-18) built
+- `scripts/make-ui-manifest.js`: exports `makeManifest`; CLI refuses an existing out folder, builds the manifest first (so a missing file leaves nothing behind), then copies the four files and writes `ui-manifest.json`. `apiLevel` comes from `require('desktop-app/ui-update.js').API_LEVEL`.
+- `publish-ui.yml`: tests (all five files, including `test-code-gs.js`, which the spec's list of four omits) run before any build or publish step. Version = `git rev-parse --short=10 HEAD`. Push is plain, with up to 3 `pull --rebase` retries. Existing folders are never rewritten; a rebuilt version folder is skipped if it already exists on the branch.
+- `test.yml` now runs all five tests. Deviation: spec section 7 lists four tests; five are run because `test-code-gs.js` exists and the test checks for it.
+- Risk: the workflow is untested on GitHub. Check the first run creates `ui-published` and that the branch is not protected against the Actions push. Orphan-branch path: `git rm -rf .` clears the tree before the first commit.
+- Tests pass: all five test files.

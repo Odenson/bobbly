@@ -22,13 +22,13 @@ and any direction already given.
 
 ### B-001 — Self-updating app and UI served from Apps Script
 
-- **Status:** ✅ built (2026-11-30) — owner steps T-19 (deploy Code.gs) and T-20 (release v1.1.0) still to do
+- **Status:** ✅ built (2026-11-30). Code.gs deployed and v1.1.0 released and installed by Gary (2026-11-30)
 - **Slug:** self-updating-ui
 - **Kind:** improvement
 - **Area:** releases
 - **Added:** 2026-11-29
 - **Plan:** plans/self-updating-ui/
-- **Built:** PR (see git history); spec in plans/self-updating-ui/tech-spec.md
+- **Built:** PR #19; spec in plans/self-updating-ui/tech-spec.md
 
 Rebuilding and restarting Blobby for every change feels clunky. Gary wants the app to update itself, and floated serving the UI from Apps Script so a change needs no rebuild. Installer auto-update from GitHub Releases is already in place; this is about going further.
 

@@ -14,11 +14,13 @@ Describes what is built today ("Orbit" design). Updated at build time, in the sa
 - 300×300 frameless, transparent, always on top, bottom right of the screen.
 - Blobby is a green blob with moods: idle, thinking (fast bob), happy (hops), oops (squashed).
 - A speech bubble above him shows short messages.
-- Three round buttons orbit him: Preview (eye), Sort (sparkles), Review what I sorted (clipboard). A small gear opens Settings. Hovering a button shows what it does.
+- Three round buttons orbit him: Preview (eye), Sort (sparkles), Review what I sorted (clipboard). A small gear opens Settings. Hovering a button shows what it does (REQ-031, REQ-072).
+- The four round buttons are hidden at launch and whenever the window lacks focus. They show when Blobby is clicked, focused or tabbed to, and hide when focus leaves, including while the side sheet is open, so pressing a button hides them at once (REQ-067 to REQ-069). Hidden buttons cannot be tabbed to, clicked or hovered, and clicks over them pass through (REQ-070).
+- Blobby can be reached by Tab. Enter or Space toggles the side sheet like a click (REQ-071, REQ-073).
 - Minimise and close buttons appear on hover.
 - Drag Blobby to move him. A click without moving opens or closes the side sheet.
 - Clicks pass through the transparent area.
-- A "Restart to update" button sits near Blobby. It is hidden until an app update has downloaded, then shown (REQ-061). Pressing it restarts Blobby and installs the update. It never shows in a copy started with `Start-Blobby.bat`.
+- A "Restart to update" button sits near Blobby. It is hidden until an app update has downloaded, then shown, whether or not the window has focus (REQ-061). Pressing it restarts Blobby and installs the update. It never shows in a copy started with `Start-Blobby.bat`.
 
 ## Side sheet
 

@@ -35,7 +35,7 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 ## Desktop app
 
 - REQ-030: Blobby sits bottom right, always on top, and can be dragged.
-- REQ-031: Round buttons give Preview, Sort and Review; a gear opens Settings.
+- REQ-031: Round buttons give Preview, Sort and Review; a gear opens Settings. They are shown only as described in REQ-067 to REQ-071.
 - REQ-032: Sort first shows the preview. Nothing moves until the owner presses "Sort these N".
 - REQ-033: The preview lists each thread with label, from, subject and rule, filterable by label.
 - REQ-034: Clicking a row opens that email in Gmail.
@@ -61,9 +61,16 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-058: The UI downloader accepts only the four known file names (no paths), a `uiVersion` of 7 to 40 lowercase hex characters, only https from `raw.githubusercontent.com` (no redirects), and only files up to 1 MiB; anything else is rejected as in REQ-057.
 - REQ-059: If the manifest's `apiLevel` is higher than the app's built-in level, the new UI is not used (and is not retried) and Blobby says, once per session, that the app needs updating.
 - REQ-060: `preload.js`, `main.js` and the action list always come from the installed app, never from downloaded files. The secret is sent only to Google.
-- REQ-061: When an app update has downloaded, a "Restart to update" button appears near Blobby. Pressing it closes Blobby and installs the update. The button never appears, and a press does nothing, in a non-installed run (Start-Blobby.bat).
+- REQ-061: When an app update has downloaded, a "Restart to update" button appears near Blobby, whether or not the Blobby window has focus. Pressing it closes Blobby and installs the update. The button never appears, and a press does nothing, in a non-installed run (Start-Blobby.bat).
 - REQ-062: Every `Code.gs` reply, including error replies, includes `scriptVersion`.
 - REQ-063: If a valid reply from the script has no `scriptVersion`, or one lower than the app expects, Blobby tells the owner once per session that the script is out of date. Work is not blocked. Network errors and non-JSON replies give no warning.
 - REQ-064: `docs/RELEASING.md` describes the UI-merge path, the "Restart to update" button and the script-version warning, including that bumping `SCRIPT_VERSION` makes every PC warn until the new Code.gs is redeployed.
 - REQ-065: The app rejects a downloaded UI (as in REQ-057) unless `index.html` and `panel.html` each contain exactly one CSP meta tag equal to the built-in policy, and contain no inline scripts, `<base>`, `<iframe>`, `<object>`, `<embed>` or `http://` / `https://` URLs.
 - REQ-066: The Blobby and sheet windows cannot make `http`, `https`, `ws` or `wss` requests, cannot navigate away, and cannot open new windows. Only the main process talks to the network.
+- REQ-067: At launch, and whenever the Blobby window does not have focus, the four orbit buttons are not visible (even if the window starts focused).
+- REQ-068: When the Blobby window has focus, or the owner clicks Blobby, the four orbit buttons are visible.
+- REQ-069: When the Blobby window loses focus (click on the side sheet, another app or the desktop), the orbit buttons hide, including while the side sheet is open.
+- REQ-070: Hidden orbit buttons cannot be reached by Tab, cannot take focus, cannot be clicked, and show no hover. Clicks over their old positions pass through to the desktop, including right after they hide with no mouse move.
+- REQ-071: Blobby can be reached by Tab, and Enter or Space on Blobby toggles the side sheet like a click. Focusing Blobby shows the orbit buttons, and they are then tabbable in order.
+- REQ-072: Hovering a visible orbit button shows its tip in Blobby's bubble. When the buttons hide, no button tip stays in the bubble.
+- REQ-073: Clicking Blobby without dragging toggles the side sheet; dragging moves him.

@@ -86,21 +86,23 @@ GitHub shows a warning on the Release Blobby workflow, and probably the test wor
 
 ### B-007 — Show the secret in Blobby settings and clearer token errors
 
-- **Status:** 🛠 planning (2026-11-30), combined with B-008
+- **Status:** 📋 plan complete (2026-11-30), combined with B-008
 - **Slug:** show-secret-setting
 - **Kind:** improvement
 - **Area:** side sheet
 - **Added:** 2026-11-29
+- **Plan:** plans/settings-upgrades/ (combined with B-008)
 
 The secret box in settings is masked, so Gary can't check that what he pasted matches the secret in Code.gs. Add a "Show" checkbox next to the field. Also make the error clearer, telling a missing secret apart from a wrong one.
 
 ### B-008 — Show the UI version and check for a new look on demand
 
-- **Status:** 🛠 planning (2026-11-30), combined with B-007
+- **Status:** 📋 plan complete (2026-11-30), combined with B-007
 - **Slug:** pull-ui-update
 - **Kind:** feature
 - **Area:** settings, self-updating UI
 - **Added:** 2026-11-30
+- **Plan:** plans/settings-upgrades/ (combined with B-007)
 
 Gary wants a new setting that pulls a UI change straight away, instead of waiting for Blobby's next scheduled check (at start and every 4 hours).
 

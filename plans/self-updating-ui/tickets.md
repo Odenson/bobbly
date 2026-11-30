@@ -172,7 +172,7 @@ Constants used by several tickets:
 - **Done when:** Both workflows list all four tests; running them locally all pass.
 
 ### T-19 — Owner: deploy new Code.gs
-- **Status:** ☐ todo
+- **Status:** ☑ done (Gary, 2026-11-30)
 - **Depends on:** T-04
 - **Covers:** R10, R11
 - **Owner action:** yes
@@ -181,7 +181,7 @@ Constants used by several tickets:
 - **Done when:** A `status` call returns `scriptVersion: 1`.
 
 ### T-20 — Owner: release v1.1.0 and run manual checks
-- **Status:** ☐ todo
+- **Status:** ◐ partly done: v1.1.0 released and installed by Gary (2026-11-30); manual check 1 confirmed (a merged UI change reached Blobby without an installer). Checks 2 to 6 not yet confirmed.
 - **Depends on:** T-01 to T-19 (T-19 may run in parallel with the build tickets)
 - **Covers:** R1-R4, R7a, R8, R9, R11, R13
 - **Owner action:** yes

@@ -91,3 +91,12 @@ Result: OK. Read `sorter.js` against tickets, tech-spec and `Code.gs` reply shap
   2. Minor: on undo, a stop-code error mid-run loses the count restored so far (reply is only `{ error }`). No undo line is written, so Undo can be pressed again. Fine.
   3. Minor: `preview` and `status` are not exclusive, so they can run during a sort. Read-only, so harmless; `busy` in `main.js` covers it.
   4. G4 must make one sorter per app life, pass a `gmail` client whose `getToken` forces a refresh on the 401 retry, and call `listLabels` is already handled inside the sorter.
+
+### 2026-11-30 G4 built (T-11, T-12, T-13, T-14)
+- `main.js`: `engine` in `config.json` (`script` default, anything else reads as `script`). `callApi` keeps the `ACTIONS` check first, then `sorter[action]()` on `direct` (errors become `{ error: describeError(e) }`), else the old code unchanged. IPC `engine:get/set`, `google:status/save-client/connect/disconnect`. `cfg:set` now merges into the existing config. Startup `status` only on the script engine. First-start Settings only with no link and no Google client or connection (local `getState()` read).
+- One auth, gmail client, log and sorter per app life, built lazily on first use by `getDirect()` (no network or file read on creation). The sorter holds the replied-to cache and run lock.
+- `gmail-client.js` (G1 file, changed as asked): first try calls `getToken()`, the 401 retry calls `getToken({ force: true })`. main's `getToken` maps that to `auth.getAccessToken([GMAIL_MODIFY], { force: true })`. `test-gmail-client.js` still passes.
+- Deviation: `google:status` on a profile error returns a fixed plain text, not `describeError(e)`, so no raw error text can reach the renderer. `google:connect` returns `{ ok: true, address: null }` if sign-in worked but the profile call failed. `google:connect` does not open the URL when `blocked` is true or the URL is empty or not `https://accounts.google.com/o/oauth2/v2/auth?...` (G2 follow-up done). Handlers catch errors and return `{ ok:false }` shapes.
+- `preload.js` and `ui-update.js` at level 4; version 1.3.0 in `package.json` and both places in `package-lock.json`; five modules added to `build.files`.
+- Workflows: `test-main-gmail.js` added to `test.yml`; `publish-ui.yml` also needed it and the earlier G1 to G3 tests (`test-manifest.js` requires every test file there). `release.yml` unchanged (runs only `test-rules.js`).
+- Risk: the 401-retry force flag resets after each use, so later 429 retries do not force a refresh again.

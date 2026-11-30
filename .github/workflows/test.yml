@@ -19,6 +19,7 @@ jobs:
       - run: node test/test-main-ui.js
       - run: node test/test-orbit.js
       - run: node test/test-panel-settings.js
+      - run: node test/test-main-gmail.js
       - run: node test/test-classify.js
       - run: node test/test-gmail-client.js
       - run: node test/test-move-log.js

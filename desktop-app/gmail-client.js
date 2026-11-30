@@ -34,10 +34,11 @@ function createGmail(opts) {
   async function request(method, pathAndQuery, body) {
     const url = base + pathAndQuery;
     if (new URL(url).hostname !== host) throw new Error('Host not allowed');
-    let tries = 0, refreshed = false;
+    let tries = 0, refreshed = false, force = false;
     for (;;) {
       tries++;
-      const token = await getToken();
+      const token = await (force ? getToken({ force: true }) : getToken());
+      force = false;
       let res;
       try {
         res = await doFetch(url, {
@@ -54,7 +55,7 @@ function createGmail(opts) {
         const text = await res.text();
         return text ? JSON.parse(text) : {};
       }
-      if (res.status === 401 && !refreshed) { refreshed = true; continue; }
+      if (res.status === 401 && !refreshed) { refreshed = true; force = true; continue; }
       if ((res.status === 429 || res.status >= 500) && tries < 4) {
         const ra = Number(res.headers && res.headers.get && res.headers.get('Retry-After'));
         const backoff = 1000 * Math.pow(2, tries - 1) * (1 + Math.random() * 0.25);

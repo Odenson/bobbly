@@ -31,6 +31,12 @@ jobs:
       - run: node test/test-main-ui.js
       - run: node test/test-orbit.js
       - run: node test/test-panel-settings.js
+      - run: node test/test-classify.js
+      - run: node test/test-gmail-client.js
+      - run: node test/test-move-log.js
+      - run: node test/test-google-auth.js
+      - run: node test/test-sorter.js
+      - run: node test/test-main-gmail.js
       - name: Build version folder
         run: |
           UI_VERSION=$(git rev-parse --short=10 HEAD)

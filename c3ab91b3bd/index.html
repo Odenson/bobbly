@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Blobby</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:300px;height:300px;background:transparent;font-family:'Segoe UI',system-ui,sans-serif;color:#1d2233;user-select:none;overflow:hidden}
+#stage{position:absolute;inset:0}
+.bubble{position:absolute;top:2px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #37c9a0;border-radius:14px;padding:5px 10px;font-size:13px;max-width:280px;text-align:center;box-shadow:0 2px 8px #0002;opacity:0;transition:opacity .25s;pointer-events:none}
+.bubble.on{opacity:1}
+svg{position:absolute;left:100px;top:112px;width:170px;height:auto;overflow:visible;cursor:pointer;pointer-events:none}
+svg *{pointer-events:auto}
+svg:focus{outline:none}svg:focus-visible{outline:3px solid #1d2233;border-radius:12px}
+.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.squish{transform-box:fill-box;transform-origin:50% 100%;animation:squish 2.2s ease-in-out infinite}
+@keyframes squish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.93)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.thinking .squish{animation-duration:.5s}.thinking .bob{animation-duration:.6s}
+.happy svg{animation:hop .6s ease 3}@keyframes hop{40%{transform:translateY(-26px) rotate(-5deg)}}
+.oops .squish{animation:none;transform:scale(1.04,.88)}
+.mouth-happy,.mouth-oops{display:none}
+.happy .mouth-idle,.oops .mouth-idle{display:none}.happy .mouth-happy{display:block}.oops .mouth-oops{display:block}
+.orb{position:absolute;width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px #0003;cursor:pointer;font-size:18px;display:grid;place-items:center;color:#2b3a9f;opacity:0;visibility:hidden;transition:transform .12s,opacity .2s,visibility 0s .2s}
+body.show-orbit .orb{opacity:1;visibility:visible;transition:transform .12s,opacity .2s,visibility 0s}
+.orb:hover{transform:scale(1.12)}.orb:focus-visible{outline:3px solid #1d2233}
+.o1{left:14px;top:196px}.o2{left:32px;top:136px}.o3{left:82px;top:92px}.o4{left:148px;top:74px;width:32px;height:32px;font-size:14px}
+.tiny{position:absolute;right:6px;top:78px;display:flex;gap:4px;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+body.show-orbit .tiny{opacity:1;visibility:visible;transition:opacity .2s,visibility 0s}
+.tiny button{width:22px;height:22px;border-radius:11px;border:0;background:#ffffffdd;cursor:pointer;font-size:12px;line-height:1}
+.upd{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);border:0;border-radius:14px;background:#2b3a9f;color:#fff;padding:6px 12px;font-size:13px;cursor:pointer;box-shadow:0 2px 8px #0003}
+.upd[hidden]{display:none}.upd:focus-visible{outline:3px solid #1d2233}
+</style></head>
+<body><div id="stage" class="idle">
+<div class="bubble" id="say"></div>
+<button class="orb o1" data-cmd="preview" data-tip="Preview what I'd sort" aria-label="Preview">👁</button>
+<button class="orb o2" data-cmd="sort" data-tip="Sort my inbox (you check the list first)" aria-label="Sort">✨</button>
+<button class="orb o3" data-cmd="log" data-tip="Review what I sorted" aria-label="Review">📋</button>
+<button class="orb o4" data-cmd="settings" data-tip="Settings" aria-label="Settings">⚙</button>
+<div class="tiny"><button id="min" title="Minimise">–</button><button id="quit" title="Close Blobby">×</button></div>
+<button id="upd" class="upd" hidden>Restart to update</button>
+<svg viewBox="0 0 200 200" aria-label="Blobby" tabindex="0" role="button"><g class="bob"><g class="squish">
+  <path d="M100 20c52 0 74 46 70 90-3 36-32 62-70 62S33 146 30 110c-4-44 18-90 70-90z" fill="#37c9a0"/>
+  <ellipse cx="72" cy="50" rx="14" ry="8" fill="#fff" opacity=".35"/></g>
+  <g class="blink"><ellipse cx="78" cy="98" rx="9" ry="12" fill="#1d2233"/><ellipse cx="122" cy="98" rx="9" ry="12" fill="#1d2233"/></g>
+  <circle cx="81" cy="93" r="3" fill="#fff"/><circle cx="125" cy="93" r="3" fill="#fff"/>
+  <ellipse cx="62" cy="120" rx="9" ry="5" fill="#ff9fb0" opacity=".8"/><ellipse cx="138" cy="120" rx="9" ry="5" fill="#ff9fb0" opacity=".8"/>
+  <path class="mouth-idle" d="M90 122q10 10 20 0" stroke="#1d2233" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path class="mouth-happy" d="M86 118q14 20 28 0z" fill="#1d2233"/>
+  <path class="mouth-oops" d="M90 132q10-10 20 0" stroke="#1d2233" stroke-width="4" fill="none" stroke-linecap="round"/>
+</g></svg>
+</div>
+<script src="renderer.js"></script>
+</body></html>

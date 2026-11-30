@@ -9,8 +9,8 @@ Docs tickets (T-01, T-02, T-03, T-16, T-17) are done in step 8 (requirements man
 | G1 | T-04, T-05 | Script version: Code.gs reply field and the pure check function | done |
 | G2 | T-06, T-07, T-18 | Manifest builder, publish workflow and the workflows' test lists | done |
 | G3 | T-08, T-09, T-15 | `ui-update.js`: validation, fetch, install, packaging | done |
-| G4 | T-10, T-11 | App update: 4 h timer, restart IPC, Restart button | built |
-| G5 | T-12, T-13, T-14 | `main.js` integration: load verified UI, blocking, script-version warning | pending |
+| G4 | T-10, T-11 | App update: 4 h timer, restart IPC, Restart button | done |
+| G5 | T-12, T-13, T-14 | `main.js` integration: load verified UI, blocking, script-version warning | done |
 
 Order note: G3 is built before G2, because the manifest tests need `API_LEVEL` from `ui-update.js` and the test lists include `test-ui-update.js`.
 
@@ -85,3 +85,11 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - Deviation: failure bubble is shown once per failure reason, not per `uiVersion` (the check does not return the version on failure).
 - RISK, test bug (not edited): `test-main-ui.js` "UI check runs at start and on the 4 h timer" counts calls with `count(main, new RegExp(...))`, a non-global regex, so `count` can never exceed 1. It cannot pass for any `main.js`. Dev lead or test author must fix (add the `g` flag). The code has the definition, the start call and two timer calls. All other tests in all seven files pass (main-ui: 30 of 31).
 - Both workflows now run `test-main-ui.js`.
+
+### 2026-11-30 G4 + G5 code sanity review (reviewer)
+- Matches T-10 to T-14 and the spec. `ACTIONS` is still the five entries; `callApi` still pins https and `script.google.com`; the secret is read and sent only in `callApi`. Preload exposes a fixed bridge (two new methods, `apiLevel` 2) and is always built-in. UI windows share the `persist:blobby-ui` partition, which blocks http/https/ws/wss and denies permissions. Both windows block `will-navigate` and window open. electron-updater uses the default session, so it is not blocked.
+- Reload logic is sound: `tryApplyUi` needs `pendingUi && !busy && !panel.isVisible()`. The panel stays visible between `undo` and its follow-up `log`, and after an error, so no reload happens in that gap. Reload clears `lastView`. First-run prompt is `once`, so a reload does not repeat it.
+- `update-ready` survives reloads: the `did-finish-load` listener sits on the same `win.webContents` and re-sends the flag.
+- Script warning: runs only after a successful JSON parse, once per session. Network errors and non-JSON replies skip it. `isScriptOutdated(null)` cannot throw. Start-up `status` runs only with url and token, so a fresh install with no config starts clean.
+- Deviations (accepted, already logged): no re-check at the end of `work()`; failure bubble once per reason, not per `uiVersion`.
+- Minor, for later: (a) if `electron-updater` fails to load in a packaged app, `setupAutoUpdate` returns early and the UI check has no 4 h timer (start check still runs). (b) `update-downloaded` calls `win.webContents.send` without an `isDestroyed` guard. (c) `pendingMood` holds one message, so the start-up script warning can be replaced by a later bubble; the warning is then not repeated this session. (d) A pending UI applies only on the next panel hide or next start. (e) `cfg:get` returns the secret to the settings panel (existing behaviour); a downloaded UI could read it but cannot reach the network (REQ-066). (f) `will-redirect` is not blocked; the request filter still stops any network load. (g) Tests not run in this review (no shell).

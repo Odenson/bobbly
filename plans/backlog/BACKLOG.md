@@ -22,11 +22,12 @@ and any direction already given.
 
 ### B-001 — Self-updating app and UI served from Apps Script
 
-- **Status:** 💡 idea (2026-11-29)
+- **Status:** 📋 plan complete (2026-11-30)
 - **Slug:** self-updating-ui
 - **Kind:** improvement
 - **Area:** releases
 - **Added:** 2026-11-29
+- **Plan:** plans/self-updating-ui/
 
 Rebuilding and restarting Blobby for every change feels clunky. Gary wants the app to update itself, and floated serving the UI from Apps Script so a change needs no rebuild. Installer auto-update from GitHub Releases is already in place; this is about going further.
 

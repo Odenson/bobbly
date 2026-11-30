@@ -54,6 +54,7 @@ Test names refer to cases in `test/test-rules.js` by sender and subject. "CI" me
 | REQ-072 | `test-orbit.js` | `blur` clears a button tip but keeps a normal message, including one that replaced a tip. |
 | REQ-073 | `test-orbit.js` | Click without moving calls `toggle`, no `moveBy`; drag calls `moveBy`, no `toggle`. Drag also REQ-030 (manual). |
 | REQ-074 | `test-orbit.js` | `.tiny` hidden by default and shown with `show-orbit`; hidden minimise/close do not catch clicks; they catch when shown and release on blur. Real painting is manual. |
+| REQ-075 | `test-orbit.js` | Hover shows the buttons; a hidden button position is not a hover target; leaving starts a 700 ms grace timer that re-entry cancels; leaving the window starts it; focus keeps them shown; blur over Blobby keeps them until the pointer leaves. Real pointer events on Windows are manual only. |
 | REQ-075 | `test-panel-settings.js` | Show checkbox exists; ticked gives text, unticked gives password; value kept; works without the new app calls. |
 | REQ-076 | `test-panel-settings.js` | Reopening Settings after Show gives a masked, unticked box. |
 | REQ-077 | `test-panel-settings.js`; `test-main-ui.js` | Panel: app line, "Look <code> (downloaded)", "Look (built in)" with no code, lines hidden if the call throws. Main: `ui:versions` returns app, 7-char look and source; null manifest means built in. |

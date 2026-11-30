@@ -16,7 +16,7 @@ window.blobby.onMood((d) => {
 document.querySelectorAll('.orb').forEach((b) => {
   b.addEventListener('mouseenter', () => { toast(b.dataset.tip, 0); tipShown = true; });
   b.addEventListener('mouseleave', () => { $('say').classList.remove('on'); tipShown = false; });
-  b.addEventListener('focusin', () => setOrbit(true));
+  b.addEventListener('focusin', () => setFocused(true));
   b.addEventListener('click', () => window.blobby.cmd(b.dataset.cmd));
 });
 $('min').onclick = () => window.blobby.minimize();
@@ -41,16 +41,41 @@ function syncIgnore() {
   if (lastX === null) return;
   updateIgnore(document.elementFromPoint(lastX, lastY));
 }
-// Orbit buttons show on click/focus and hide on blur (class on body: onMood overwrites #stage's class).
+// Orbit buttons show while the window has focus OR the pointer is over Blobby or his buttons
+// (class on body: onMood overwrites #stage's class). A short grace delay lets the pointer cross the
+// gaps between Blobby and the buttons; leaving the window also starts it. Hover state never outlives the pointer.
+const HOVER_GRACE_MS = 700;
+let focused = false, hovered = false, leaveT = null;
 function setOrbit(on) {
   document.body.classList.toggle('show-orbit', on);
   if (!on && tipShown) { $('say').classList.remove('on'); tipShown = false; }
   syncIgnore();
 }
-window.addEventListener('focus', () => setOrbit(true));
-window.addEventListener('blur', () => setOrbit(false));
+function render() { setOrbit(focused || hovered); }
+function setFocused(f) { focused = f; render(); }
+const blobbySvg = document.querySelector('svg');
+function isHoverTarget(t) {
+  if (!t) return false;
+  const button = (t.classList && t.classList.contains('orb')) || t.id === 'min' || t.id === 'quit' || !!(t.closest && t.closest('.orb,.tiny'));
+  if (button) return document.body.classList.contains('show-orbit'); // hidden buttons are not hover targets
+  return t === blobbySvg || !!(t.closest && t.closest('svg'));
+}
+function startLeave() {
+  if (!hovered || leaveT !== null) return;
+  leaveT = setTimeout(() => { leaveT = null; hovered = false; render(); }, HOVER_GRACE_MS);
+}
+function onPointer(t) {
+  if (isHoverTarget(t)) {
+    if (leaveT !== null) { clearTimeout(leaveT); leaveT = null; }
+    if (!hovered) { hovered = true; render(); }
+  } else startLeave();
+}
+window.addEventListener('focus', () => setFocused(true));
+window.addEventListener('blur', () => setFocused(false));
+document.addEventListener('mouseleave', startLeave);
 window.addEventListener('mousemove', (e) => {
   lastX = e.clientX; lastY = e.clientY;
+  onPointer(e.target);
   updateIgnore(e.target);
 });
 
@@ -58,11 +83,11 @@ window.addEventListener('mousemove', (e) => {
 (function () {
   const svg = document.querySelector('svg');
   let sx, sy, moved, down = false;
-  svg.addEventListener('focusin', () => setOrbit(true));
+  svg.addEventListener('focusin', () => setFocused(true));
   svg.addEventListener('keydown', (e) => {
     if (e.target === svg && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); window.blobby.toggle(); }
   });
-  svg.addEventListener('mousedown', (e) => { setOrbit(true); window.focus(); down = true; moved = false; sx = e.screenX; sy = e.screenY; });
+  svg.addEventListener('mousedown', (e) => { setFocused(true); window.focus(); down = true; moved = false; sx = e.screenX; sy = e.screenY; });
   window.addEventListener('mousemove', (e) => {
     if (!down) return;
     const dx = e.screenX - sx, dy = e.screenY - sy;

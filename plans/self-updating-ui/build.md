@@ -6,7 +6,7 @@ Docs tickets (T-01, T-02, T-03, T-16, T-17) are done in step 8 (requirements man
 
 | Group | Tickets | Why together | State |
 |---|---|---|---|
-| G1 | T-04, T-05 | Script version: Code.gs reply field and the pure check function | pending |
+| G1 | T-04, T-05 | Script version: Code.gs reply field and the pure check function | done |
 | G2 | T-06, T-07, T-18 | Manifest builder, publish workflow and the workflows' test lists | pending |
 | G3 | T-08, T-09, T-15 | `ui-update.js`: validation, fetch, install, packaging | pending |
 | G4 | T-10, T-11 | App update: 4 h timer, restart IPC, Restart button | pending |
@@ -28,3 +28,8 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - `desktop-app/script-version.js`: `isScriptOutdated`. Deviation from spec wording: a missing `scriptVersion` counts as 0 (per ticket and test: `({}, 0)` is not outdated), so it is outdated only when expected > 0. A present non-number is outdated.
 - Tests pass: test-rules, test-script-version, test-code-gs.
 - Follow-up: `package.json` `build.files` must include `script-version.js` (G3, T-15).
+
+### 2026-11-30 G1 code sanity review (reviewer)
+- Matches T-04, T-05, REQ-062, REQ-063. Every `doGet` path sets `scriptVersion` before the reply; no mail logic touched; no safety break or secret added.
+- Deviation (missing counts as 0): accepted. It follows the ticket and plan ("missing counts as 0"). It differs from the spec wording only when expected is 0, which never happens (built-in is 1). Update the spec line to match the ticket. Also, `test-script-version.js` has no case for `({}, 0)` as the ticket's test note implies; optional to add.
+- Later (G5): `callApi` must treat error replies from a network failure (no JSON, so no reply object) as "not checked", not as outdated, or Gary gets a false warning.

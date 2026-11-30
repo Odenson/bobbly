@@ -56,4 +56,84 @@ t('REQ-062 reply keeps its own fields', () => {
   const r = reply(ctx, { token: 'good-secret' });
   if (r.n !== 7 || r.ok !== true) throw new Error('fields lost');
 });
+// REQ-005 / REQ-084: three different token messages, no action runs, scriptVersion kept.
+const PLACEHOLDER = 'CHANGE-ME-to-a-long-random-phrase';
+function loadSpy(secret) {
+  const ctx = load(), ran = [];
+  for (const a of ['status', 'preview', 'sort', 'undo', 'changes']) ctx[a + '_'] = () => { ran.push(a); return { ok: true }; };
+  ctx.CONFIG.SECRET = secret;
+  return { ctx, ran };
+}
+function msgs() {
+  const a = loadSpy(PLACEHOLDER), b = loadSpy('good-secret'), c = loadSpy('good-secret');
+  return {
+    a: reply(a.ctx, { token: 'anything', action: 'sort' }), aRan: a.ran,
+    a2: reply(loadSpy(PLACEHOLDER).ctx, { action: 'sort' }),
+    b: reply(b.ctx, { action: 'sort' }), bRan: b.ran,
+    b2: reply(loadSpy('good-secret').ctx, { token: '', action: 'sort' }),
+    c: reply(c.ctx, { token: 'bad', action: 'sort' }), cRan: c.ran
+  };
+}
+t('REQ-084 (a) placeholder secret + token sent -> "not been set yet" message, nothing runs', () => {
+  const m = msgs();
+  if (!/has not been set yet/.test(m.a.error || '')) throw new Error('got: ' + m.a.error);
+  if (!/CONFIG\.SECRET/.test(m.a.error)) throw new Error('should name CONFIG.SECRET');
+  if (m.aRan.length) throw new Error('action ran: ' + m.aRan);
+});
+t('REQ-084 (a) placeholder secret + the placeholder itself as token still refused', () => {
+  const { ctx, ran } = loadSpy(PLACEHOLDER);
+  const r = reply(ctx, { token: PLACEHOLDER, action: 'sort' });
+  if (!/has not been set yet/.test(r.error || '')) throw new Error('got: ' + r.error);
+  if (ran.length) throw new Error('action ran');
+});
+t('REQ-084 (a) placeholder secret + no token -> still message (a)', () => {
+  const m = msgs();
+  if (!/has not been set yet/.test(m.a2.error || '')) throw new Error('got: ' + m.a2.error);
+});
+t('REQ-084 (b) no token -> "sent no secret" message, nothing runs', () => {
+  const m = msgs();
+  if (!/sent no secret/.test(m.b.error || '')) throw new Error('got: ' + m.b.error);
+  if (m.bRan.length) throw new Error('action ran');
+});
+t('REQ-084 (b) empty token counts as no token', () => {
+  const m = msgs();
+  if (!/sent no secret/.test(m.b2.error || '')) throw new Error('got: ' + m.b2.error);
+});
+t('REQ-084 (c) wrong token -> "does not match" message, nothing runs', () => {
+  const m = msgs();
+  if (!/does not match/.test(m.c.error || '')) throw new Error('got: ' + m.c.error);
+  if (m.cRan.length) throw new Error('action ran');
+});
+t('REQ-084 the three messages differ', () => {
+  const m = msgs();
+  if (new Set([m.a.error, m.b.error, m.c.error]).size !== 3) throw new Error('not 3 distinct: ' + [m.a.error, m.b.error, m.c.error].join(' | '));
+});
+t('REQ-084 old single message is gone', () => {
+  const m = msgs();
+  for (const e of [m.a.error, m.b.error, m.c.error])
+    if (/Wrong or missing token/.test(e || '')) throw new Error('old message still used');
+});
+t('REQ-084 each error reply has scriptVersion 1', () => {
+  const m = msgs();
+  for (const k of ['a', 'a2', 'b', 'b2', 'c'])
+    if (m[k].scriptVersion !== 1) throw new Error(k + ' scriptVersion=' + m[k].scriptVersion);
+});
+t('REQ-005 error replies never contain the real secret', () => {
+  const real = 'good-secret-xyz-123';
+  for (const p of [{ action: 'sort' }, { token: '', action: 'sort' }, { token: 'bad', action: 'sort' }]) {
+    const { ctx } = loadSpy(real);
+    const s = ctx.doGet({ parameter: p }).getContent();
+    if (s.indexOf(real) !== -1) throw new Error('secret leaked in reply');
+  }
+});
+t('REQ-005 correct secret still works and runs the action', () => {
+  const { ctx, ran } = loadSpy('good-secret');
+  const r = reply(ctx, { token: 'good-secret', action: 'sort' });
+  if (r.error || r.ok !== true) throw new Error('rejected: ' + JSON.stringify(r));
+  if (ran.join() !== 'sort') throw new Error('ran: ' + ran);
+});
+t('REQ-084 SCRIPT_VERSION unchanged (1)', () => {
+  const v = vm.runInContext('SCRIPT_VERSION', load());
+  if (v !== 1) throw new Error('SCRIPT_VERSION is ' + v);
+});
 process.exit(fail ? 1 : 0);

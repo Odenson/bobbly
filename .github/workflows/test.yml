@@ -18,3 +18,4 @@ jobs:
       - run: node test/test-app-update.js
       - run: node test/test-main-ui.js
       - run: node test/test-orbit.js
+      - run: node test/test-panel-settings.js

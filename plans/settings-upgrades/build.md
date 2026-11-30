@@ -7,7 +7,7 @@ Branch note: work is on `claude/project-thread-4oekil` (the branch this session 
 | Group | Tickets | Why together | State |
 |---|---|---|---|
 | G1 | T-06, T-07, T-08, T-12 | App side: apiLevel 3, versions and check-now IPC, preload, version bump. Tests share test-main-ui.js. | done |
-| G2 | T-09, T-10 | Settings panel UI (Show checkbox, versions, check button) all in showSettings. | pending |
+| G2 | T-09, T-10 | Settings panel UI (Show checkbox, versions, check button) all in showSettings. | done |
 | G3 | T-11 | Code.gs token messages, separate file and test. | pending |
 | Docs | T-01–T-05, T-13 | Core documents; applied in step 8 (requirements manager, dev, testing lead). | pending |
 | Owner | T-15–T-17 | Owner actions after merge. | not built by Claude |
@@ -22,3 +22,11 @@ T-14 (full test run) is step 8.
 - Choice beyond the spec: one `checkingNow` flag is shared with the scheduled `checkUiUpdate`. A scheduled run now sets it (cleared in `finally`) and skips if a manual check runs. The button returns `busy` during a scheduled run. This stops two overlapping downloads into the same cache folder. Risk: a scheduled run that hangs holds the button as busy until it ends (bounded by the fetch timeouts).
 - Review (2026-11-30, G1 sanity check): OK. Code matches spec and tickets: both IPC calls return only the listed fields (no secret/URL), mapping and `retryMs: 2000` as specified, no `tryApplyUi` or mood in the manual path, flag cleared in `finally`, apiLevel 3 in both files with the REQ-082 test, version 1.2.0 in `package.json` and lockfile. The shared `checkingNow` flag is a sensible, logged deviation. Consideration for later: a scheduled check that finds `changed` still calls `tryApplyUi` (unchanged); if a scheduled run installs a look while Settings is open, the next manual check says `ready` via `pendingUi`, which is right. The old open `test-manifest.js` problem is now fixed (call uses 3). No git history in this checkout, so the diff was judged from current files.
 - (Resolved) Open test problem: `test/test-manifest.js` REQ-053 calls `makeManifest(d, 'abc1234', 2)` but asserts `m.apiLevel === 3`. `makeManifest` only echoes its argument (the script reads `API_LEVEL` in its main part), so this test fails. The test needs the argument changed to 3. Not edited (tests are fixed); raised with the orchestrator.
+
+### 2026-11-30 G2 (T-09, T-10)
+- `showSettings` in `panel.js`: Show checkbox (built unchecked; secret built `password` each call; `onchange` toggles type). Version lines and check button are added only if `typeof window.blobby.getVersions` / `checkUiNow` is `'function'`. Handlers are set as properties (no inline script).
+- Busy follows the owner clarification, not the spec: `busy` shows "A check is already running. Try again soon." and re-enables the button. Any unknown status or throw shows the failure text.
+- The status element is updated in place, so typed link and secret survive a check (REQ-080). Version lines load async; a failed call leaves them empty.
+- `panel.html`: small styles only (Show row, version lines, status). CSP and scripts unchanged.
+- `test-panel-settings.js` added to `test.yml` and `publish-ui.yml` after `test-orbit.js`.
+- Review (2026-11-30, G2 sanity check): OK. `panel.js` matches T-09/T-10: secret built `password` and Show unchecked on each call, `onchange` property handlers only, feature detection per function, status updated in place (typed text kept), exact status strings, throw and unknown status give the failure text, Save unchanged. `panel.html`: CSS only; CSP and script tag untouched (REQ-065 holds: no inline script, handler attribute or external URL). Workflows run the new suite in both files. The `busy` text differs from the spec ("keep Checking...") but follows the logged owner answer in questions-and-answers.md; tech-spec.md still says the old thing, so fix it in the as-built pass. Later: version lines render async into a detached node if Settings is reopened fast (harmless). Tests were read, not run.

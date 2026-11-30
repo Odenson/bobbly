@@ -89,7 +89,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** new tests pass; all existing tests pass.
 
 ### T-09 — panel.js: Show checkbox
-- **Status:** ☐ todo
+- **Status:** in build
 - **Depends on:** T-03
 - **Covers:** REQ-075, REQ-076
 - **Files:** desktop-app/panel.js, test/ (string check in an existing suite, or a manual note if no suited suite)
@@ -97,7 +97,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** Show reveals and hides the secret; reopening Settings shows dots; tests pass.
 
 ### T-10 — panel.js: versions, check button, feature detection
-- **Status:** ☐ todo
+- **Status:** in build
 - **Depends on:** T-08, T-09
 - **Covers:** REQ-077, REQ-078, REQ-079, REQ-083
 - **Files:** desktop-app/panel.js, desktop-app/panel.html, test/ (string checks if possible)

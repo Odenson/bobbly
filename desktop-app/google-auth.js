@@ -101,7 +101,9 @@ function createAuth(opts) {
     if (!canEncrypt()) return { ok: false, error: TEXT.NO_ENCRYPTION };
     const old = readStore();
     const same = old && old.clientId === clientId;
-    const o = { v: 1, clientId, clientSecret, savedAt: new Date(now()).toISOString() };
+    // Same client ID and no secret given: keep the stored secret (the panel never shows it back).
+    const secret = same && !clientSecret && typeof old.clientSecret === 'string' ? old.clientSecret : clientSecret;
+    const o = { v: 1, clientId, clientSecret: secret, savedAt: new Date(now()).toISOString() };
     if (same && old.refreshToken) { o.refreshToken = old.refreshToken; o.scopes = old.scopes || []; }
     const err = writeStore(o);
     if (err) return { ok: false, error: TEXT[err] };

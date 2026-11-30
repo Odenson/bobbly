@@ -336,6 +336,30 @@ t('REQ-089: Save with a typed client ID and secret calls googleSaveClient with b
 t('REQ-089: Save with no client ID typed does not call googleSaveClient', async () => {
   const { s, calls } = await gopen(); s.click(s.btn(/^Save$/)); await s.tick(); eq(calls.save, []);
 });
+t('REQ-089: Save with the saved client ID and an empty secret box does not call googleSaveClient', async () => {
+  const g = gbridge(); g.st.hasClient = true; g.st.clientId = 'id1';
+  const s = setup(g.api); s.open(); await s.tick(); await s.tick();
+  s.click(s.btn(/^Save$/)); await s.tick(); await s.tick();
+  eq(g.calls.save, []);
+});
+t('REQ-089: Connect with the saved client ID and an empty secret box does not call googleSaveClient', async () => {
+  const g = gbridge(); g.st.hasClient = true; g.st.clientId = 'id1';
+  const s = setup(g.api); s.open(); await s.tick(); await s.tick();
+  s.click(gui(s).connectBtn()); await s.tick(); await s.tick();
+  eq(g.calls.save, []); eq(g.calls.connect, 1);
+});
+t('REQ-089: Save with the saved client ID and a typed secret still calls googleSaveClient', async () => {
+  const g = gbridge(); g.st.hasClient = true; g.st.clientId = 'id1';
+  const s = setup(g.api); s.open(); await s.tick(); await s.tick();
+  gui(s).csec().value = 'new-secret'; s.click(s.btn(/^Save$/)); await s.tick(); await s.tick();
+  eq(g.calls.save.length, 1); eq(g.calls.save[0].clientSecret, 'new-secret');
+});
+t('REQ-089: Save with a changed client ID and an empty secret still calls googleSaveClient', async () => {
+  const g = gbridge(); g.st.hasClient = true; g.st.clientId = 'id1';
+  const s = setup(g.api); s.open(); await s.tick(); await s.tick();
+  gui(s).cid().value = 'id2'; s.click(s.btn(/^Save$/)); await s.tick(); await s.tick();
+  eq(g.calls.save.length, 1); eq(g.calls.save[0].clientId, 'id2');
+});
 t('REQ-089: after a good save the client secret box is emptied (never kept in the page)', async () => {
   const { s, u, calls } = await gopen();
   u.cid().value = 'my-id'; u.csec().value = 'my-secret';

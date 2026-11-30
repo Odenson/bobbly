@@ -299,6 +299,21 @@ async function main() {
     check(a.getState().connected === false && a.getState().clientId === 'other-id', 'REQ-089 changed client ID clears the refresh token');
   }
 
+  // ---- saveClient keeps the stored secret when the ID is unchanged and no secret is given
+  {
+    const { a, dir } = make(); a.saveClient({ clientId: CID, clientSecret: SECRET }); await connect(a);
+    const onDisk = () => JSON.parse(fakeStorage(true).decryptString(fs.readFileSync(path.join(dir, 'google-credentials.bin'))));
+    const r = a.saveClient({ clientId: CID, clientSecret: '' });
+    check(r.ok === true && onDisk().clientSecret === SECRET, 'REQ-089 same ID with empty secret keeps the stored secret');
+    check(a.getState().connected === true, 'REQ-089 same ID with empty secret keeps the refresh token');
+    a.saveClient({ clientId: CID });
+    check(onDisk().clientSecret === SECRET, 'REQ-089 same ID with no secret field keeps the stored secret');
+    a.saveClient({ clientId: CID, clientSecret: 'NEW' });
+    check(onDisk().clientSecret === 'NEW', 'REQ-089 same ID with a new secret replaces it');
+    a.saveClient({ clientId: 'other-id', clientSecret: '' });
+    check(onDisk().clientSecret === '' && !onDisk().refreshToken, 'REQ-089 changed ID uses the given (empty) secret and clears the token');
+  }
+
   // ---- disconnect (REQ-093)
   {
     const { a, dir } = make(); a.saveClient({ clientId: CID, clientSecret: SECRET }); await connect(a);

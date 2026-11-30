@@ -100,7 +100,7 @@ const TRY_AGAIN = 'That did not work. Try again.';
 function gmailControls(parts) {
   const b = window.blobby;
   if (!GOOGLE_CALLS.every((n) => typeof b[n] === 'function')) return null;
-  let engine = 'script', choice = 'script', picked = false, hasClient = false, connected = false, busy = false;
+  let engine = 'script', choice = 'script', picked = false, hasClient = false, savedId = '', connected = false, busy = false;
   const radio = (value, text) => {
     const r = el('input', { id: 'eng-' + value, type: 'radio', name: 'engine', value });
     r.onchange = () => { picked = true; choice = value; };
@@ -132,9 +132,11 @@ function gmailControls(parts) {
   const saveClient = async (keepSecret) => {
     const id = cid.value.trim();
     if (!id) return true;
+    // Saved client, nothing new typed: skip, so the stored secret is not touched.
+    if (hasClient && id === savedId && !csec.value) return true;
     let r = null;
     try { r = await b.googleSaveClient({ clientId: id, clientSecret: csec.value }); } catch (e) { r = null; }
-    if (r && r.ok) { if (!keepSecret) csec.value = ''; hasClient = true; draw(); return true; }
+    if (r && r.ok) { if (!keepSecret) csec.value = ''; hasClient = true; savedId = id; draw(); return true; }
     showErr((r && typeof r.error === 'string' && r.error) || SAVE_FAILED);
     return false;
   };
@@ -165,7 +167,7 @@ function gmailControls(parts) {
     busy = false;
     if (r && r.ok) {
       setConnected(false);
-      if (wipe) { cid.value = ''; csec.value = ''; hasClient = false; forget.checked = false; draw(); }
+      if (wipe) { cid.value = ''; csec.value = ''; hasClient = false; savedId = ''; forget.checked = false; draw(); }
     } else { showErr(TRY_AGAIN); draw(); }
   };
   parts.push(
@@ -184,6 +186,7 @@ function gmailControls(parts) {
   Promise.resolve().then(() => b.googleStatus()).then((st) => {
     st = st || {};
     hasClient = st.hasClient === true;
+    savedId = hasClient && typeof st.clientId === 'string' ? st.clientId : '';
     if (!cid.value && typeof st.clientId === 'string') cid.value = st.clientId;
     setConnected(st.connected === true, typeof st.address === 'string' ? st.address : null, typeof st.error === 'string' ? st.error : '');
   }).catch(() => setConnected(false));

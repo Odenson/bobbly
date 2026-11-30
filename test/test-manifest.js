@@ -12,7 +12,7 @@ const SCRIPT = path.join(ROOT, 'scripts', 'make-ui-manifest.js');
 const CODE_GS = path.join(ROOT, 'apps-script', 'Code.gs');
 const WF = path.join(ROOT, '.github', 'workflows');
 const UI_FILES = ['index.html', 'renderer.js', 'panel.html', 'panel.js'];
-const TESTS = ['test-rules.js', 'test-ui-update.js', 'test-manifest.js', 'test-script-version.js', 'test-code-gs.js'];
+const TESTS = ['test-rules.js', 'test-ui-update.js', 'test-manifest.js', 'test-script-version.js', 'test-code-gs.js', 'test-app-update.js'];
 
 let fail = 0;
 function t(name, fn) {

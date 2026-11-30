@@ -1,0 +1,124 @@
+// Run: node test/test-app-update.js
+// REQ-050 (4 h timer, check at start, restart), REQ-061 (Restart to update button),
+// REQ-058 (preload apiLevel equals API_LEVEL in ui-update.js), REQ-065 (CSP still passes).
+// Electron cannot run here, so these are static source-level checks.
+const fs = require('fs');
+const path = require('path');
+const APP = path.join(__dirname, '..', 'desktop-app');
+const read = f => fs.readFileSync(path.join(APP, f), 'utf8');
+
+let fail = 0;
+function t(name, fn) {
+  try { fn(); console.log('ok   ' + name); }
+  catch (e) { fail++; console.log('FAIL ' + name + ' -> ' + e.message); }
+}
+function ok(c, m) { if (!c) throw new Error(m || 'assertion failed'); }
+function eq(a, b) { if (a !== b) throw new Error('got ' + JSON.stringify(a) + ', expected ' + JSON.stringify(b)); }
+
+const main = read('main.js'), preload = read('preload.js');
+const html = read('index.html'), renderer = read('renderer.js');
+const U = require(path.join(APP, 'ui-update.js'));
+
+// Body of setupAutoUpdate (up to the next top-level statement).
+function updaterBody() {
+  const i = main.indexOf('function setupAutoUpdate');
+  ok(i >= 0, 'setupAutoUpdate not found');
+  const rest = main.slice(i);
+  const end = rest.search(/\n}\n/);
+  return end >= 0 ? rest.slice(0, end) : rest;
+}
+
+// ---- main.js ----
+t('REQ-050 update interval is 4 hours (not 6)', () => {
+  const b = updaterBody();
+  const m = b.match(/setInterval\([\s\S]*?,\s*([^)]+?)\s*\)\s*;/);
+  ok(m, 'no setInterval in setupAutoUpdate');
+  const v = m[1].split('*').map(s => Number(s.trim()));
+  ok(v.every(n => !isNaN(n)), 'interval not a plain product: ' + m[1]);
+  eq(v.reduce((a, c) => a * c, 1), 4 * 60 * 60 * 1000);
+});
+t('REQ-050 checks for updates at start as well as on the timer', () => {
+  const b = updaterBody();
+  const calls = b.match(/checkForUpdates\(/g) || [];
+  ok(calls.length >= 2, 'expected a start check and a timer check');
+  ok(b.indexOf('checkForUpdates(') < b.indexOf('setInterval'), 'start check must come before the timer');
+});
+t('REQ-050 install on quit stays as backup', () => {
+  ok(/autoInstallOnAppQuit\s*=\s*true/.test(updaterBody()));
+});
+t('REQ-061 update-downloaded sends update-ready to the Blobby window', () => {
+  const b = updaterBody();
+  const i = b.indexOf("'update-downloaded'");
+  ok(i >= 0, 'no update-downloaded handler');
+  const h = b.slice(i, i + 400);
+  ok(/win\.webContents\.send\(\s*['"]update-ready['"]/.test(h), 'update-ready not sent to win');
+});
+t('REQ-061 IPC app:restart-update exists and calls quitAndInstall', () => {
+  const i = main.indexOf('app:restart-update');
+  ok(i >= 0, 'no app:restart-update handler');
+  ok(/ipcMain\.(on|handle)\(\s*['"]app:restart-update['"]/.test(main), 'not registered with ipcMain');
+  ok(/quitAndInstall\(/.test(main.slice(i)), 'quitAndInstall not called');
+});
+t('REQ-061 restart only works when packaged (never in Start-Blobby.bat run)', () => {
+  const m = main.match(/ipcMain\.(?:on|handle)\(\s*['"]app:restart-update['"][\s\S]*?quitAndInstall\(/);
+  ok(m, 'handler with quitAndInstall not found');
+  ok(/isPackaged/.test(m[0]) || /updater/i.test(m[0].replace(/quitAndInstall/, '')),
+    'handler not guarded by app.isPackaged or an updater set only when packaged');
+  // setupAutoUpdate must still bail out when not packaged.
+  ok(/if\s*\(\s*!app\.isPackaged\s*\)\s*return/.test(updaterBody()), 'setupAutoUpdate not skipped when not packaged');
+});
+t('REQ-006 ACTIONS list unchanged (five actions)', () => {
+  ok(/const ACTIONS = \['status', 'preview', 'sort', 'undo', 'changes'\];/.test(main));
+});
+
+// ---- preload.js ----
+t('REQ-061 preload exposes onUpdateReady listening to update-ready', () => {
+  ok(/onUpdateReady\s*:/.test(preload), 'no onUpdateReady');
+  ok(/ipcRenderer\.on\(\s*['"]update-ready['"]/.test(preload), 'does not listen to update-ready');
+});
+t('REQ-061 preload exposes restartToUpdate sending app:restart-update', () => {
+  ok(/restartToUpdate\s*:/.test(preload), 'no restartToUpdate');
+  ok(/ipcRenderer\.(send|invoke)\(\s*['"]app:restart-update['"]/.test(preload));
+});
+t('REQ-058 preload exposes apiLevel equal to API_LEVEL in ui-update.js', () => {
+  const m = preload.match(/apiLevel\s*:\s*(\d+)/);
+  ok(m, 'no numeric apiLevel in preload.js');
+  eq(Number(m[1]), U.API_LEVEL);
+  ok(U.API_LEVEL >= 2, 'API_LEVEL should be bumped to at least 2');
+});
+
+// ---- index.html / renderer.js ----
+t('REQ-061 index.html has a Restart to update button, hidden by default', () => {
+  const m = html.match(/<button\b[^>]*>[^<]*Restart to update[^<]*<\/button>/i);
+  ok(m, 'no "Restart to update" button');
+  const tag = m[0];
+  ok(/\bhidden\b|display\s*:\s*none/.test(tag) || /id="([^"]+)"/.test(tag), 'button not identifiable');
+  const id = (tag.match(/id="([^"]+)"/) || [])[1];
+  ok(id, 'button needs an id');
+  const hiddenAttr = /\bhidden\b/.test(tag);
+  const hiddenCss = new RegExp('#' + id + '\\s*\\{[^}]*display\\s*:\\s*none').test(html);
+  ok(hiddenAttr || hiddenCss, 'button is not hidden by default');
+});
+t('REQ-061 renderer.js uses onUpdateReady to show and restartToUpdate on click', () => {
+  ok(/window\.blobby\.onUpdateReady\(/.test(renderer), 'onUpdateReady not used');
+  ok(/window\.blobby\.restartToUpdate\(/.test(renderer), 'restartToUpdate not used');
+  ok(/Restart to update/i.test(html) && /getElementById|\$\(/.test(renderer));
+});
+t('REQ-065 index.html has no inline script and no inline event handlers', () => {
+  const scripts = html.match(/<script\b[^>]*>/gi) || [];
+  ok(scripts.length >= 1 && scripts.every(s => /\bsrc=/.test(s)), 'inline script found');
+  ok(!/\son[a-z]+\s*=/i.test(html), 'inline event handler found');
+});
+t('REQ-065 index.html CSP meta tag is unchanged (built-in string)', () => {
+  const tags = html.match(/<meta[^>]+Content-Security-Policy[^>]*>/gi) || [];
+  eq(tags.length, 1);
+  ok(tags[0].indexOf('content="' + U.CSP + '"') >= 0, 'CSP changed');
+});
+t('REQ-065 index.html and panel.html pass checkCsp', () => {
+  ['index.html', 'panel.html'].forEach(f => {
+    const r = U.checkCsp(read(f));
+    ok(r === true || (r && r.ok === true), f + ' failed checkCsp: ' + JSON.stringify(r));
+  });
+});
+
+process.exit(fail ? 1 : 0);

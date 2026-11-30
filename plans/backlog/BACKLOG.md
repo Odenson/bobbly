@@ -113,7 +113,7 @@ Gary also wants settings to show the version number Blobby is on, so he can tell
 
 ### B-009 — Sort Gmail inside Blobby (no Apps Script)
 
-- **Status:** 📋 plan complete (2026-11-30)
+- **Status:** 🔨 building (2026-11-30)
 - **Slug:** gmail-in-app
 - **Kind:** improvement
 - **Area:** sorting engine, Code.gs, settings, releases

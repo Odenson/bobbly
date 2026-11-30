@@ -1,0 +1,24 @@
+# Sort Gmail inside Blobby — build notes
+Plan: plans/gmail-in-app/
+
+## Groups
+| Group | Tickets | Why together | State |
+|---|---|---|---|
+| G1 | T-01, T-05, T-06 | Pure modules with no Electron: rules (`classify.js`), Gmail client, move log. Independent, tested with plain Node. | pending |
+| G2 | T-02, T-03, T-04 | Google sign-in, token storage, revoke: one module (`google-auth.js`). | pending |
+| G3 | T-07, T-08, T-09, T-10 | `sorter.js` actions share one module and the reply shape. | pending |
+| G4 | T-11, T-12, T-13, T-14 | `main.js` engine switch, apiLevel 4, version and file list change together. | pending |
+| G5 | T-15, T-16 | Settings UI and its tests. | pending |
+| Docs | T-17 to T-20 | Done in step 9 (requirements, traceability, ui-design, architecture, SETUP, RELEASING). | pending |
+| Owner | T-21 to T-23 | Owner actions, not built. | n/a |
+
+Branch `build/gmail-in-app` starts from the pushed `plan/gmail-in-app` branch because the plan is not yet on `main`; the PR therefore carries the plan files too.
+
+## Dependency check
+- `npm outdated` (desktop-app): only electron-updater not installed locally (6.8.11 wanted/latest); nothing outdated. `npm audit --omit=dev`: 0 vulnerabilities.
+- Workflows: Node 24, actions/checkout@v5, actions/setup-node@v5 (current after B-006).
+- CI annotations on latest main run: not re-checked beyond B-006 fix (2026-11-30).
+- Electron: ^33.2.0 (package.json). Support status to be confirmed by tech designer against Electron's support policy.
+Result (2026-11-30): nothing found that this feature relies on, pending the Electron support check.
+
+## Approaches and considerations

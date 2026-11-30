@@ -59,3 +59,9 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - `test.yml` now runs all five tests. Deviation: spec section 7 lists four tests; five are run because `test-code-gs.js` exists and the test checks for it.
 - Risk: the workflow is untested on GitHub. Check the first run creates `ui-published` and that the branch is not protected against the Actions push. Orphan-branch path: `git rm -rf .` clears the tree before the first commit.
 - Tests pass: all five test files.
+
+### 2026-11-30 G2 code sanity review (reviewer)
+- Matches T-06, T-07, T-18 and the spec. Trigger is `push` to `main` only, so a push to `ui-published` cannot re-trigger it (and `GITHUB_TOKEN` pushes do not start workflows anyway). Path filter is correct. Tests run before any build or publish step. No force push. `contents: write` is the only permission. Orphan first run is sound (`$RUNNER_TEMP` is outside the workspace; `git rm -rf .` empties the index). Re-run of the same commit is harmless (empty commit skipped, push up to date). Manifest script is sound and builds nothing if a file is missing.
+- Deviation (five tests, not four): accepted, logged above.
+- Minor risk: if `git pull --rebase` hits a `latest.json` conflict, bash `-e` ends the step and leaves a rebase half done. The concurrency group makes this rare. A safer retry is `git rebase --abort || true; git fetch; git reset --hard origin/ui-published`, then redo copy and commit.
+- Later: re-running an old workflow run would point `latest.json` back at an older folder (a rollback by accident). Note in RELEASING.md. Confirm on the first real run that `ui-published` is created and not protected. Concurrency with `cancel-in-progress: false` still drops older pending runs; the newest run publishes everything, so this is fine.

@@ -61,3 +61,12 @@ Result: OK. Matches tickets and tech-spec. No new dependency. No `package.json` 
 - `getAccessToken(scopes, { force })`: `force: true` drops the cached token and refreshes (G1 note 1). `gmail-client.js` calls `getToken()` with no argument, so main (G4) must pass a `getToken` that forces on its second call, or gmail-client must pass a flag. Not done here (G1 file, not in G2 scope); not yet tested end to end.
 - `describeError` maps unknown errors (including a raw `SyntaxError`) to the generic text with `status` or "unknown" (G1 note 2). `access_denied` or any `error=` param gives `CANCELLED`. A second `beginConnect` cancels the pending one.
 - `disconnect({forget:false})` rewrites the store without the token; if that rewrite fails the file is removed so the token cannot stay. Revoke result: `revoked` true only on HTTP 200.
+
+### 2026-11-30 G2 code sanity review (T-02, T-03, T-04)
+Result: OK. Read `google-auth.js` and the CI line only; tests not run here. Matches tickets and tech-spec; no new dependency, no `package.json` change, `test.yml` lists the test.
+- Secrets: store is written only after `safeStorage` encryption works; no plain-text fallback (`NO_ENCRYPTION` on any failure, temp file removed). No logging. `getState` returns no secret or token. Only scope is `gmail.modify`. PKCE S256, `state` checked, listener on `127.0.0.1` only, closes on finish. Fetch host checked against the allow-list.
+- Logged deviations (random port with `LISTEN_FAILED`, `blocked` result, `force`) are acceptable. The spec interface table should list `LISTEN_FAILED`, the `blocked` flag and `{ force }` at the as-built check.
+- Considerations for later:
+  1. G4 must not open `url` when `blocked` is true or `url` is empty, and must pass a forcing `getToken` on the gmail-client 401 retry (needs a small change in `gmail-client.js` or a wrapper in `main.js`, plus a test).
+  2. Minor: if the 5-minute timer or `cancelConnect` fires while the code exchange is in flight, the caller sees TIMEOUT/CANCELLED but the exchange may still save the token. Harmless (user can disconnect), but could be guarded by checking `finished` before `writeStore`.
+  3. Minor: the random port may collide; the user retries. Fine.

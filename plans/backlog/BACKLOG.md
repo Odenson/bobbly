@@ -133,3 +133,13 @@ Gary wants the Gmail sorting to move out of Google Apps Script and into the Blob
 - **Added:** 2026-11-30
 
 The direct Gmail engine (B-009) stores its Google sign-in with Electron's synchronous `safeStorage` calls. Electron deprecated those in versions 44 and 45 and removes them in 46. Before Blobby moves to Electron 46, switch to the async calls (`isAsyncEncryptionAvailable`, `encryptStringAsync`, `decryptStringAsync`), which use the same key store, so a saved sign-in should stay readable.
+
+### B-011 — Manage and add sorting rules inside Blobby
+
+- **Status:** 💡 idea (2026-11-30)
+- **Slug:** manage-sorting-rules
+- **Kind:** feature
+- **Area:** sorting rules, side sheet, direct Gmail engine
+- **Added:** 2026-11-30
+
+Gary wants to see, add and change the sorting rules from inside Blobby on the new direct Gmail engine, instead of editing the rule lists in code and waiting for a release. This matters because new senders keep turning up in the review pile and each one currently needs a code change. No direction yet on how rules should be shown or stored.

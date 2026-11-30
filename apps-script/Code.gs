@@ -36,7 +36,7 @@ var PROTECTED_SENDERS = [
   'vicroads.vic.gov.au', 'accounts.google.com', 'mail.anthropic.com', 'link.com',
   'tm.openai.com', 'lightspeedhq.com', 'cex.io', 'linkt.com.au', 'thelott.com',
   'whittlesea.vic.gov.au', 'teamapp.com', 'drawnames.com.au', 'danmurphys.com.au',
-  'matis.febb@gmail.com'
+  'friend@example.com'
 ];
 var PROTECT_SUBJECT = /\b(receipts?|invoices?|tax invoice|bills?|billing|verification|verify|security alert|password|passcode|one-time|your code|sign-?in)\b/i;
 var AGL_PROTECT_SUBJECT = /\b(bill|overdue|payment|statement|usage|account|invoice|reminder|meter)\b/i;

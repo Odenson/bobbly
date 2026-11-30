@@ -114,3 +114,11 @@ Result: OK. Read `main.js`, `preload.js`, `package.json`, `ui-update.js` (API_LE
   2. Minor: `google:*` handlers do not use `busy`, so Connect or Disconnect can run during a sort. Disconnect mid-sort would stop the sort with REVOKED/NOT_CONNECTED text; acceptable.
   3. `release.yml` runs only `test-rules.js`; release safety relies on `test.yml` on the PR. Keep that order (merge green, then tag).
   4. T-14 asked for the `build.files` require test in `test-main-ui.js`; confirm at as-built that it exists there or in `test-main-gmail.js` (both are in CI).
+
+### 2026-11-30 G5 built (T-15, T-16)
+- Settings UI is in `panel.js` (`gmailControls`, called from `showSettings`) with one small CSS rule in `panel.html`. CSP and script tag untouched. All six bridge calls must exist, else nothing new is drawn and link/secret save as before.
+- Controls update in place (no re-render), so typed text is kept. A late `googleStatus` reply fills the client ID box only if it is empty.
+- Save starts `engineSet` (only if the user picked a different engine) and `googleSaveClient` (only if a client ID is typed) before `setCfg`, so main receives them in that order over IPC. The secret box is cleared after a good save. In the Connect path the secret box is kept until Connect succeeds, so a failed sign-in does not lose typed text (test requires it).
+- `test-direct-e2e.js` added to `test.yml` and `publish-ui.yml` (in `publish-ui.yml` before the build step, as `test-manifest.js` requires).
+- No deviation from the spec. All files in `test/` pass.
+

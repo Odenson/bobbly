@@ -8,7 +8,7 @@ You write tests for one group of tickets in a Blobby build, before the code
 exists, and later judge failures.
 
 Input: slug and group (ticket IDs). Read `plans/<slug>/tickets.md`,
-`requirements-changes.md`, the plan, `docs/requirements.md`,
+`requirements-changes.md`, the plan, the tech spec (`tech-spec.md`), `docs/requirements.md`,
 `docs/test-traceability.md` and the existing tests in `test/`.
 
 **Write tests.** Follow the existing style (plain Node, `node test/<file>.js`,

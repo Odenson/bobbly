@@ -34,21 +34,29 @@ architecture and UI docs if a ticket says so).
   its own group, built one at a time, in ticket order. Record the groups and why
   in `build.md`. Do not build all tickets in one run unless they truly form one group.
 
-Run steps 2–6 **once per group**, then steps 7–8 once.
+Step 2 runs **once**. Steps 3–7 run **once per group**. Then steps 8–9 run once.
 
-## 2. Test creator
+## 2. Tech designer
+
+Spawn **tech-designer** once, before any tests or code. It writes
+`plans/<slug>/tech-spec.md` as the **intended design** of the whole feature
+(see "Technical specification" below). Spawn **dev-lead** for a light fit check
+of the design against the architecture, requirements and tickets (design only,
+no code). Apply its changes once through the tech designer. Commit the spec.
+
+## 3. Test creator
 
 Spawn **test-creator** with the slug and group. It writes failing tests from the
-requirement changes and tickets, adding to `test/`. Tests must trace to REQ IDs.
+requirement changes, tickets and the tech spec, adding to `test/`. Tests must trace to REQ IDs.
 
-## 3. Developer
+## 4. Developer
 
 Spawn **developer**. It writes the code for the group's tickets, reading the
 tickets, plan and core documents. It records approaches and build
-considerations in `build.md`, and writes the group's part of the **technical
-specification** `plans/<slug>/tech-spec.md` (see below).
+considerations in `build.md`. It builds to the tech spec. If it must deviate,
+it logs the deviation and why in `build.md` (it does not edit the spec).
 
-## 4. Run tests
+## 5. Run tests
 
 Run `node test/test-rules.js` and any new test files. If tests fail, spawn
 **test-creator** once with the failures. It judges whether the test or the code
@@ -56,21 +64,24 @@ is wrong; a wrong test it fixes, wrong code goes back to the developer. Run
 again. **One round only.** If tests still fail, stop and tell the owner exactly
 what fails. Never delete or skip a test to get green.
 
-## 5. Dev lead
+## 6. Dev lead
 
 Spawn **dev-lead** for one code sanity review of the group's changes against
-the tickets, plan and core documents, and checks that `tech-spec.md` matches
-the code. High-level issues only. It records its notes in `build.md`. On `VERDICT: CHANGES`, send the list to the developer once,
+the tickets, plan and core documents, and checks the code follows `tech-spec.md`, or that
+every deviation is logged. High-level issues only. It records its notes in `build.md`. On `VERDICT: CHANGES`, send the list to the developer once,
 run the tests again, and move on. No second review.
 
-## 6. Checkpoint
+## 7. Checkpoint
 
 Commit the group (code, tests, `build.md`) with a clear message, tick its
 tickets as `in build` in `tickets.md`, and note the group as done in `build.md`.
 Then the next group. Do not push yet.
 
-## 7. Testing lead and requirements
+## 8. Testing lead, spec and requirements
 
+- Spawn **tech-designer** again in **as-built mode**: it revises `tech-spec.md`
+  to match the final code, resolving every deviation logged in `build.md`.
+  Spawn **dev-lead** once to check the revised spec against the code.
 - Spawn **testing-lead**: it de-duplicates tests across the whole suite, keeps
   them lean, and updates `docs/test-traceability.md` for the requirements built.
   Run all tests again.
@@ -79,9 +90,9 @@ Then the next group. Do not push yet.
   dev-lead to update `docs/architecture.md` and `docs/ui-design.md` if the build
   changed them.
 
-## 8. Ship
+## 9. Ship
 
-1. Check `tech-spec.md` exists and is complete. Mark every ticket `done` in `tickets.md`. Backlog status to
+1. Check `tech-spec.md` is marked as built and is complete. Mark every ticket `done` in `tickets.md`. Backlog status to
    `✅ built (<today>)`, with `- **Built:** PR #N`.
 2. Commit, push `build/<slug>` once, open a PR (template and attribution as the
    repo and session require), assign the owner, and subscribe to its activity.
@@ -109,13 +120,13 @@ commits it lists.
 ## Technical specification
 
 Architecture is the high-level view. `plans/<slug>/tech-spec.md` describes **this
-feature as built**: enough detail that someone could maintain it without reading
-the diff. The developer writes it, group by group; the dev lead checks it against
-the code. It describes what was built, not what was planned. Sections:
+feature in detail**. It is written twice: first as the **intended design**, before
+any tests or code (step 2), so tests and code have a clear target; then revised
+to **as built** after the code is done (step 8), so it matches reality. Sections:
 
 ```
 # <title> — technical specification
-Built: <date> · Plan: plans/<slug>/ · Requirements: REQ-…
+Status: design | as built (<date>) · Plan: plans/<slug>/ · Requirements: REQ-…
 
 ## Overview        what it does, in a few sentences
 ## Design          how it works: components touched, data flow, key decisions and why

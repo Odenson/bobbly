@@ -20,6 +20,8 @@ document.querySelectorAll('.orb').forEach((b) => {
 });
 $('min').onclick = () => window.blobby.minimize();
 $('quit').onclick = () => window.blobby.quit();
+window.blobby.onUpdateReady(() => { $('upd').hidden = false; });
+$('upd').onclick = () => window.blobby.restartToUpdate();
 
 // Only Blobby and the buttons catch clicks; the rest of the window lets clicks through.
 let ignoring = null;

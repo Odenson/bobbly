@@ -11,3 +11,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node test/test-rules.js
+      - run: node test/test-ui-update.js
+      - run: node test/test-manifest.js
+      - run: node test/test-script-version.js
+      - run: node test/test-code-gs.js
+      - run: node test/test-app-update.js
+      - run: node test/test-main-ui.js

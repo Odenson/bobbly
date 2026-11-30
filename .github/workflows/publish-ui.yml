@@ -1,0 +1,59 @@
+name: Publish UI
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop-app/index.html'
+      - 'desktop-app/renderer.js'
+      - 'desktop-app/panel.html'
+      - 'desktop-app/panel.js'
+      - 'apps-script/Code.gs'
+      - 'scripts/make-ui-manifest.js'
+permissions:
+  contents: write
+concurrency:
+  group: publish-ui
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node test/test-rules.js
+      - run: node test/test-ui-update.js
+      - run: node test/test-manifest.js
+      - run: node test/test-script-version.js
+      - run: node test/test-code-gs.js
+      - run: node test/test-app-update.js
+      - run: node test/test-main-ui.js
+      - name: Build version folder
+        run: |
+          UI_VERSION=$(git rev-parse --short=10 HEAD)
+          echo "UI_VERSION=$UI_VERSION" >> "$GITHUB_ENV"
+          node scripts/make-ui-manifest.js "$RUNNER_TEMP/ui-build/$UI_VERSION" "$UI_VERSION"
+      - name: Publish to ui-published
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin ui-published >/dev/null; then
+            git fetch origin ui-published
+            git checkout -B ui-published origin/ui-published
+          else
+            git checkout --orphan ui-published
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          for attempt in 1 2 3; do
+            if [ ! -d "$UI_VERSION" ]; then
+              cp -r "$RUNNER_TEMP/ui-build/$UI_VERSION" "$UI_VERSION"
+            fi
+            printf '{"uiVersion":"%s"}\n' "$UI_VERSION" > latest.json
+            git add "$UI_VERSION" latest.json
+            git commit -m "Publish UI $UI_VERSION" || true
+            if git push origin ui-published; then exit 0; fi
+            git pull --rebase origin ui-published
+          done
+          echo "Push failed after 3 attempts" >&2
+          exit 1

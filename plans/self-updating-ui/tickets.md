@@ -28,7 +28,7 @@ Constants used by several tickets:
 ## Tickets
 
 ### T-01 — Apply requirement changes to docs/requirements.md
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** none
 - **Covers:** R1-R11, R13 (all REQ changes)
 - **Files:** docs/requirements.md
@@ -36,7 +36,7 @@ Constants used by several tickets:
 - **Done when:** REQ-050, REQ-006 reworded; REQ-053 to REQ-066 present once each; no other REQ text altered.
 
 ### T-02 — Update docs/ui-design.md
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-01
 - **Covers:** R9, R4, R6, R11
 - **Files:** docs/ui-design.md
@@ -44,7 +44,7 @@ Constants used by several tickets:
 - **Done when:** The button and four messages are in the doc with REQ references.
 
 ### T-03 — Update docs/architecture.md
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-01
 - **Covers:** R7, R7a, R1, R10
 - **Files:** docs/architecture.md
@@ -52,7 +52,7 @@ Constants used by several tickets:
 - **Done when:** All items above appear; REQ IDs cited.
 
 ### T-04 — Add SCRIPT_VERSION to Code.gs
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** none
 - **Covers:** R10
 - **Files:** apps-script/Code.gs
@@ -60,7 +60,7 @@ Constants used by several tickets:
 - **Done when:** Every return path after the secret check includes `scriptVersion`; `node test/test-rules.js` still passes; diff shows no mail-logic change.
 
 ### T-05 — Script-version check function and test
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** none
 - **Covers:** R11
 - **Files:** desktop-app/script-version.js (new, pure, no Electron), test/test-script-version.js (new)
@@ -68,7 +68,7 @@ Constants used by several tickets:
 - **Done when:** `node test/test-script-version.js` passes all four cases.
 
 ### T-06 — Manifest builder and test
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-04
 - **Covers:** R1, R10
 - **Files:** scripts/make-ui-manifest.js (new), test/test-manifest.js (new)
@@ -76,7 +76,7 @@ Constants used by several tickets:
 - **Done when:** `node test/test-manifest.js` passes.
 
 ### T-07 — Publish workflow publish-ui.yml
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-06
 - **Covers:** R1
 - **Files:** .github/workflows/publish-ui.yml (new), test/test-manifest.js
@@ -84,7 +84,7 @@ Constants used by several tickets:
 - **Done when:** Workflow YAML is valid; test-manifest.js passes including the path-filter check; tests run before the publish step.
 
 ### T-08 — ui-update.js: validation helpers and tests
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** none
 - **Covers:** R5, R7a
 - **Files:** desktop-app/ui-update.js (new), test/test-ui-update.js (new)
@@ -92,7 +92,7 @@ Constants used by several tickets:
 - **Done when:** `node test/test-ui-update.js` passes; current built-in html files pass `checkCsp`.
 
 ### T-09 — ui-update.js: fetch, install, pick directory
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-08
 - **Covers:** R2, R4, R6
 - **Files:** desktop-app/ui-update.js, test/test-ui-update.js
@@ -100,7 +100,7 @@ Constants used by several tickets:
 - **Done when:** `node test/test-ui-update.js` passes all cases listed.
 
 ### T-10 — App update: 4 h timer, restart IPC, preload bridge
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** none
 - **Covers:** R8, R9
 - **Files:** desktop-app/main.js, desktop-app/preload.js
@@ -108,7 +108,7 @@ Constants used by several tickets:
 - **Done when:** `node test/test-rules.js` passes; code read shows 4 h, the event, the IPC and the preload methods.
 
 ### T-11 — "Restart to update" button in the UI
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-10
 - **Covers:** R9
 - **Files:** desktop-app/index.html, desktop-app/renderer.js
@@ -116,7 +116,7 @@ Constants used by several tickets:
 - **Done when:** Button is hidden by default and shown on the event; `node test/test-ui-update.js` still passes (built-in HTML passes `checkCsp`).
 
 ### T-12 — main.js: load verified UI, background check, messages
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-09, T-10
 - **Covers:** R2, R3, R4, R6, R7
 - **Files:** desktop-app/main.js
@@ -124,7 +124,7 @@ Constants used by several tickets:
 - **Done when:** `node test/test-rules.js` and `node test/test-ui-update.js` pass; code read confirms no reload while busy or panel open; bubble messages match docs/ui-design.md.
 
 ### T-13 — main.js: network, navigation and window blocking
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** none
 - **Covers:** R7, R7a
 - **Files:** desktop-app/main.js
@@ -132,7 +132,7 @@ Constants used by several tickets:
 - **Done when:** Code read shows all three rules on both windows; `node test/test-rules.js` passes; app still loads its UI (manual smoke by developer via `npm start` if possible).
 
 ### T-14 — main.js: script-version check
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-05, T-04
 - **Covers:** R11, R12
 - **Files:** desktop-app/main.js
@@ -140,7 +140,7 @@ Constants used by several tickets:
 - **Done when:** Message fires once per session in a read-through; `ACTIONS` still lists the five actions; `node test/test-rules.js` and `node test/test-script-version.js` pass.
 
 ### T-15 — Package ui-update.js and helpers
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-08, T-05
 - **Covers:** R2
 - **Files:** desktop-app/package.json
@@ -148,7 +148,7 @@ Constants used by several tickets:
 - **Done when:** Both new files appear in `build.files`; JSON valid.
 
 ### T-16 — Update docs/RELEASING.md
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-07, T-10
 - **Covers:** R13, R1
 - **Files:** docs/RELEASING.md
@@ -156,7 +156,7 @@ Constants used by several tickets:
 - **Done when:** All points present; REQ-064 satisfied.
 
 ### T-17 — Update docs/test-traceability.md
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-06, T-09, T-05, T-01
 - **Covers:** R1-R7a, R10, R11, R12
 - **Files:** docs/test-traceability.md
@@ -164,7 +164,7 @@ Constants used by several tickets:
 - **Done when:** Every new REQ appears with a test or a named manual check.
 
 ### T-18 — Run new tests in test.yml
-- **Status:** ☐ todo
+- **Status:** ☑ done
 - **Depends on:** T-05, T-06, T-09
 - **Covers:** R11, R1, R2
 - **Files:** .github/workflows/test.yml, .github/workflows/publish-ui.yml

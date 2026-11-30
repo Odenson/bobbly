@@ -14,6 +14,9 @@
  * Every call needs &token=<CONFIG.SECRET>.
  */
 
+// Bump when behaviour changes. Every doGet reply carries it; Blobby warns if it is older than expected.
+var SCRIPT_VERSION = 1;
+
 var CONFIG = {
   SECRET: 'CHANGE-ME-to-a-long-random-phrase',
   MAX_THREADS: 100,        // threads looked at per run
@@ -349,5 +352,6 @@ function doGet(e) {
       try { lock.releaseLock(); } catch (e2) {}
     }
   }
+  res.scriptVersion = SCRIPT_VERSION;
   return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
 }

@@ -26,6 +26,8 @@ svg *{pointer-events:auto}
 .tiny{position:absolute;right:6px;top:78px;display:flex;gap:4px;opacity:0;transition:opacity .2s}
 body:hover .tiny{opacity:1}
 .tiny button{width:22px;height:22px;border-radius:11px;border:0;background:#ffffffdd;cursor:pointer;font-size:12px;line-height:1}
+.upd{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);border:0;border-radius:14px;background:#2b3a9f;color:#fff;padding:6px 12px;font-size:13px;cursor:pointer;box-shadow:0 2px 8px #0003}
+.upd[hidden]{display:none}.upd:focus-visible{outline:3px solid #1d2233}
 </style></head>
 <body><div id="stage" class="idle">
 <div class="bubble" id="say"></div>
@@ -34,6 +36,7 @@ body:hover .tiny{opacity:1}
 <button class="orb o3" data-cmd="log" data-tip="Review what I sorted" aria-label="Review">📋</button>
 <button class="orb o4" data-cmd="settings" data-tip="Settings" aria-label="Settings">⚙</button>
 <div class="tiny"><button id="min" title="Minimise">–</button><button id="quit" title="Close Blobby">×</button></div>
+<button id="upd" class="upd" hidden>Restart to update</button>
 <svg viewBox="0 0 200 200" aria-label="Blobby"><g class="bob"><g class="squish">
   <path d="M100 20c52 0 74 46 70 90-3 36-32 62-70 62S33 146 30 110c-4-44 18-90 70-90z" fill="#37c9a0"/>
   <ellipse cx="72" cy="50" rx="14" ry="8" fill="#fff" opacity=".35"/></g>

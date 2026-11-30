@@ -18,6 +18,7 @@ Describes what is built today ("Orbit" design). Updated at build time, in the sa
 - Minimise and close buttons appear on hover.
 - Drag Blobby to move him. A click without moving opens or closes the side sheet.
 - Clicks pass through the transparent area.
+- A "Restart to update" button sits near Blobby. It is hidden until an app update has downloaded, then shown (REQ-061). Pressing it restarts Blobby and installs the update. It never shows in a copy started with `Start-Blobby.bat`.
 
 ## Side sheet
 
@@ -36,3 +37,13 @@ Label colours: junk red, subscriptions blue, orders green, to review yellow, sta
 ## Messages
 
 Blobby speaks in the first person ("I'd sort 12 of 40. Nothing has moved."). Errors say what to do next.
+
+Update messages (bubble):
+
+| When | Mood | Text | REQ |
+|---|---|---|---|
+| New UI applied (only while idle: not working, side sheet closed) | happy | "I've got a fresh look." | REQ-055, REQ-056 |
+| App update downloaded | happy | "Version X is ready. Press Restart to update, or it installs when you close me." | REQ-050, REQ-061 |
+| Downloaded UI failed a check or could not load; built-in UI in use. Once per session. Not shown for a plain no-network start with a verified copy. | oops | "I couldn't load my new look, so I'm using the one I have." | REQ-057 |
+| New UI needs a newer app (`apiLevel` too high). Once per session. | idle | "There's a newer look, but I need an app update first." | REQ-059 |
+| Google script older than expected. Once per session. Action still runs. | oops | "My Google script is out of date. Redeploy it as in RELEASING.md." | REQ-063 |

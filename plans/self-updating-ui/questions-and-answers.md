@@ -8,3 +8,7 @@ Backlog item: B-001 · Interviewed: 2026-11-30
 ## Q2. How should UI changes reach the PC without a new release?
 **Recommended:** Load UI files from GitHub
 **Answer:** Load UI files from GitHub (the repo), not from Apps Script.
+
+## Q3. What if the downloaded UI is missing, broken or fails its fingerprint check?
+**Recommended:** Use built-in UI and tell me
+**Answer:** Use the built-in UI and tell me (message in Blobby's bubble).

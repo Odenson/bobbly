@@ -108,7 +108,7 @@ Subagents never talk to the owner. They end a reply with `NEEDS INPUT:` and a
 numbered list. Answer from the repo and plan folder if you can, and add the
 answer under `## Clarifications` in `plans/<slug>/questions-and-answers.md`
 marked `(answered by orchestrator)`. If you cannot answer with confidence, ask
-the owner (batched, with recommended answers), record it the same way, and
+the owner (one question at a time, recommended option first), record it the same way, and
 resume the agent. Max 2 rounds per agent per step.
 
 ## Resuming

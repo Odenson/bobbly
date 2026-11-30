@@ -27,11 +27,26 @@ and offer a recommended answer to each one.
 
 Read the backlog item and **every document in `docs/`** (the core documents:
 architecture, UI design, requirements, test traceability, and any others), plus
-the relevant code, so your questions are specific and fit the designs. Then ask **3–7 clarifying questions** (fewer is better) covering
-what is unclear: what done looks like, who/what it touches, things it must not
-break, and anything out of scope. Ask them in one numbered batch, each with a
-recommended answer, so the owner can reply "yes to all" or just correct a few.
-One follow-up round is allowed if answers open a real gap; no more.
+the relevant code, so your questions are specific and fit the designs. Then ask
+**3–7 clarifying questions** (fewer is better) covering what is unclear: what done
+looks like, who/what it touches, things it must not break, and anything out of scope.
+
+**Ask one question at a time, in an interactive prompt, never as a batch in a
+message.** Use the interactive question tool you have (in Claude Code,
+`AskUserQuestion`; in a project thread, a decision card via `request_decision`).
+Each prompt has:
+
+- the question in one plain sentence, with a line on why it matters;
+- 2–4 options, the **recommended one first and marked "(Recommended)"**, each with
+  a short consequence;
+- a way to **enter their own answer** (the tool's "Other" option, or a typed reply
+  if the tool has none);
+- **multiple selection** when the answers are not mutually exclusive.
+
+Wait for each answer before asking the next, and let it shape the next question
+(drop questions it makes pointless). If no interactive tool exists, ask one
+question per message, with the options listed and the recommendation first, and
+wait. One follow-up question is allowed if an answer opens a real gap; no more.
 
 Write everything to `plans/<slug>/questions-and-answers.md`:
 
@@ -44,7 +59,8 @@ Backlog item: B-NNN · Interviewed: <date>
 **Answer:** <owner's answer, verbatim or lightly tidied>
 ```
 
-Record answers exactly as given; do not invent answers the owner didn't give.
+Record each answer as soon as it is given, exactly as given (the chosen option's
+wording, or their own words); do not invent answers the owner didn't give.
 Mark anything left open as `**Answer:** (open — assumed: …)`.
 
 ## Questions from the subagents (applies to steps 3–6)
@@ -61,9 +77,9 @@ When a reply contains `NEEDS INPUT:`:
    subagent with the answers (spawn it again with the questions and your answers
    quoted), and append them to `questions-and-answers.md` under
    `## Clarifications` marked `(answered by orchestrator, from <source>)`.
-2. **If you cannot answer with confidence, ask the owner.** Batch the open
-   questions, give a recommended answer for each, and say which agent asked and
-   why it matters. Append the owner's answers to `questions-and-answers.md`
+2. **If you cannot answer with confidence, ask the owner**, one question at a
+   time in the same interactive way as the interview (recommended option first,
+   own answer allowed), and say which agent asked and why it matters. Append the owner's answers to `questions-and-answers.md`
    under `## Clarifications` marked `(answered by owner)`, then resume the agent.
 3. Don't pass the owner's raw words as new requirements unrecorded: everything
    that changes a plan goes in the Q&A file first.

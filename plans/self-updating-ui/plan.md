@@ -21,9 +21,10 @@ Gary should not have to rebuild or reinstall Blobby for every change. Blobby's l
 
 ## 4. Approach
 **UI from GitHub, pinned by fingerprint.**
-- A new workflow, `publish-ui.yml`, runs on every push to `main` that touches the four UI files. It runs the tests, then writes a `ui-manifest.json` (file names, SHA-256 of each, `uiVersion` = commit short id, `apiLevel`, `expectedScriptVersion`) and force-pushes the four files plus the manifest to an orphan branch `ui-published`. Merging a UI change is the whole "release"; nothing is built.
-- On the PC, a new `desktop-app/ui-update.js` fetches `https://raw.githubusercontent.com/Odenson/bobbly/ui-published/ui-manifest.json`, downloads each listed file, checks every SHA-256, and only then moves them into `userData/ui/<uiVersion>/`. Windows load from that folder when a verified copy exists, otherwise from the built-in files.
+- A new workflow, `publish-ui.yml`, runs on every push to `main` that touches `desktop-app/{index.html,renderer.js,panel.html,panel.js}`, `apps-script/Code.gs` or `scripts/make-ui-manifest.js` (Code.gs because `expectedScriptVersion` is read from it). Per owner answer C1, it publishes automatically on merge, with no approval step. It runs the tests, then adds a new folder `<uiVersion>/` (`uiVersion` = commit short id) to the branch `ui-published` holding the four files and `ui-manifest.json` (SHA-256 of each, `apiLevel`, `expectedScriptVersion`), and updates a tiny pointer file `latest.json` (`{ "uiVersion": "..." }`). Folders are never rewritten, so a version's files and manifest cannot be out of step; old folders give an easy rollback. Merging is the whole "release"; nothing is built.
+- On the PC, a new `desktop-app/ui-update.js` reads `latest.json` from `https://raw.githubusercontent.com/Odenson/bobbly/ui-published/`, then fetches `<uiVersion>/ui-manifest.json` and each listed file from that same immutable folder, checks every SHA-256, and only then moves them into `userData/ui/<uiVersion>/`. A stale cached pointer only means an older, still valid version. If a fetch or hash check fails, it retries once quietly after about 30 s (new folders can lag on the CDN); only a second failure shows the bubble message. Windows load from the cache folder when a verified copy exists, otherwise from the built-in files.
 - `preload.js` and `main.js` always stay built-in. Downloaded UI can only call the existing `window.blobby` bridge, so it cannot reach more than the five actions, and the secret never leaves the PC.
+- **CSP is enforced by the app, not trusted from the downloaded HTML.** (a) `ui-update.js` rejects a UI whose `index.html` or `panel.html` does not contain exactly one CSP meta tag equal to the built-in string (`default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'`), or that has inline scripts, `<base>`, `<iframe>`, `<object>`, `<embed>` or any `http(s):` URL. (b) `main.js` adds defence in depth: a `session.webRequest.onBeforeRequest` filter cancels every `http:`, `https:`, `ws:` and `wss:` request made by the Blobby and sheet windows (only the main process talks to the network), and `will-navigate` and `setWindowOpenHandler` deny all navigation and new windows. The CSP is the built-in string even though the file comes from the cache.
 - `apiLevel`: the app has a built-in number. If the manifest needs a higher one (the UI uses a bridge feature this app lacks), the app skips the download, uses what it has, and tells Gary to update the app.
 
 **Rejected:** a moving "ui-latest" GitHub Release (could confuse electron-updater's "latest release" lookup); loading UI live from `raw` with no check (no integrity); Apps Script hosting (owner said GitHub).
@@ -33,45 +34,46 @@ Gary should not have to rebuild or reinstall Blobby for every change. Blobby's l
 **Code.gs version.** Add `var SCRIPT_VERSION = 1;` and include `scriptVersion` in every `doGet` reply (including error replies after a good token). Main keeps `EXPECTED_SCRIPT_VERSION` (overridable by the manifest value). Blobby calls `status` at start and checks the field on every reply. If it is missing or lower, the bubble says the script is out of date and points to the RELEASING steps. Warn once per session; never block work.
 
 ## 5. Changes by area
-- `desktop-app/ui-update.js` (new): `fetchManifest`, `verifyFile`, `installUi`, `pickUiDir`. Pure helpers exported so Node tests can run them. Rules: https and `raw.githubusercontent.com` only; file names must match the fixed list of four (no paths); size cap (e.g. 1 MB each); 10 s timeout; write to a temp folder then rename; keep the last good version; delete older ones.
-- `desktop-app/main.js`: load UI from `pickUiDir()`; background check at start and with the update timer; when a new verified UI is ready and the panel is hidden and not busy, reload both windows and say "I've got a fresh look." On any failure (missing, bad hash, bad manifest, unreachable after a previous failure to verify), use built-in UI and send a bubble message (Q3). A plain "no network" at start is quiet if a verified copy exists. Update timer 4 h; `update-ready` event; `app:restart-update` IPC; script-version check in `callApi` and a start-up `status` call.
+- `desktop-app/ui-update.js` (new): `fetchLatest`, `fetchManifest`, `verifyFile`, `checkCsp`, `installUi`, `pickUiDir`. Pure helpers exported so Node tests can run them. Rules: https and `raw.githubusercontent.com` only; `uiVersion` must match `^[0-9a-f]{7,40}$`; file names must match the fixed list of four (no paths); size cap (e.g. 1 MB each); 10 s timeout; one quiet retry; write to a temp folder then rename; keep the last good version; delete older ones; CSP check as in section 4.
+- `desktop-app/main.js`: load UI from `pickUiDir()`; background check at start and with the update timer; when a new verified UI is ready and the panel is hidden and not busy, reload both windows and say "I've got a fresh look." On any failure after the quiet retry (missing, bad hash, bad manifest, bad CSP), use built-in UI and send a bubble message (Q3). A plain "no network" at start is quiet if a verified copy exists. Add the `onBeforeRequest` filter, `will-navigate` and `setWindowOpenHandler` rules. Update timer 4 h; `update-ready` event; `app:restart-update` IPC; script-version check in `callApi` and a start-up `status` call.
 - `desktop-app/preload.js`: add `onUpdateReady(f)` and `restartToUpdate()`. Bump built-in `apiLevel` to 2.
 - `desktop-app/index.html`, `renderer.js`: show a "Restart to update" button near Blobby when `update-ready` arrives.
 - `desktop-app/package.json`: add `ui-update.js` to `build.files`.
 - `scripts/make-ui-manifest.js` (new): builds the manifest (used by the workflow; testable). Manifest `expectedScriptVersion` read from `Code.gs`.
-- `.github/workflows/publish-ui.yml` (new): described above; `permissions: contents: write`.
+- `.github/workflows/publish-ui.yml` (new): described above, with the path filter from section 4; `permissions: contents: write`; appends to `ui-published` (no force-push).
 - `apps-script/Code.gs`: `SCRIPT_VERSION`, added to replies. Bump it whenever Code.gs behaviour changes.
 - `docs/RELEASING.md`: explain the two paths (UI change = merge; app change = tagged release), the new button, and the version warning; keep the Code.gs redeploy steps.
 - `test/`: new tests (below); `test.yml` runs them.
 
 ## 6. Requirements
-- R1. A merge to `main` that changes a UI file publishes the four UI files and a manifest with SHA-256 hashes to the `ui-published` branch, without building an installer.
-- R2. Blobby fetches the manifest at start and every few hours, downloads listed files, and uses them only if every hash matches.
+- R1. A merge to `main` that changes a UI file, `Code.gs` or `make-ui-manifest.js` automatically publishes a new immutable `<uiVersion>/` folder (four UI files plus a manifest with SHA-256 hashes) and updates `latest.json` on the `ui-published` branch, without building an installer.
+- R2. Blobby reads `latest.json` at start and every few hours, fetches that version's manifest and files from the same folder, and uses them only if every hash matches. A failed fetch or hash check is retried once quietly before any message (R4).
 - R3. A verified UI is loaded in place of the built-in UI on the next start, or immediately when Blobby is idle with the panel closed.
 - R4. If the downloaded UI is missing, fails the hash check, or the manifest is invalid, Blobby uses the built-in UI and shows a message in his bubble.
 - R5. The downloader accepts only the four known file names, https from `raw.githubusercontent.com`, and files under the size cap; anything else is rejected as in R4.
 - R6. If the manifest needs a higher `apiLevel` than the app has, the new UI is not used and Blobby says the app needs updating.
 - R7. Downloaded UI cannot do more than the existing bridge: `preload.js`, `main.js` and the five-action `ACTIONS` list stay built-in and unchanged in meaning; the secret is never sent anywhere except Google. (Keeps REQ-006, REQ-007, REQ-008 true.)
+- R7a. The app enforces the CSP itself: a downloaded UI whose HTML lacks exactly the built-in CSP meta tag, or has inline scripts, `<base>`, frames, embeds or `http(s):` URLs, is rejected as in R4; and the UI windows cannot make `http(s)`/`ws(s)` requests or navigate or open windows.
 - R8. The installed app checks for an update at every start and at least every 4 hours. (Changes REQ-050: 6 h becomes 4 h.)
 - R9. When an update has downloaded, a "Restart to update" button appears; clicking it closes Blobby and installs. Not installed apps (Start-Blobby.bat) skip this.
 - R10. `Code.gs` replies include `scriptVersion`.
 - R11. If a reply has no `scriptVersion` or a lower one than expected, Blobby tells Gary once per session that the script is out of date; work is not blocked.
 - R12. No new mail action exists: still label and archive only, never delete. (REQ-001, REQ-006 unchanged.)
-- R13. `docs/RELEASING.md` describes the UI-merge path, the restart button and the version warning.
+- R13. `docs/RELEASING.md` describes the UI-merge path, the restart button and the version warning, including that bumping `SCRIPT_VERSION` makes every PC warn until the new Code.gs is redeployed.
 
 ## 7. Risks and safety
 - **Mail:** nothing in this plan touches mail logic. Only a version field is added to Code.gs replies.
-- **Remote code:** the UI is code fetched from the internet. Mitigations: pinned host, name allow-list, hashes, built-in preload as the only bridge, CSP unchanged. Limit: the hash comes from the same repo, so it guards against corruption and partial files, not against a hijacked repo or branch. Gary should keep GitHub 2-step login on and review PRs. Flagged as an accepted risk.
+- **Remote code:** the UI is code fetched from the internet. Mitigations: pinned host, name allow-list, hashes, built-in preload as the only bridge, CSP unchanged. Limit: the hash comes from the same repo, so it guards against corruption and partial files, not against a hijacked repo or branch. Gary should keep GitHub 2-step login on and review PRs. **Accepted risk (owner, C1):** UI goes live automatically on merge to `main`; the app's built-in main process, five actions and CSP stay fixed. The CSP is enforced by the app (R7a), not by the downloaded file.
 - **Bad UI published:** a broken UI would reach every PC. Mitigation: tests run before publish; fall-back to built-in only covers load failures, not bad design. To roll back, revert the commit on `main` (republishes). Optional: Blobby could fall back if the UI reports a script error at load.
-- **Releases/auto-update:** installer flow is unchanged; no new GitHub Release is created, so electron-updater's "latest" is unaffected. The `ui-published` branch gets force-pushed by the workflow only.
+- **Releases/auto-update:** installer flow is unchanged; no new GitHub Release is created, so electron-updater's "latest" is unaffected. The `ui-published` branch is appended to by the workflow only (small text files, one folder per publish).
 - **Update restart:** `quitAndInstall` only runs on Gary's click. Do not reload windows while `busy` (a sort is running).
 - **Order of rollout:** the first app with this feature must be installed by hand-free auto-update (a normal release, v1.1.0). Older apps ignore the UI branch, so nothing breaks.
 - Repo must stay public (raw fetch with no token). Assumed true since auto-update already works without a token.
 
 ## 8. Testing
 - Existing `node test/test-rules.js` still passes (R12).
-- New `test/test-ui-update.js` (Node, no Electron): good manifest accepted (R2); tampered file rejected (R2, R4); path-like name, wrong host, oversize file rejected (R5); higher `apiLevel` rejected (R6); previous good version kept after a failed update (R4).
-- New `test/test-manifest.js`: manifest hashes match files; includes `expectedScriptVersion` equal to `SCRIPT_VERSION` in Code.gs (R1, R10, R11).
+- New `test/test-ui-update.js` (Node, no Electron): good manifest accepted (R2); tampered file rejected (R2, R4); path-like name, wrong host, bad `uiVersion`, oversize file rejected (R5); HTML with a loosened or missing CSP, inline script, frame or `http(s):` URL rejected (R7a); one failed fetch then success shows no message (R2); higher `apiLevel` rejected (R6); previous good version kept after a failed update (R4).
+- New `test/test-manifest.js`: manifest hashes match files; includes `expectedScriptVersion` equal to `SCRIPT_VERSION` in Code.gs (R1, R10, R11); the workflow path filter contains `apps-script/Code.gs` and `scripts/make-ui-manifest.js` (R1).
 - Script-version check logic in a small pure function, tested for missing, lower, equal (R11).
 - Manual (owner), after release v1.1.0 is installed:
   1. Merge a tiny UI change (e.g. a bubble text). Within a few hours or on restart, Blobby shows it with no new install (R1-R3).
@@ -79,6 +81,7 @@ Gary should not have to rebuild or reinstall Blobby for every change. Blobby's l
   3. With an older Code.gs deployed, a warning appears in the bubble; after redeploy it stops (R11).
   4. Release v1.1.1 with Blobby open: the "Restart to update" button appears; click it and the new version runs (R8, R9).
   5. Read RELEASING.md for the new steps (R13).
+  6. Developer check of R7a: with a test UI copy whose CSP is loosened, Blobby uses the built-in UI and shows the message.
 - Not testable here: the real Electron update flow (manual only), as today.
 
 ## 9. Core document changes
@@ -88,9 +91,16 @@ Gary should not have to rebuild or reinstall Blobby for every change. Blobby's l
 - `docs/test-traceability.md`: map each new REQ to the new tests (`test-ui-update.js`, `test-manifest.js`, script-version check).
 
 ## 10. Open assumptions
-- UI changes go live on merge to `main` (no extra approval step); owner said "no rebuild".
+- UI changes go live automatically on merge to `main` (confirmed by owner, C1).
 - Repo is public; branch name `ui-published`.
 - "Every few hours" = 4 h. UI checks use the same timer.
 - Version numbers: `SCRIPT_VERSION` starts at 1; a Code.gs without the field counts as 0.
 - The release that adds this must be a normal installer release (suggest v1.1.0) and needs the new Code.gs deployed once.
 - Optional suggestion (not required): a "Check for updates now" item in settings.
+
+## 11. Changes from review 1
+- Gap 1 (CSP not enforced): closed by R7a and section 4. The app rejects UI HTML whose CSP differs from the built-in string, and `main.js` blocks network requests, navigation and new windows from the UI windows. Tests and a manual check added in section 8.
+- Gap 2 (live on merge, needs owner): owner answered in C1 that UI goes live automatically on merge to `main`. Kept; the accepted risk is recorded in section 7 and section 10.
+- Gap 3 (path filter, cache skew): the filter now includes `apps-script/Code.gs` and `scripts/make-ui-manifest.js` (R1). Files and manifest are fetched from one immutable `<uiVersion>/` folder named by `latest.json`, with one quiet retry before any message (R2). The branch is appended to, not force-pushed.
+- Note on the older Code.gs warning: added to R13 (RELEASING.md). Rollout order note: unchanged and agreed.
+- Section 9 doc changes still apply; also add the CSP rule (R7a) as a new REQ in `docs/requirements.md` and the CSP/network-block rule to `docs/architecture.md`.

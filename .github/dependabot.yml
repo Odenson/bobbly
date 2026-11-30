@@ -1,0 +1,13 @@
+# Opens pull requests when GitHub Actions or npm packages go out of date.
+# CI runs on each one; Gary's standing permission covers squash-merging when green.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /desktop-app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

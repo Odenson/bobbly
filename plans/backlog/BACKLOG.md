@@ -94,7 +94,7 @@ GitHub shows a warning on the Release Blobby workflow, and probably the test wor
 
 The secret box in settings is masked, so Gary can't check that what he pasted matches the secret in Code.gs. Add a "Show" checkbox next to the field. Also make the error clearer, telling a missing secret apart from a wrong one.
 
-### B-008 — Check for a new look on demand
+### B-008 — Show the UI version and check for a new look on demand
 
 - **Status:** 💡 idea (2026-11-30)
 - **Slug:** pull-ui-update
@@ -103,3 +103,5 @@ The secret box in settings is masked, so Gary can't check that what he pasted ma
 - **Added:** 2026-11-30
 
 Gary wants a new setting that pulls a UI change straight away, instead of waiting for Blobby's next scheduled check (at start and every 4 hours).
+
+Gary also wants settings to show the version number Blobby is on, so he can tell which version he has. This works together with the refresh: he can see when a later version exists and then pull it straight away.

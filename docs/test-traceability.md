@@ -53,5 +53,6 @@ Test names refer to cases in `test/test-rules.js` by sender and subject. "CI" me
 | REQ-071 | `test-orbit.js` | Svg has `tabindex="0"` and `role="button"`; Enter and Space toggle, other keys and Enter on an orb do not; `focusin` on svg or an orb shows the buttons. Tab order: manual only (T-05). |
 | REQ-072 | `test-orbit.js` | `blur` clears a button tip but keeps a normal message, including one that replaced a tip. |
 | REQ-073 | `test-orbit.js` | Click without moving calls `toggle`, no `moveBy`; drag calls `moveBy`, no `toggle`. Drag also REQ-030 (manual). |
+| REQ-074 | `test-orbit.js` | `.tiny` hidden by default and shown with `show-orbit`; hidden minimise/close do not catch clicks; they catch when shown and release on blur. Real painting is manual. |
 
 Gaps are known and accepted until a ticket closes them.

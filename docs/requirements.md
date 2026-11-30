@@ -74,3 +74,4 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-071: Blobby can be reached by Tab, and Enter or Space on Blobby toggles the side sheet like a click. Focusing Blobby shows the orbit buttons, and they are then tabbable in order.
 - REQ-072: Hovering a visible orbit button shows its tip in Blobby's bubble. When the buttons hide, no button tip stays in the bubble.
 - REQ-073: Clicking Blobby without dragging toggles the side sheet; dragging moves him.
+- REQ-074: The minimise and close buttons follow the same show and hide rule as the orbit buttons (REQ-067 to REQ-070): hidden at launch and when the window lacks focus, visible when it has focus, and clicks over them pass through while hidden.

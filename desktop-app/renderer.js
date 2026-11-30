@@ -25,11 +25,12 @@ window.blobby.onUpdateReady(() => { $('upd').hidden = false; });
 $('upd').onclick = () => window.blobby.restartToUpdate();
 
 // Only Blobby and the visible buttons catch clicks; the rest of the window lets clicks through.
-// Hidden buttons (no show-orbit on body) never catch, even while they fade out.
+// Hidden buttons (orbit buttons, minimise, close: no show-orbit on body) never catch, even while they fade out.
 let ignoring = null, lastX = null, lastY = null;
 function catches(t) {
   if (!t || t === document.documentElement || t === document.body || t === stage || t === $('say')) return false;
-  if (t.classList && t.classList.contains('orb') && !document.body.classList.contains('show-orbit')) return false;
+  const hideable = (t.classList && t.classList.contains('orb')) || t.id === 'min' || t.id === 'quit';
+  if (hideable && !document.body.classList.contains('show-orbit')) return false;
   return true;
 }
 function updateIgnore(t) {

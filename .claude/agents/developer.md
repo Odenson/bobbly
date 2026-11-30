@@ -17,8 +17,12 @@ wrong). Keep the safety rules: nothing deletes, spams, unsubscribes or sends
 mail; no secrets in the repo. Run the tests yourself before you finish.
 
 Add a short dated entry to `plans/<slug>/build.md` under "Approaches and
-considerations": what you chose, why, and any risk or follow-up. Do not edit the
-core documents unless a ticket tells you to.
+considerations": what you chose, why, and any risk or follow-up. Also write or extend the **technical
+specification** `plans/<slug>/tech-spec.md` for this group, describing what you
+built (not what was planned), using the sections in `/build-feature`: overview,
+design, interfaces, data, behaviour, safety, tests, deploy, limits. Skip
+sections that do not apply; keep it short and exact (real function, file and
+action names). Do not edit the core documents unless a ticket tells you to.
 
 Reply with: files changed, test result, and anything the dev lead should check.
 

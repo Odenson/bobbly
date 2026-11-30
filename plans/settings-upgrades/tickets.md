@@ -105,7 +105,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** with both functions present all lines and the button show; with them removed Settings shows neither and still saves; every result string shows; typed text survives a check.
 
 ### T-11 — Code.gs: three token messages
-- **Status:** ☐ todo
+- **Status:** in build
 - **Depends on:** T-03
 - **Covers:** REQ-005, REQ-084
 - **Files:** apps-script/Code.gs, test/test-code-gs.js

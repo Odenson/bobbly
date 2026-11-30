@@ -36,3 +36,4 @@ T-14 (full test run) is step 8.
 - `scriptVersion` is still set on every reply; `SCRIPT_VERSION` stays 1. Replies never include the secret or the token.
 - Deviation: T-11 says keep the `ACTIONS` allow-list, but `Code.gs` has none (action dispatch is an if/else chain with `status_` as default). Nothing changed there. Risk: none new.
 - Follow-up: owner must redeploy Code.gs (T-16) for the new messages to appear.
+- Review 2026-11-30 (G3 sanity): OK. Messages match T-11 exactly; secret and token never echoed; placeholder (even sent as token) never grants access; `scriptVersion` set on all paths; tests cover the three cases, no-action-run and correct secret. The `ACTIONS` deviation is logged and correct. Later: `!p.token` runs before the strict compare, so an empty SECRET could never be matched by an empty token (good).

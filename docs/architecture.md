@@ -46,7 +46,7 @@ The app compares `expectedScriptVersion` (manifest, else built-in value) with th
 - `main.js` (main process): two frameless always-on-top windows (Blobby, side sheet), config file in the user data folder, API calls (only the five known actions, only `script.google.com` over HTTPS), opens only Gmail links in the browser, auto-update through GitHub Releases in the installed app (check at start and every 4 hours, REQ-050; "Restart to update" through IPC `app:restart-update`, REQ-061).
 - UI source: `index.html`, `renderer.js`, `panel.html`, `panel.js` load from the newest verified cache folder, else from the built-in copy (REQ-056, REQ-057). The UI check runs at start and every 4 hours. A new UI is applied only when Blobby is idle and the side sheet is closed, otherwise at next start. The cache is cleared when the app version changes.
 - `preload.js`: the narrow bridge between windows and main. Built-in only. Reports `apiLevel` and offers `onUpdateReady` and `restartToUpdate`.
-- `renderer.js` + `index.html`: Blobby, mood animations, round action buttons, hidden "Restart to update" button.
+- `renderer.js` + `index.html`: Blobby, mood animations, round action buttons (shown on focus), hidden "Restart to update" button.
 - `panel.js` + `panel.html`: side sheet views (preview, sorted, log, settings, working, error).
 
 ### UI window safety (REQ-065, REQ-066)

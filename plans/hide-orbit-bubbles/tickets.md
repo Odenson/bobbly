@@ -19,7 +19,7 @@ Requirement IDs are the REQ numbers from `requirements-changes.md`. Plan R10 (UI
 
 ## Tickets
 ### T-01 — Apply requirement changes
-- **Status:** ☐ todo
+- **Status:** ✔ done
 - **Depends on:** none
 - **Covers:** REQ-031, REQ-061, REQ-067, REQ-068, REQ-069, REQ-070, REQ-071, REQ-072, REQ-073
 - **Files:** `docs/requirements.md`
@@ -27,7 +27,7 @@ Requirement IDs are the REQ numbers from `requirements-changes.md`. Plan R10 (UI
 - **Done when:** The nine IDs read exactly as in the changes file; no other REQ line changed (`git diff docs/requirements.md`).
 
 ### T-02 — Update UI design doc
-- **Status:** ☐ todo
+- **Status:** ✔ done
 - **Depends on:** T-01
 - **Covers:** REQ-031, REQ-061 (and REQ-067 to REQ-073 by reference)
 - **Files:** `docs/ui-design.md`
@@ -35,7 +35,7 @@ Requirement IDs are the REQ numbers from `requirements-changes.md`. Plan R10 (UI
 - **Done when:** The section matches the plan's goal; REQ IDs cited; no mention of timers.
 
 ### T-03 — Hide buttons by default, show on focus or click
-- **Status:** ☐ todo
+- **Status:** ✔ done
 - **Depends on:** T-01
 - **Covers:** REQ-061, REQ-067, REQ-068, REQ-069, REQ-070, REQ-071, REQ-072, REQ-073
 - **Files:** `desktop-app/index.html`, `desktop-app/renderer.js` (no change to `main.js` or `preload.js`)
@@ -47,7 +47,7 @@ Requirement IDs are the REQ numbers from `requirements-changes.md`. Plan R10 (UI
 - **Done when:** Run `node test/test-main-ui.js` and `node test/test-ui-update.js` (still pass). `git diff --stat` lists only these two files. Behaviour is verified by T-04 and T-05.
 
 ### T-04 — Add orbit test, workflows and traceability
-- **Status:** ☐ todo
+- **Status:** ✔ done
 - **Depends on:** T-03
 - **Covers:** REQ-031, REQ-061, REQ-067, REQ-068, REQ-069, REQ-070, REQ-071, REQ-072, REQ-073, R10
 - **Files:** `test/test-orbit.js`, `.github/workflows/test.yml`, `.github/workflows/publish-ui.yml`, `docs/test-traceability.md`
@@ -59,7 +59,7 @@ Requirement IDs are the REQ numbers from `requirements-changes.md`. Plan R10 (UI
 - **Done when:** `node test/test-orbit.js` passes; it fails if `show-orbit` is removed from the focus handler; all existing tests in `test/` still pass.
 
 ### T-05 — Manual check and UI release
-- **Status:** ☐ todo
+- **Status:** ☐ todo (Gary: manual check)
 - **Depends on:** T-04
 - **Covers:** REQ-061, REQ-067, REQ-068, REQ-069, REQ-070, REQ-071, REQ-072, REQ-073
 - **Owner action:** yes

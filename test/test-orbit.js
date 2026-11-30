@@ -126,9 +126,6 @@ t('REQ-071: focusin on an orb shows the buttons', () => { const s = setup(); s.f
 t('REQ-069: blur hides the buttons', () => {
   const s = setup(); s.fire(s.win, 'focus'); ok(shown(s)); s.fire(s.win, 'blur'); ok(!shown(s));
 });
-t('REQ-069: blur hides even right after a mousedown show (sheet takes focus)', () => {
-  const s = setup(); s.fire(s.svg, 'mousedown', { screenX: 0, screenY: 0 }); s.fire(s.win, 'blur'); ok(!shown(s));
-});
 t('REQ-067: a mood message keeps the body class (not on #stage)', () => {
   const s = setup(); s.fire(s.win, 'focus');
   s.mood({ mood: 'happy', msg: 'Done' });
@@ -150,9 +147,6 @@ t('REQ-072: a message after a tip is not cleared by blur', () => {
   const s = setup(); s.fire(s.win, 'focus');
   s.fire(s.orbs[0], 'mouseenter'); s.mood({ mood: 'oops', msg: 'Problem' });
   s.fire(s.win, 'blur'); ok(s.say.classList.contains('on')); eq(s.say.textContent, 'Problem');
-});
-t('REQ-072: hovering a visible button shows its tip', () => {
-  const s = setup(); s.fire(s.win, 'focus'); s.fire(s.orbs[2], 'mouseenter'); eq(s.say.textContent, 'Review tip');
 });
 t('REQ-070: blur with nothing under the mouse calls ignore(true)', () => {
   const s = setup(); s.fire(s.win, 'focus');

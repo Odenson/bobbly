@@ -64,12 +64,13 @@ Add a button on each row in the reviewed list to return just that email to the I
 
 ### B-005 — Hide the bubbles around Blobby until clicked or focused
 
-- **Status:** 🔨 building (2026-11-30)
+- **Status:** ✅ built (2026-11-30)
 - **Slug:** hide-orbit-bubbles
 - **Kind:** improvement
 - **Area:** Orbit UI
 - **Added:** 2026-11-29
 - **Plan:** plans/hide-orbit-bubbles/
+- **Built:** PR (see Built PR in repo history)
 
 Gary wants the round buttons that encircle Blobby to be hidden by default. They should only appear when he clicks Blobby or when Blobby has focus, so the desktop stays uncluttered.
 

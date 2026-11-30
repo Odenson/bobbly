@@ -78,7 +78,7 @@ function setup() {
     if (target !== 'window' && ['mousemove', 'mouseup', 'focusin'].includes(type)) (win.listeners[type] || []).forEach((fn) => fn(e));
     return e;
   };
-  return { body, stage, say, svg, orbs, upd, calls, state, fire, mood: (d) => moodCb(d), updateReady: () => updCb(), win: 'window' };
+  return { body, stage, say, svg, orbs, min, quit, upd, calls, state, fire, mood: (d) => moodCb(d), updateReady: () => updCb(), win: 'window' };
 }
 const shown = (s) => s.body.classList.contains('show-orbit');
 
@@ -165,6 +165,22 @@ t('REQ-070: mousemove over a hidden orb does not catch clicks', () => {
   const s = setup(); s.state.under = s.orbs[0];
   s.fire(s.orbs[0], 'mousemove', { clientX: 20, clientY: 210, screenX: 0, screenY: 0 });
   eq(s.calls.ignore.slice(-1), [true]);
+});
+t('REQ-074: .tiny is hidden by default and shown under body.show-orbit', () => {
+  const h = rule('.tiny'); ok(h && /visibility\s*:\s*hidden/.test(h) && /opacity\s*:\s*0(?![.\d])/.test(h), '.tiny must default to hidden');
+  const v = rule('body.show-orbit .tiny'); ok(v && /visibility\s*:\s*visible/.test(v) && /opacity\s*:\s*1(?![.\d])/.test(v), 'body.show-orbit .tiny must be visible');
+  ok(!/body:hover\s+\.tiny/.test(html), 'tiny buttons must not show on plain hover');
+});
+t('REQ-074: mousemove over hidden minimise/close does not catch clicks', () => {
+  const s = setup(); s.state.under = s.min;
+  s.fire(s.min, 'mousemove', { clientX: 250, clientY: 85, screenX: 0, screenY: 0 });
+  eq(s.calls.ignore.slice(-1), [true]);
+});
+t('REQ-074: minimise/close catch clicks when shown, and release them on blur', () => {
+  const s = setup(); s.fire(s.win, 'focus'); s.state.under = s.min;
+  s.fire(s.min, 'mousemove', { clientX: 250, clientY: 85, screenX: 0, screenY: 0 });
+  eq(s.calls.ignore.slice(-1), [false]);
+  s.fire(s.win, 'blur'); eq(s.calls.ignore.slice(-1), [true]);
 });
 t('REQ-070: focus with the mouse over an orb calls ignore(false)', () => {
   const s = setup();

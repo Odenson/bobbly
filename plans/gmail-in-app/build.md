@@ -9,6 +9,7 @@ Plan: plans/gmail-in-app/
 | G3 | T-07, T-08, T-09, T-10 | `sorter.js` actions share one module and the reply shape. | pending |
 | G4 | T-11, T-12, T-13, T-14 | `main.js` engine switch, apiLevel 4, version and file list change together. | pending |
 | G5 | T-15, T-16 | Settings UI and its tests. | pending |
+| G6 | T-24 | Electron upgrade (EOL dependency found at check); kept separate so any breakage is isolated. | pending |
 | Docs | T-17 to T-20 | Done in step 9 (requirements, traceability, ui-design, architecture, SETUP, RELEASING). | pending |
 | Owner | T-21 to T-23 | Owner actions, not built. | n/a |
 
@@ -19,6 +20,7 @@ Branch `build/gmail-in-app` starts from the pushed `plan/gmail-in-app` branch be
 - Workflows: Node 24, actions/checkout@v5, actions/setup-node@v5 (current after B-006).
 - CI annotations on latest main run: not re-checked beyond B-006 fix (2026-11-30).
 - Electron: ^33.2.0 (package.json). Support status to be confirmed by tech designer against Electron's support policy.
-Result (2026-11-30): nothing found that this feature relies on, pending the Electron support check.
+- Electron 33: end of support 2025-04-28; supported are 43, 44, 45 (latest, 2026-10-20) per endoflife.date, checked 2026-11-30. Feature stores a refresh token, so T-24 added.
+Result (2026-11-30): one finding (Electron), ticketed as T-24.
 
 ## Approaches and considerations

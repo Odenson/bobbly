@@ -235,3 +235,11 @@ Every requirement is covered. None left uncovered.
 - **Files:** none
 - **Do:** On the direct engine sort a small batch, open the log, press Undo (twice to confirm) and check the mail is back in the Inbox. Restart Blobby; confirm engine choice and connection remain. Press Disconnect; confirm Google no longer lists the app under account permissions.
 - **Done when:** All checks pass. Retiring Apps Script stays a separate later item.
+
+### T-24 — Upgrade Electron and electron-builder to current supported versions
+(Added at build, 2026-11-30, from the dependency check.)
+- Electron `^33.2.0` reached end of support on 2025-04-28 (endoflife.date, checked 2026-11-30). Supported now: 43, 44, 45 (latest 45, 2026-10-20). The feature stores a Google refresh token, so a current Chromium matters.
+- Upgrade `electron` to the latest stable major supported until at least 2027-04 (45) and `electron-builder` to its current version; update `package-lock.json`; keep Node 24.
+- Run the whole test suite. Check `safeStorage`, `session`, `autoUpdater` and `shell` usage still match the new Electron API.
+- Out of scope: any feature change.
+- Owner check (in T-21): installer runs and Blobby starts.

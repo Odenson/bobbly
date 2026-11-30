@@ -70,7 +70,7 @@ t('REQ-055 clearCacheOnAppChange is called before pickUiDir, with userData and a
 t('REQ-056 UI check runs at start and on the 4 h timer', () => {
   ok(/checkAndInstall\(/.test(main), 'checkAndInstall never called');
   const fn = enclosingFn('checkAndInstall(');
-  const calls = count(main, new RegExp('\\b' + fn + '\\('));
+  const calls = count(main, new RegExp('\\b' + fn + '\\(', 'g'));
   ok(calls >= 3, 'expected definition + start call + timer call of ' + fn + ', found ' + calls);
   const timers = [...main.matchAll(/setInterval\(/g)].map(m => main.slice(m.index, m.index + 400));
   ok(timers.some(s => new RegExp('\\b' + fn + '\\(').test(s)), 'no setInterval runs ' + fn);

@@ -9,7 +9,7 @@ Branch note: work is on `claude/project-thread-4oekil` (the branch this session 
 | G1 | T-06, T-07, T-08, T-12 | App side: apiLevel 3, versions and check-now IPC, preload, version bump. Tests share test-main-ui.js. | done |
 | G2 | T-09, T-10 | Settings panel UI (Show checkbox, versions, check button) all in showSettings. | done |
 | G3 | T-11 | Code.gs token messages, separate file and test. | done |
-| Docs | T-01–T-05, T-13 | Core documents; applied in step 8 (requirements manager, dev, testing lead). | pending |
+| Docs | T-01–T-05, T-13 | Core documents; applied in step 8 (requirements manager, dev, testing lead). | done |
 | Owner | T-15–T-17 | Owner actions after merge. | not built by Claude |
 
 T-14 (full test run) is step 8.
@@ -37,3 +37,7 @@ T-14 (full test run) is step 8.
 - Deviation: T-11 says keep the `ACTIONS` allow-list, but `Code.gs` has none (action dispatch is an if/else chain with `status_` as default). Nothing changed there. Risk: none new.
 - Follow-up: owner must redeploy Code.gs (T-16) for the new messages to appear.
 - Review 2026-11-30 (G3 sanity): OK. Messages match T-11 exactly; secret and token never echoed; placeholder (even sent as token) never grants access; `scriptVersion` set on all paths; tests cover the three cases, no-action-run and correct secret. The `ACTIONS` deviation is logged and correct. Later: `!p.token` runs before the strict compare, so an empty SECRET could never be matched by an empty token (good).
+
+### 2026-11-30 Docs (T-04, T-05, T-13 RELEASING part)
+- Updated `docs/ui-design.md` (Settings row, check status table), `docs/architecture.md` (IPC `ui:versions`, `ui:check-now`, preload functions, apiLevel 3, 2 s manual retry, shared `checkingNow` flag, three Code.gs messages) and `docs/RELEASING.md` (apiLevel 3 rollout order, manual redeploy, rollback).
+- Docs follow the as-built code, not the spec: `busy` shows "A check is already running. Try again soon." and the flag is shared with the scheduled check. Spec needs fixing on both points. No tests run (docs only).

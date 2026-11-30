@@ -25,7 +25,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 ## Tickets
 
 ### T-01 — Apply REQ-005 change to requirements.md
-- **Status:** ☐ todo
+- **Status:** done
 - **Depends on:** none
 - **Covers:** REQ-005
 - **Files:** docs/requirements.md
@@ -33,7 +33,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** REQ-005 reads as above; no other row changed.
 
 ### T-02 — Apply REQ-064 change to requirements.md
-- **Status:** ☐ todo
+- **Status:** done
 - **Depends on:** none
 - **Covers:** REQ-064
 - **Files:** docs/requirements.md
@@ -41,7 +41,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** REQ-064 has the added sentence. (RELEASING.md itself is T-13.)
 
 ### T-03 — Add REQ-075 to REQ-086 to requirements.md
-- **Status:** ☐ todo
+- **Status:** done
 - **Depends on:** T-01, T-02
 - **Covers:** REQ-075, REQ-076, REQ-077, REQ-078, REQ-079, REQ-080, REQ-081, REQ-082, REQ-083, REQ-084, REQ-085, REQ-086
 - **Files:** docs/requirements.md
@@ -49,7 +49,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** all twelve IDs exist once each in docs/requirements.md; wording matches the changes file.
 
 ### T-04 — Update ui-design.md Settings tab
-- **Status:** ☐ todo
+- **Status:** done
 - **Depends on:** T-03
 - **Covers:** REQ-075, REQ-076, REQ-077, REQ-078, REQ-079
 - **Files:** docs/ui-design.md
@@ -57,7 +57,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** the Settings section describes all of these and cites the REQ IDs.
 
 ### T-05 — Update architecture.md
-- **Status:** ☐ todo
+- **Status:** done
 - **Depends on:** T-03
 - **Covers:** REQ-078, REQ-080, REQ-081, REQ-082, REQ-086
 - **Files:** docs/architecture.md
@@ -65,7 +65,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** the three items appear in the IPC and preload sections.
 
 ### T-06 — Raise apiLevel to 3 and fix tests
-- **Status:** in build
+- **Status:** done
 - **Depends on:** T-03
 - **Covers:** REQ-082
 - **Files:** desktop-app/preload.js, desktop-app/ui-update.js, test/test-manifest.js, test/test-ui-update.js, test/test-app-update.js
@@ -73,7 +73,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** all test files in test/ pass; the equality test is labelled REQ-082.
 
 ### T-07 — main.js: ui:versions handler and preload getVersions
-- **Status:** in build
+- **Status:** done
 - **Depends on:** T-06
 - **Covers:** REQ-077, REQ-086
 - **Files:** desktop-app/main.js, desktop-app/preload.js, test/test-main-ui.js
@@ -81,7 +81,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** new tests pass; existing tests pass.
 
 ### T-08 — main.js: ui:check-now handler and preload checkUiNow
-- **Status:** in build
+- **Status:** done
 - **Depends on:** T-07
 - **Covers:** REQ-078, REQ-080, REQ-081, REQ-086
 - **Files:** desktop-app/main.js, desktop-app/preload.js, test/test-main-ui.js
@@ -89,7 +89,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** new tests pass; all existing tests pass.
 
 ### T-09 — panel.js: Show checkbox
-- **Status:** in build
+- **Status:** done
 - **Depends on:** T-03
 - **Covers:** REQ-075, REQ-076
 - **Files:** desktop-app/panel.js, test/ (string check in an existing suite, or a manual note if no suited suite)
@@ -97,7 +97,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** Show reveals and hides the secret; reopening Settings shows dots; tests pass.
 
 ### T-10 — panel.js: versions, check button, feature detection
-- **Status:** in build
+- **Status:** done
 - **Depends on:** T-08, T-09
 - **Covers:** REQ-077, REQ-078, REQ-079, REQ-083
 - **Files:** desktop-app/panel.js, desktop-app/panel.html, test/ (string checks if possible)
@@ -105,7 +105,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** with both functions present all lines and the button show; with them removed Settings shows neither and still saves; every result string shows; typed text survives a check.
 
 ### T-11 — Code.gs: three token messages
-- **Status:** in build
+- **Status:** done
 - **Depends on:** T-03
 - **Covers:** REQ-005, REQ-084
 - **Files:** apps-script/Code.gs, test/test-code-gs.js
@@ -113,7 +113,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** test-code-gs.js and test-script-version.js pass.
 
 ### T-12 — Bump package version
-- **Status:** in build
+- **Status:** done
 - **Depends on:** T-08
 - **Covers:** REQ-085
 - **Files:** desktop-app/package.json (and its lockfile version field if present)
@@ -121,7 +121,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** version is greater than 1.1.0.
 
 ### T-13 — RELEASING.md and traceability
-- **Status:** ☐ todo
+- **Status:** done
 - **Depends on:** T-06, T-08, T-11
 - **Covers:** REQ-064, REQ-075, REQ-076, REQ-077, REQ-078, REQ-079, REQ-080, REQ-081, REQ-082, REQ-083, REQ-084, REQ-085, REQ-086
 - **Files:** docs/RELEASING.md, docs/test-traceability.md
@@ -129,7 +129,7 @@ Note for all tickets: the plan calls the apiLevel equality test "REQ-058". Its c
 - **Done when:** every new REQ ID appears in test-traceability.md.
 
 ### T-14 — Full test run
-- **Status:** ☐ todo
+- **Status:** done
 - **Depends on:** T-10, T-11, T-12, T-13
 - **Covers:** REQ-082, REQ-084, REQ-085
 - **Files:** none

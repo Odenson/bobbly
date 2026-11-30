@@ -10,7 +10,7 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-002: Every move is logged (run, time, thread, from, subject, label, rule) so it can be undone.
 - REQ-003: Undo puts the latest not-yet-undone run back in the Inbox and removes the label.
 - REQ-004: Preview changes nothing.
-- REQ-005: Every sorter call needs the secret. A wrong or missing secret, or the unchanged default secret, returns an error and does nothing.
+- REQ-005: Every sorter call needs the secret. A wrong or missing secret, or the unchanged default secret, returns an error and does nothing. Each of the three cases returns a different plain message (see REQ-084).
 - REQ-006: The app only sends the five known actions, and only to a `script.google.com` HTTPS address. Downloaded UI files cannot add actions or change this list.
 - REQ-007: The app opens only Gmail links in the browser.
 - REQ-008: The web app link and secret are never stored in the repo.
@@ -64,7 +64,7 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-061: When an app update has downloaded, a "Restart to update" button appears near Blobby, whether or not the Blobby window has focus. Pressing it closes Blobby and installs the update. The button never appears, and a press does nothing, in a non-installed run (Start-Blobby.bat).
 - REQ-062: Every `Code.gs` reply, including error replies, includes `scriptVersion`.
 - REQ-063: If a valid reply from the script has no `scriptVersion`, or one lower than the app expects, Blobby tells the owner once per session that the script is out of date. Work is not blocked. Network errors and non-JSON replies give no warning.
-- REQ-064: `docs/RELEASING.md` describes the UI-merge path, the "Restart to update" button and the script-version warning, including that bumping `SCRIPT_VERSION` makes every PC warn until the new Code.gs is redeployed.
+- REQ-064: `docs/RELEASING.md` describes the UI-merge path, the "Restart to update" button and the script-version warning, including that bumping `SCRIPT_VERSION` makes every PC warn until the new Code.gs is redeployed. It also describes the apiLevel 3 release order (merge, tag the installer promptly; old apps keep the old look and say they need an app update).
 - REQ-065: The app rejects a downloaded UI (as in REQ-057) unless `index.html` and `panel.html` each contain exactly one CSP meta tag equal to the built-in policy, and contain no inline scripts, `<base>`, `<iframe>`, `<object>`, `<embed>` or `http://` / `https://` URLs.
 - REQ-066: The Blobby and sheet windows cannot make `http`, `https`, `ws` or `wss` requests, cannot navigate away, and cannot open new windows. Only the main process talks to the network.
 - REQ-067: At launch, and whenever the Blobby window does not have focus, the four orbit buttons are not visible (even if the window starts focused).
@@ -75,3 +75,18 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-072: Hovering a visible orbit button shows its tip in Blobby's bubble. When the buttons hide, no button tip stays in the bubble.
 - REQ-073: Clicking Blobby without dragging toggles the side sheet; dragging moves him.
 - REQ-074: The minimise and close buttons follow the same show and hide rule as the orbit buttons (REQ-067 to REQ-070): hidden at launch and when the window lacks focus, visible when it has focus, and clicks over them pass through while hidden.
+
+## Settings tab
+
+- REQ-075: Settings has a "Show" checkbox next to the secret box. Ticked, the secret shows as text; unticked, it shows as dots.
+- REQ-076: Every time Settings opens, the secret box is masked and "Show" is unticked, even if it was shown the last time.
+- REQ-077: Settings shows "Blobby <app version>" and a look line: "Look <first 7 characters of the look version> (downloaded)" when a downloaded look is running, or "Look (built in)" when the built-in look is running.
+- REQ-078: Settings has a "Check for a new look now" button. It fetches a newer look at once using the same download, hash, size, CSP, https-host and folder checks as the scheduled check (REQ-055, REQ-058, REQ-065). It does not check for installer updates.
+- REQ-079: After the button runs, Settings shows one of: "You're on the latest look", "New look ready. It switches when you close this sheet", "I need an app update first", "A check is already running. Try again soon.", or the failure message "I couldn't check for a new look. Check your internet and try again." While it runs, the button is disabled and shows "Checking...".
+- REQ-080: A look found by the button is not applied while the side sheet is open. It is applied when the sheet closes (REQ-056). Text typed in Settings (link and secret) is not lost by a check.
+- REQ-081: Scheduled and manual look checks share one in-progress flag, so two checks never run at once. While a check is running, pressing the button (again, or during a scheduled check) starts no second check or download. The press shows "A check is already running. Try again soon." and the button is enabled again.
+- REQ-082: `apiLevel` in `preload.js` and `API_LEVEL` in `ui-update.js` are both 3 and equal. A level-2 app does not load a level-3 look (REQ-059).
+- REQ-083: If the app does not offer `getVersions` or `checkUiNow`, Settings hides the version lines and the button respectively, and still saves the link and secret normally.
+- REQ-084: `Code.gs` replies with a different message for each case: (a) the default secret is still in Code.gs, (b) no token was sent, (c) a token was sent but does not match. The default-secret case (a) wins even if a token is sent. The replies still include `scriptVersion` (REQ-062). `SCRIPT_VERSION` is not changed.
+- REQ-085: The `package.json` version is higher than 1.1.0 (now 1.2.0), so the installer release updates installed apps.
+- REQ-086: The version and manual-check calls never return the secret or the link, and never log them. Only the app version, the look version (first 7 characters) and its source, or a check status, are returned.

@@ -70,3 +70,13 @@ Result: OK. Read `google-auth.js` and the CI line only; tests not run here. Matc
   1. G4 must not open `url` when `blocked` is true or `url` is empty, and must pass a forcing `getToken` on the gmail-client 401 retry (needs a small change in `gmail-client.js` or a wrapper in `main.js`, plus a test).
   2. Minor: if the 5-minute timer or `cancelConnect` fires while the code exchange is in flight, the caller sees TIMEOUT/CANCELLED but the exchange may still save the token. Harmless (user can disconnect), but could be guarded by checking `finished` before `writeStore`.
   3. Minor: the random port may collide; the user retries. Fine.
+
+### 2026-11-30 G3 built (T-07, T-08, T-09, T-10)
+- `sorter.js` written to the spec; `test-sorter.js` passes (279 checks); added to `test.yml`. Other five G1/G2 tests still pass. `main.js` untouched. Requires only `classify.js`, `gmail-client.js` (for `LABELS`) and `google-auth.js` (for `describeError`); the Gmail client and log are injected.
+- Every action catches errors and returns `{ error: describeError(e) }`, so main need not wrap them.
+- Deviation 1: sort and undo also stop the run on `CONSENT_NEEDED` and `OFFLINE` (spec lists `REVOKED`, `NOT_CONNECTED`, quota). Every later call would fail the same way. A stopped sort returns `{ error }` with the plain text plus "N moved before it stopped; Undo will put them back." (not the summary with a note), so the panel shows it as an error. Moves already logged stay undoable.
+- Deviation 2: `status` also returns `account` (spec says so in prose) and calls `listLabels` plus `getLabel`; no write calls.
+- Preview note for missing labels reads "These labels will be created on the first sort: ...". Unreadable threads: "N thread(s) could not be read." Both can appear in one note.
+- A `getThread` failure with a stop code (revoked, quota, offline) in a scan fails the whole action instead of dropping the thread. Replied-to build errors of any kind give an empty, uncached set (spec).
+- Undo: a move whose label name is no longer in the label list counts as "could not be put back". Undo is sequential.
+- Risk: replied-to cache lives in the sorter instance; main must create one sorter for the app life (G4).

@@ -8,7 +8,7 @@ You are the planner for Blobby (an Electron desktop helper plus a Google Apps
 Script, `Code.gs`, that sorts Gmail). The owner is not a developer.
 
 Input: a slug. Read the backlog item in `plans/backlog/BACKLOG.md`, then
-`plans/<slug>/questions-and-answers.md`, then the core documents (`docs/architecture.md`, `docs/ui-design.md`, `docs/requirements.md`, where they exist) and the code you need
+`plans/<slug>/questions-and-answers.md`, then the core documents (`docs/requirements.md`, `docs/ui-design.md` and `docs/architecture.md`, where they exist) so the plan fits them and the code you need
 (`desktop-app/`, `apps-script/`, `docs/`, `.github/`). If a
 `plans/<slug>/review-N.md` is named, you are **revising**: edit the existing
 `plan.md` to close each gap, do not rewrite from scratch.

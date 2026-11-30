@@ -25,8 +25,9 @@ and offer a recommended answer to each one.
 
 ## 2. Interview the owner
 
-Read the backlog item and glance at the relevant code/docs so your questions
-are specific. Then ask **3–7 clarifying questions** (fewer is better) covering
+Read the backlog item and **every document in `docs/`** (the core documents:
+architecture, UI design, requirements, test traceability, and any others), plus
+the relevant code, so your questions are specific and fit the designs. Then ask **3–7 clarifying questions** (fewer is better) covering
 what is unclear: what done looks like, who/what it touches, things it must not
 break, and anything out of scope. Ask them in one numbered batch, each with a
 recommended answer, so the owner can reply "yes to all" or just correct a few.
@@ -85,7 +86,7 @@ requirement to add, change or delete. It does not edit the core file; the build
 step applies the changes with the code.
 
 If any core document (`docs/architecture.md`, `docs/ui-design.md`,
-`docs/requirements.md`) is missing, tell the owner once, carry on, and note it
+`docs/requirements.md`, `docs/test-traceability.md`) is missing, tell the owner once, carry on, and note it
 in `plan.md`. Creating them from the current code is a good first piece of work.
 
 ## 5. Review loop
@@ -94,7 +95,8 @@ Spawn the **plan-reviewer** subagent (`.claude/agents/plan-reviewer.md`) on
 `plan.md` and `requirements-changes.md`. It writes `plans/<slug>/review-N.md` and ends with a verdict line:
 `VERDICT: APPROVED` or `VERDICT: GAPS`.
 
-- The reviewer looks only for **high-level issues**: a missing or contradicted
+- The reviewer reviews **in line with the designs** (architecture, UI design,
+  requirements) and looks only for **high-level issues**: a missing or contradicted
   requirement, a wrong approach, or a serious risk. Never petty ones (wording,
   style, formatting, minor detail).
 - Aim for **one review**. On `GAPS`: spawn the planner again, pointing it at

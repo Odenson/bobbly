@@ -17,3 +17,4 @@ jobs:
       - run: node test/test-code-gs.js
       - run: node test/test-app-update.js
       - run: node test/test-main-ui.js
+      - run: node test/test-orbit.js

@@ -34,29 +34,46 @@ architecture and UI docs if a ticket says so).
   its own group, built one at a time, in ticket order. Record the groups and why
   in `build.md`. Do not build all tickets in one run unless they truly form one group.
 
-Step 2 runs **once**. Steps 3–7 run **once per group**. Then steps 8–9 run once.
+Steps 2–3 run **once**. Steps 4–8 run **once per group**. Then steps 9–10 run once.
 
-## 2. Tech designer
+## 2. Dependency currency check
 
-Spawn **tech-designer** once, before any tests or code. It writes
+Before the tech designer, check that what the feature builds on is current. Run, and
+save the output under "Dependency check" in `plans/<slug>/build.md`:
+
+- `npm outdated` and `npm audit --omit=dev` in `desktop-app/`.
+- The Node version and Action versions in `.github/workflows/*.yml` and
+  `desktop-app/package.json` (`electron`, `engines`).
+- Any deprecation or warning annotations on the latest CI run on `main`
+  (GitHub Actions `get_job_logs` or the run page).
+
+Judge each finding against the vendor's current support policy (look it up; do not
+rely on memory). Anything deprecated, end-of-life or with a known vulnerability that
+the feature touches or relies on becomes a ticket in this feature (add it to
+`tickets.md`). Anything else goes to `/idea` as a backlog item. Never upgrade
+unrelated things silently. If nothing is found, write "none found (<date>)".
+
+## 3. Tech designer
+
+Spawn **tech-designer** once, before any tests or code, giving it the dependency check from `build.md`. It writes
 `plans/<slug>/tech-spec.md` as the **intended design** of the whole feature
 (see "Technical specification" below). Spawn **dev-lead** for a light fit check
 of the design against the architecture, requirements and tickets (design only,
 no code). Apply its changes once through the tech designer. Commit the spec.
 
-## 3. Test creator
+## 4. Test creator
 
 Spawn **test-creator** with the slug and group. It writes failing tests from the
 requirement changes, tickets and the tech spec, adding to `test/`. Tests must trace to REQ IDs.
 
-## 4. Developer
+## 5. Developer
 
 Spawn **developer**. It writes the code for the group's tickets, reading the
 tickets, plan and core documents. It records approaches and build
 considerations in `build.md`. It builds to the tech spec. If it must deviate,
 it logs the deviation and why in `build.md` (it does not edit the spec).
 
-## 5. Run tests
+## 6. Run tests
 
 Run `node test/test-rules.js` and any new test files. If tests fail, spawn
 **test-creator** once with the failures. It judges whether the test or the code
@@ -64,20 +81,20 @@ is wrong; a wrong test it fixes, wrong code goes back to the developer. Run
 again. **One round only.** If tests still fail, stop and tell the owner exactly
 what fails. Never delete or skip a test to get green.
 
-## 6. Dev lead
+## 7. Dev lead
 
 Spawn **dev-lead** for one code sanity review of the group's changes against
 the tickets, plan and core documents, and checks the code follows `tech-spec.md`, or that
-every deviation is logged. High-level issues only. It records its notes in `build.md`. On `VERDICT: CHANGES`, send the list to the developer once,
+every deviation is logged, and checks for deprecated or end-of-life dependencies (see its definition). High-level issues only. It records its notes in `build.md`. On `VERDICT: CHANGES`, send the list to the developer once,
 run the tests again, and move on. No second review.
 
-## 7. Checkpoint
+## 8. Checkpoint
 
 Commit the group (code, tests, `build.md`) with a clear message, tick its
 tickets as `in build` in `tickets.md`, and note the group as done in `build.md`.
 Then the next group. Do not push yet.
 
-## 8. Testing lead, spec and requirements
+## 9. Testing lead, spec and requirements
 
 - Spawn **tech-designer** again in **as-built mode**: it revises `tech-spec.md`
   to match the final code, resolving every deviation logged in `build.md`.
@@ -90,7 +107,7 @@ Then the next group. Do not push yet.
   dev-lead to update `docs/architecture.md` and `docs/ui-design.md` if the build
   changed them.
 
-## 9. Ship
+## 10. Ship
 
 1. Check `tech-spec.md` is marked as built and is complete. Mark every ticket `done` in `tickets.md`. Backlog status to
    `✅ built (<today>)`, with `- **Built:** PR #N`.
@@ -121,8 +138,8 @@ commits it lists.
 
 Architecture is the high-level view. `plans/<slug>/tech-spec.md` describes **this
 feature in detail**. It is written twice: first as the **intended design**, before
-any tests or code (step 2), so tests and code have a clear target; then revised
-to **as built** after the code is done (step 8), so it matches reality. Sections:
+any tests or code (step 3), so tests and code have a clear target; then revised
+to **as built** after the code is done (step 9), so it matches reality. Sections:
 
 ```
 # <title> — technical specification
@@ -136,6 +153,7 @@ Status: design | as built (<date>) · Plan: plans/<slug>/ · Requirements: REQ-�
 ## Safety          what could go wrong and how it is guarded
 ## Tests           which tests cover it (the traceability doc has the full table)
 ## Deploy          anything to redeploy or reconfigure (e.g. new Code.gs version)
+## Dependencies    runtimes, libraries and Actions used, with the version and the date each was checked as current and supported
 ## Limits          known gaps and follow-ups
 ```
 
@@ -153,6 +171,9 @@ Plan: plans/<slug>/
 | Group | Tickets | Why together | State |
 |---|---|---|---|
 | G1 | T-01, T-02 | <reason> | pending / building / done |
+
+## Dependency check
+(npm outdated / audit results, runtime and Action versions, CI warnings, what was found)
 
 ## Approaches and considerations
 (developer and dev lead add short dated entries: what was chosen, why, risks)

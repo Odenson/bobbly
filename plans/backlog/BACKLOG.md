@@ -76,7 +76,7 @@ Gary wants the round buttons that encircle Blobby to be hidden by default. They 
 
 ### B-006 — Workflows use actions on the deprecated Node.js 20
 
-- **Status:** 💡 idea (2026-11-29)
+- **Status:** ✅ built (2026-11-30), with dependency-currency checks (Dependabot, build-feature step 2, tech designer, dev lead)
 - **Slug:** workflow-node-update
 - **Kind:** bug
 - **Area:** releases

@@ -22,3 +22,9 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - Small gap: `pickUiDir` should also skip a cache whose manifest `apiLevel` exceeds the app's `API_LEVEL` (cheap safety if `.appver` clearing is missed).
 - Note for later: a bump of `API_LEVEL` or `preload.js` alone does not republish (not in the path filter). Fine while apiLevel is only read at publish time, but a UI that needs a new bridge method must change a UI file in the same merge.
 - Spec's wrong-token reply also carries `scriptVersion` (REQ-062 only needs it after a valid secret). Harmless; already stated as a spec choice.
+
+### 2026-11-30 G1 (T-04, T-05) built
+- `Code.gs`: `var SCRIPT_VERSION = 1;` with bump comment above `CONFIG`; one line `res.scriptVersion = SCRIPT_VERSION;` before the reply in `doGet`, so all paths (wrong token, success, caught error) carry it. No mail logic touched.
+- `desktop-app/script-version.js`: `isScriptOutdated`. Deviation from spec wording: a missing `scriptVersion` counts as 0 (per ticket and test: `({}, 0)` is not outdated), so it is outdated only when expected > 0. A present non-number is outdated.
+- Tests pass: test-rules, test-script-version, test-code-gs.
+- Follow-up: `package.json` `build.files` must include `script-version.js` (G3, T-15).

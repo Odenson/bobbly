@@ -190,7 +190,7 @@
    "y": 0
   },
   "p36": {
-   "text": "**Decided:** 3 to 7 interview questions. Each plan file is committed as soon as it is written, and again when updated (commit only). The branch is pushed once, at close off, when everything is complete.",
+   "text": "**Decided:** 3 to 7 interview questions, asked one at a time with selectable options and room for his own answer. Each plan file is committed as soon as it is written, and again when updated (commit only). The branch is pushed once, at close off, when everything is complete.",
    "type": "text",
    "wrap": 900,
    "x": 0,
@@ -491,12 +491,16 @@
    "y": 585
   },
   "b45": {
+   "bends": [
+    "v",
+    480.4445897365873
+   ],
    "dash": true,
    "from": "b8",
    "fromSide": "bottom",
    "label": "checks design, then as built",
    "to": "b43",
-   "toSide": "right",
+   "toSide": "bottom",
    "type": "arrow"
   },
   "b22": {
@@ -887,7 +891,7 @@
    "color": "blue",
    "h": 106,
    "kind": "rounded",
-   "text": "**Subagent questions**\nAny agent can return NEEDS INPUT. The orchestrator answers from the repo and Q&A first, and only then asks Gary.",
+   "text": "**Subagent questions**\nAny agent can return NEEDS INPUT. The orchestrator answers from the repo and Q&A first, and only then asks Gary, one question at a time.",
    "type": "shape",
    "w": 464,
    "x": 538,
@@ -937,7 +941,7 @@
    "color": "peach",
    "h": 220,
    "kind": "rounded",
-   "text": "**2 · Interview**\nAsks Gary 3 to 7 questions, each with a recommended answer. Saves every Q&A.",
+   "text": "**2 · Interview**\nAsks Gary 3 to 7 questions, one at a time in an interactive prompt: pick the recommended option (or several) or type his own. Saves every Q&A.",
    "type": "shape",
    "w": 200,
    "x": 264,

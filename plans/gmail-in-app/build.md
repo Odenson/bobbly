@@ -41,3 +41,15 @@ Result: sound, fits the architecture, not over-built. No code reviewed. Findings
 - `getThread` returns `messages: [{ labelIds, headers }]`, `headers` being the Gmail `[{name,value}]` array (spec left the shape open). The sorter must read headers from that.
 - `move-log.js`: if the file does not end in a newline (truncated last line), the next append starts with a newline so the new record stays readable. Still append-only. Creates the folder on append. `latestChanges` strips `<...>` from `from` like `changes_` in `Code.gs`. Undo is decided by line order: an undo line only counts if it comes after the move.
 - Three tests added to `.github/workflows/test.yml`. `main.js` untouched.
+
+### 2026-11-30 G1 code sanity review (T-01, T-05, T-06)
+Result: OK. Matches tickets and tech-spec. No new dependency. No `package.json` or workflow change beyond three test lines. Not run here (no shell); read code and tests only.
+- Safety: `gmail-client.js` has only the seven listed calls. `modifyThread` allows only `ai-*` add with `INBOX` remove, or the reverse, and only for IDs learned from `listLabels`/`createLabel`. `createLabel` allows only the four names. Host check on `baseUrl`. Source scan test covers forbidden paths, DELETE and other hosts, with positive and negative cases. No secret or token in the files.
+- `classify.js` is a verbatim copy plus exports. Parity test is in CI.
+- Logged deviations (getThread header shape, label-ID learning, newline repair in the log) are acceptable.
+- Considerations for later:
+  1. 401 retry calls `getToken()` again. `google-auth.getAccessToken` must drop its cached token on that second call (spec: "drop the cached token"), or the retry reuses the bad token. Give `getToken` a `{ force: true }` option in G2 or G3, and test it.
+  2. `res.text()` JSON parse on a 2xx reply is not guarded. A bad body would throw a raw `SyntaxError`; `describeError` should map unknown errors to the generic text.
+  3. A 403 that is not a rate limit becomes code `HTTP` (generic wording). Fine.
+  4. Sorter must call `listLabels()` before `modifyThread`, including in `undo`.
+  5. As-built check: spec text for `getThread` should state `headers` is the Gmail `[{name,value}]` array.

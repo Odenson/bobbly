@@ -60,10 +60,10 @@ Exports:
 - `validManifest(m)`: object; `validUiVersion(m.uiVersion)`; integer `apiLevel`; integer `expectedScriptVersion`; `files` has exactly the four names, each a 64-hex string.
 - `async checkAndInstall({ fetchFn, userDataDir, sleep, retryMs = 30000 })` -> `{ ok, changed, uiVersion, reason, silent }`.
   - `reason` values: `fetch`, `hash`, `manifest`, `csp`, `size`, `api-level`, `write`.
-  - `silent: true` when the failure is a plain network error (reason `fetch`) (REQ-057).
+  - `silent: true` only when the failure is a plain network error (no HTTP response, reason `fetch`) AND a verified cached copy exists (REQ-057). HTTP errors (404, 500 and so on) and a network error with no cache are not silent and show the fallback bubble.
   - `api-level` is never retried.
 - `fetchFn(url)` -> `Promise<Buffer>`; default uses global `fetch` with `AbortSignal.timeout(10000)`, rejects on non-200, rejects if the URL fails `validUrl`, and stops reading past `SIZE_CAP`. Injected in tests.
-- `pickUiDir({ userDataDir, builtinDir })` -> `{ dir, manifest|null, source: 'cache'|'builtin' }`. Chooses the newest cache folder whose `ui-manifest.json` is valid and whose files all re-verify (hash and CSP) at pick time; otherwise `builtinDir`.
+- `pickUiDir({ userDataDir, builtinDir })` -> `{ dir, manifest|null, source: 'cache'|'builtin' }`. Chooses the newest cache folder whose `ui-manifest.json` is valid and whose manifest `apiLevel` is not higher than `API_LEVEL` (such a cache is skipped) and whose files all re-verify (hash and CSP) at pick time; otherwise `builtinDir`.
 
 ### `desktop-app/script-version.js`
 `isScriptOutdated(reply, expected)`: true when `reply.scriptVersion` is missing, not a number, or `< expected`. Equal or higher: false.
@@ -138,7 +138,7 @@ No new settings. The secret and `config.json` are untouched.
 - Because the message is sent right at start, it is sent via the queued `mood()`.
 
 ### Edge cases
-- No cache, no network: built-in UI. Plain network errors are silent (nothing was promised yet); REQ-057 requires silence at least when a verified copy exists. Bad hash, CSP, size or manifest errors are reported after the retry.
+- No network with a verified cache: silent (REQ-057). No network and no cache: built-in UI, fallback bubble after the retry. HTTP errors, bad hash, CSP, size or manifest errors: fallback bubble after the retry.
 - Cache folder tampered or corrupted on disk: `pickUiDir` re-verifies, falls back to built-in (or older good folder).
 - `latest.json` names a folder that does not exist yet (CDN lag): fetch error, quiet retry after 30 s.
 - Older app reading a newer manifest `apiLevel`: skips, says the app needs updating.
@@ -164,11 +164,11 @@ Run in CI by `test.yml` (PRs and main) and `publish-ui.yml` before publishing: `
 - Path-like name, wrong host, bad `uiVersion`, oversize file rejected (REQ-058).
 - HTML with missing, loosened or duplicate CSP; inline script; `<base>`, `<iframe>`, `<object>`, `<embed>`; `http(s)://` URL rejected; good HTML accepted (REQ-065).
 - Current `desktop-app/index.html` and `panel.html` pass `checkCsp`.
-- First fetch fails, retry succeeds: `ok`, no error (REQ-057). Two failures: error, not silent unless network-only.
+- First fetch fails, retry succeeds: `ok`, no error (REQ-057). Two failures: error, not silent (silent only for a plain network error with a verified cache). HTTP error with a cache: not silent.
 - Higher `apiLevel`: reason `api-level`, nothing installed, no retry (REQ-059).
 - Failed update keeps previous good folder (REQ-057).
-- No network with a cache: `silent: true`.
-- `pickUiDir`: newest valid cache; tampered cache falls back; empty falls to built-in.
+- No network with a cache: `silent: true`. No network without a cache: not silent.
+- `pickUiDir`: newest valid cache; tampered cache falls back; cache with higher `apiLevel` skipped; empty falls to built-in.
 - Cache cleared when app version changes.
 
 `test/test-manifest.js`: hashes match files; `expectedScriptVersion` equals `SCRIPT_VERSION` in `Code.gs`; missing file throws; CLI refuses an existing output folder; `publish-ui.yml` path filter contains `apps-script/Code.gs` and `scripts/make-ui-manifest.js`; the workflow lists the four tests before the publish step; `Code.gs` `doGet` source sets `scriptVersion` (REQ-053, 054, 062).

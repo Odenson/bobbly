@@ -15,3 +15,10 @@ Docs tickets (T-01, T-02, T-03, T-16, T-17) are done in step 8 (requirements man
 Branch note: this session may only push to `claude/project-thread-olxukw`, so it is used instead of `build/self-updating-ui`.
 
 ## Approaches and considerations
+
+### 2026-11-30 Design check of tech-spec.md (reviewer)
+- Sound and fits the architecture. Main-process only network, built-in preload/main, immutable folders, CSP enforced by the app, dedicated session partition (keeps electron-updater unblocked), and review-1 gaps (CSP, Code.gs filter, CDN lag retry) are all covered. Not over-built.
+- Mismatch to fix: REQ-057 says silence only for plain no-network when a verified copy exists. Spec makes every `fetch` failure silent, with or without a cache (section 3 `silent`, section 5 edge cases, section 7 tests). It also covers HTTP 404/500, which could hide a broken publish. Either make `silent` = network error AND a verified cache exists, or log the wider rule as a deviation and update REQ-057 wording.
+- Small gap: `pickUiDir` should also skip a cache whose manifest `apiLevel` exceeds the app's `API_LEVEL` (cheap safety if `.appver` clearing is missed).
+- Note for later: a bump of `API_LEVEL` or `preload.js` alone does not republish (not in the path filter). Fine while apiLevel is only read at publish time, but a UI that needs a new bridge method must change a UI file in the same merge.
+- Spec's wrong-token reply also carries `scriptVersion` (REQ-062 only needs it after a valid secret). Harmless; already stated as a spec choice.

@@ -34,3 +34,10 @@ Result: sound, fits the architecture, not over-built. No code reviewed. Findings
 - Consideration: `config.json` `cfg:set` merge bug and the partial-undo rule are covered by tests (T-11, T-12, T-16).
 - Consideration: `gmail.modify` can trash. Safety rests on `modifyThread` validation plus the scan test. Both must stay in CI.
 - As-built check later: confirm `Code.gs` parity of the replied-to rule and the 100-thread limit (REQ-011, REQ-023).
+
+### 2026-11-30 G1 built (T-01, T-05, T-06)
+- `classify.js`: lines 33 to 162 of `Code.gs` copied verbatim (rules and functions), plus `module.exports` of the functions and every rule list. Parity test passes (about 50k fixtures). Risk: a future rule edit in `Code.gs` must be copied by hand; the parity test catches drift.
+- `gmail-client.js`: `modifyThread` accepts an `ai-*` label ID only after `listLabels()` or `createLabel()` returned it (test assumption). Sorter must call `listLabels()` first, also before undo. Also exports `LABELS` (key to name map). Host check on `baseUrl` allows `gmail.googleapis.com`; loopback only when a test passes `baseUrl`. 401 is retried once via a second `getToken()` call; a second 401 throws code `REVOKED`; 429 or 403 rate-limit reason throws `QUOTA`; network failure throws `OFFLINE`. Errors carry `status` and `code`, never token or URL. Backoff jitter is added on top (never shorter than the previous step).
+- `getThread` returns `messages: [{ labelIds, headers }]`, `headers` being the Gmail `[{name,value}]` array (spec left the shape open). The sorter must read headers from that.
+- `move-log.js`: if the file does not end in a newline (truncated last line), the next append starts with a newline so the new record stays readable. Still append-only. Creates the folder on append. `latestChanges` strips `<...>` from `from` like `changes_` in `Code.gs`. Undo is decided by line order: an undo line only counts if it comes after the move.
+- Three tests added to `.github/workflows/test.yml`. `main.js` untouched.

@@ -53,3 +53,11 @@ Result: OK. Matches tickets and tech-spec. No new dependency. No `package.json` 
   3. A 403 that is not a rate limit becomes code `HTTP` (generic wording). Fine.
   4. Sorter must call `listLabels()` before `modifyThread`, including in `undo`.
   5. As-built check: spec text for `getThread` should state `headers` is the Gmail `[{name,value}]` array.
+
+### 2026-11-30 G2 built (T-02, T-03, T-04)
+- `google-auth.js` written to the spec; `test-google-auth.js` passes (126 checks, repeated runs stable); added to `test.yml`. `main.js` untouched. No console, no top-level electron.
+- Deviation 1: `beginConnect` is synchronous (the test destructures `{ url, done }` at once), but Node cannot know a listen port before an async bind. It picks a random port in 49152 to 65534 and listens on `127.0.0.1`. If that port is taken, `done` resolves `LISTEN_FAILED` ("press Connect Gmail to try again"). Rare. Extra error code, not in the spec table.
+- Deviation 2: when encryption is unavailable, `beginConnect` fails before the browser opens: `done` resolves `NO_ENCRYPTION` at once and the result carries `blocked: true` with a dead URL (the test needs a parseable URL). main must not open the URL when `blocked` is true (G4 follow-up). With no saved client, `url` is `''` and `done` is `NO_CLIENT`.
+- `getAccessToken(scopes, { force })`: `force: true` drops the cached token and refreshes (G1 note 1). `gmail-client.js` calls `getToken()` with no argument, so main (G4) must pass a `getToken` that forces on its second call, or gmail-client must pass a flag. Not done here (G1 file, not in G2 scope); not yet tested end to end.
+- `describeError` maps unknown errors (including a raw `SyntaxError`) to the generic text with `status` or "unknown" (G1 note 2). `access_denied` or any `error=` param gives `CANCELLED`. A second `beginConnect` cancels the pending one.
+- `disconnect({forget:false})` rewrites the store without the token; if that rewrite fails the file is removed so the token cannot stay. Revoke result: `revoked` true only on HTTP 200.

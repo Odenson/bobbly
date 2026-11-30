@@ -419,7 +419,7 @@ t('REQ-078 manual check adds no second download path: main.js calls checkAndInst
   ok(!/tryApplyUi\(\)/.test(main.slice(i, i + 900).split(/\nipcMain\./)[0]), 'handler must not call tryApplyUi');
 });
 
-// ---------- T-14: version 1.3.0, build.files covers every local require (REQ-085, REQ-105) ----------
+// ---------- T-14: version 1.3.0, build.files covers every local require (REQ-105; version: REQ-085 in test-app-update.js) ----------
 const PKG = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8'));
 const NEW_MODULES = ['google-auth.js', 'gmail-client.js', 'classify.js', 'sorter.js', 'move-log.js'];
 const localRequires = (file) => {
@@ -433,7 +433,6 @@ function unlisted(files) {
   first.forEach(f => { if (fs.existsSync(path.join(APP, f))) localRequires(f).forEach(x => all.add(x)); });
   return [...all].filter(f => !files.includes(f));
 }
-t('REQ-085 package.json version is 1.3.0', () => { eq(PKG.version, '1.3.0'); });
 t('REQ-105 build.files lists every new module and still lists the old files', () => {
   const files = PKG.build.files;
   for (const f of NEW_MODULES.concat(['main.js', 'preload.js', 'ui-update.js', 'script-version.js', 'index.html', 'renderer.js', 'panel.html', 'panel.js', 'package.json'])) {

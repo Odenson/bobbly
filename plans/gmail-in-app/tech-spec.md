@@ -1,5 +1,5 @@
 # Tech spec: Sort Gmail inside Blobby (B-009, gmail-in-app)
-Status: design
+Status: as built (2026-11-30)
 Plan: plans/gmail-in-app/plan.md · Tickets: tickets.md · REQ changes: requirements-changes.md
 
 ## Overview
@@ -29,22 +29,22 @@ Reuse: `ACTIONS` list, `busy` flag (blocks overlapping commands), `toPanel`, `mo
 ### google-auth.js
 `createAuth(opts)` returns an object. `opts`: `dir` (user data folder), `safeStorage` (Electron object or stub), `fetch`, `authBase` (default `https://accounts.google.com`), `tokenBase` (default `https://oauth2.googleapis.com`), `timeoutMs` (default 300000), `now`, `random`. Test hooks only change bases, timeout and clocks; the host allow-list check still runs against the base host (tests pass `allowedHosts`).
 
-- `saveClient({ clientId, clientSecret })` -> `{ ok: true, clientId }` or `{ ok: false, error }`. Writes the encrypted store. Keeps an existing refresh token only if the client ID is unchanged; otherwise clears it. Empty secret allowed (Google may issue none); empty ID refused.
+- `saveClient({ clientId, clientSecret })` -> `{ ok: true, clientId }` or `{ ok: false, error }`. Writes the encrypted store. If the client ID is unchanged, it keeps the existing refresh token and, when no secret is given (empty or missing), the stored secret too (the panel never shows the secret back, so an empty box must not wipe it). If the ID changed, it clears the refresh token and uses the given secret (may be empty; Google may issue none). Empty ID refused. Consequence: a saved secret cannot be cleared to empty without changing the ID or using Disconnect with "forget".
 - `getState()` -> `{ hasClient, clientId, connected, scopes }`. Local only, no network. Never returns the secret or a token.
-- `beginConnect(scopes = [GMAIL_MODIFY])` -> `{ url, done }`. `url` is the `accounts.google.com/o/oauth2/v2/auth` URL main will open. `done` resolves `{ ok: true }` or `{ ok: false, code, error }`. Details in Behaviour.
+- `beginConnect(scopes = [GMAIL_MODIFY])` -> `{ url, done, blocked? }`. Synchronous (the caller needs `url` at once). `url` is the `accounts.google.com/o/oauth2/v2/auth` URL main will open. `done` resolves `{ ok: true }` or `{ ok: false, code, error }`. Two cases give no usable URL: with no saved client, `url` is `''` and `done` is `NO_CLIENT`; when encryption is unavailable, `blocked: true`, `url` is a dead but parseable address, and `done` is `NO_ENCRYPTION` at once. Callers must not open the URL when `blocked` is true or `url` is empty. Details in Behaviour.
 - `cancelConnect()` closes a pending listener.
-- `getAccessToken(scopes)` -> access token string. Throws `GoogleError` with code `NOT_CONNECTED`, `CONSENT_NEEDED` (stored scopes lack one requested), `REVOKED`, `OFFLINE`. Access token cached in memory until 60 s before expiry; one refresh in flight at a time.
+- `getAccessToken(scopes, { force })` -> access token string. `force: true` drops the cached token and any in-flight refresh and refreshes again (used for the 401 retry). Throws `GoogleError` with code `NOT_CONNECTED`, `CONSENT_NEEDED` (stored scopes lack one requested), `REVOKED`, `OFFLINE`. Access token cached in memory until 60 s before expiry; one refresh in flight at a time.
 - `disconnect({ forget })` -> `{ ok: true, revoked: boolean }`. Always removes the refresh token. `forget: true` also removes client ID and secret. Default `false`.
 - `describeError(e)` -> plain text with a next step (see Behaviour).
 - `GMAIL_MODIFY = 'https://www.googleapis.com/auth/gmail.modify'` exported. It is the only scope string in the module set.
 
 ### gmail-client.js
-`createGmail({ getToken, fetch, baseUrl, concurrency = 5, sleep })`. `getToken()` is `() => auth.getAccessToken([GMAIL_MODIFY])`. Base `https://gmail.googleapis.com/gmail/v1/users/me`. Methods and nothing else:
+`createGmail({ getToken, fetch, baseUrl, concurrency = 5, sleep })`. `getToken(opts)` is built in `main.js`: `(o) => auth.getAccessToken([GMAIL_MODIFY], o && o.force ? { force: true } : undefined)`. The first try calls `getToken()`; the 401 retry calls `getToken({ force: true })`. The force flag applies to that one retry only; later 429 retries do not force a refresh. A second 401 throws `REVOKED`. Also exports `LABELS` (key to name map). `modifyThread` accepts an `ai-*` label ID only if `listLabels()` or `createLabel()` returned it earlier, so the sorter calls `listLabels()` first (also in undo). Base `https://gmail.googleapis.com/gmail/v1/users/me`. Methods and nothing else:
 
 | Method | Request |
 |---|---|
 | `listThreads({ q, max })` | `GET /threads?q=&maxResults=` -> `[{ id }]` (first page; max <= 500) |
-| `getThread(id)` | `GET /threads/{id}?format=metadata&metadataHeaders=From&...Subject,To,Cc,List-Unsubscribe,Precedence` -> `{ id, messages: [{ labelIds, headers }] }` |
+| `getThread(id)` | `GET /threads/{id}?format=metadata&metadataHeaders=From&...Subject,To,Cc,List-Unsubscribe,Precedence` -> `{ id, messages: [{ labelIds, headers }] }`, where `headers` is the Gmail `[{ name, value }]` array as returned (not a map); the sorter reads it that way |
 | `modifyThread(id, { add, remove })` | `POST /threads/{id}/modify`. Accepts only: add one of the four `ai-*` label IDs and remove `INBOX`, or add `INBOX` and remove one of the four. Anything else throws before any request. |
 | `listLabels()` | `GET /labels` |
 | `getLabel(id)` | `GET /labels/{id}` (read only, for unread counts; see Open points) |
@@ -64,10 +64,10 @@ Retry: 429 and 5xx, up to 4 tries, backoff 1 s, 2 s, 4 s with jitter, honours `R
 - `latestChanges(200)` -> items newest first, `undone` marked
 
 File `userData/move-log.jsonl`. One JSON object per line:
-`{"t":"move","runId","time","id","from","subject","label","rule"}` and `{"t":"undo","runId","time"}`. Append with `fs.appendFileSync`. The file is never rewritten. A truncated last line is skipped on read. A run is "undone" when an undo line with its `runId` exists after its moves.
+`{"t":"move","runId","time","id","from","subject","label","rule"}` and `{"t":"undo","runId","time"}`. Append with `fs.appendFileSync`. The file is never rewritten. A truncated last line is skipped on read; if the file does not end in a newline, the next append starts with one so the new record stays readable. The folder is created on first append. A run is "undone" when an undo line with its `runId` exists after its moves (decided by line order). `latestChanges` strips `<...>` from `from`, like `changes_` in `Code.gs`.
 
 ### sorter.js
-`createSorter({ gmail, log, now })` returns `{ status, preview, sort, undo, changes }`, each async, each returning the `Code.gs` shape (below) or `{ error }`. A run mutex rejects a second `sort` or `undo` while one is running (`{ error: 'Blobby is already working. Try again in a moment.' }`).
+`createSorter({ gmail, log, now })` returns `{ status, preview, sort, undo, changes }`, each async, each returning the `Code.gs` shape (below) or `{ error }`. Every action catches errors itself and returns `{ error: describeError(e) }`. One sorter lives for the whole app life (it holds the replied-to cache and the run lock). A run mutex rejects a second `sort` or `undo` while one is running (`{ error: 'Blobby is already working. Try again in a moment.' }`).
 
 ### main.js additions
 - `config.json` gains `engine`: `'script'` (default) or `'direct'`. Anything else reads as `'script'`.
@@ -78,15 +78,17 @@ File `userData/move-log.jsonl`. One JSON object per line:
 |---|---|---|
 | `engine:get` | none | `'script'` or `'direct'` |
 | `engine:set` | `'script'` or `'direct'` | `true`; other input -> `false`, no change |
-| `google:status` | none | `{ hasClient, clientId, connected, address }`; `address` from `getProfile()` only when connected, else `null`; on error `address: null` and `error` text |
-| `google:save-client` | `{ clientId, clientSecret }` strings | `{ ok, clientId }` or `{ ok:false, error }` |
-| `google:connect` | none | `{ ok, address }` or `{ ok:false, error }` |
-| `google:disconnect` | `{ forget }` boolean | `{ ok, revoked }` |
+| `google:status` | none | `{ hasClient, clientId, connected, address }`; `address` from `getProfile()` only when connected, else `null`; if the profile call fails, `address: null` and `error` is a fixed text ("I could not read the Gmail address. Check the internet, or press Connect Gmail again."), never the raw error |
+| `google:save-client` | `{ clientId, clientSecret }`; `clientSecret` a string or omitted | `{ ok, clientId }` or `{ ok:false, error }`. Non-string ID or secret, or empty ID: `{ ok:false, error }` with a fixed text |
+| `google:connect` | none | `{ ok:true, address }` (`address` is `null` if sign-in worked but the profile call failed) or `{ ok:false, error }` |
+| `google:disconnect` | `{ forget }`; only `forget === true` counts | `{ ok, revoked }` |
 
 - `preload.js` bridge: `engineGet`, `engineSet`, `googleStatus`, `googleSaveClient`, `googleConnect`, `googleDisconnect`; `apiLevel: 4`. `ui-update.js` `API_LEVEL = 4`.
-- `callApi(action)`: keeps the `ACTIONS` check first. If engine is `direct`: `return sorter[action]()` (wrapped so errors become `{ error: describeError(e) }`); no link/secret check, no `isScriptOutdated`. Otherwise the existing code, unchanged.
-- Startup: `callApi('status')` only when engine is `script` and link and secret exist. First-start Settings opens only when no `url` and no Google client or connection (`getState().hasClient || connected`).
-- `open:mail` unchanged. A separate internal `openSignIn(url)` is called only by the `google:connect` handler with the URL from `beginConnect`; it refuses any URL not starting with `https://accounts.google.com/o/oauth2/v2/auth?`. It is not an IPC channel.
+- `callApi(action)`: keeps the `ACTIONS` check first. If engine is `direct`: `return await getDirect().sorter[action]()` (wrapped so errors become `{ error: describeError(e) }`); no link/secret check, no `isScriptOutdated`. Otherwise the existing code, unchanged.
+- `getDirect()` builds one auth, Gmail client, log (`userData/move-log.jsonl`) and sorter on first use and keeps them. Creating them makes no network call and reads no file.
+- Startup: `callApi('status')` only when engine is `script` and link and secret exist. First-start Settings opens only when no `url` and no Google client or connection (`getState().hasClient || connected`, a local read).
+- `open:mail` unchanged. A separate internal `openSignIn(url)` is called only by the `google:connect` handler with the URL from `beginConnect`, and only when `blocked` is not true; it refuses any URL not starting with `https://accounts.google.com/o/oauth2/v2/auth?`. It is not an IPC channel.
+- The `google:*` handlers do not use `busy`, so Connect or Disconnect can run during a sort. Disconnect mid-sort stops the sort with the `REVOKED` or `NOT_CONNECTED` text. Accepted.
 
 ### Reply shapes (direct engine, match `Code.gs`)
 - `status`: `{ mode:'status', inbox, labels:{junk,subs,orders,review} }` (unread counts) and `account`.
@@ -112,12 +114,13 @@ Labels: `ai-junk-reviewed`, `ai-subscriptions`, `ai-order-status`, `ai-to-review
 ### Connect (REQ-090 to 092)
 1. `beginConnect` needs a saved client ID, else `NO_CLIENT` ("Paste your Google client ID first."). Only one connect at a time.
 2. Create random `state` (32 bytes, base64url) and PKCE verifier (32 bytes, base64url); challenge = base64url(SHA-256(verifier)), method `S256`.
-3. Listen with `http.createServer().listen(0, '127.0.0.1')`. Redirect URI `http://127.0.0.1:<port>`.
+3. Pick a random port in 49152 to 65534 (`beginConnect` is synchronous, so the port must be known before the bind finishes) and listen on `127.0.0.1` only. Redirect URI `http://127.0.0.1:<port>`. If the port is taken, `done` resolves `LISTEN_FAILED`. Rare; the user presses Connect again.
 4. URL: `response_type=code`, `client_id`, `redirect_uri`, `scope` (only `gmail.modify`), `state`, `code_challenge`, `code_challenge_method=S256`, `access_type=offline`, `prompt=consent`.
 5. The listener handles `GET /` with query. Other paths (favicon) get 404 and the wait continues. A request on `/` with wrong or missing `state` gets 400, closes the listener, and `done` resolves `BAD_STATE`. A request with `error=access_denied` resolves `CANCELLED`. A matching request with `code`: reply a short plain "You can close this tab and go back to Blobby." page, close the listener, exchange the code at `POST {tokenBase}/token` (form body with `client_id`, `client_secret`, `code`, `code_verifier`, `redirect_uri`, `grant_type=authorization_code`).
 6. Timeout (default 300 s) closes the listener, resolves `TIMEOUT`. `cancelConnect()` resolves `CANCELLED`.
 7. On success store the refresh token and granted scopes encrypted. If `safeStorage.isEncryptionAvailable()` is false, or encrypt throws, nothing is written and `done` resolves `NO_ENCRYPTION` ("Windows will not let Blobby store the sign-in safely on this PC, so I did not save it."). A response without a refresh token resolves `NO_REFRESH` (ask to remove Blobby under Google account permissions, then connect again).
-8. `google:connect` in `main.js` then calls `getProfile()` and returns the address.
+8. `google:connect` in `main.js` then calls `getProfile()` and returns the address (`null` if that call fails; sign-in still counts).
+9. Known small gap: if the timeout or `cancelConnect()` fires while the code exchange is in flight, the caller sees `TIMEOUT` or `CANCELLED`, but the exchange may still save the token. Harmless; the user can disconnect.
 
 ### Token use
 `getAccessToken` posts `grant_type=refresh_token` to `{tokenBase}/token`. `invalid_grant` -> `REVOKED`. Network failure -> `OFFLINE`. The access token is never written to disk or logged.
@@ -137,27 +140,27 @@ POST `{tokenBase}/revoke` with the refresh token. Whatever the result, delete th
    - `bulk` = non-empty `List-Unsubscribe` or `/bulk|list/i` on `Precedence`
    - Empty thread (no messages): skipped.
 6. `classify(info)` gives `action` and `rule`. Rows keep the input order.
-A `getThread` failure on one thread in a scan drops that thread from the result and adds to a skipped count shown in `note` ("N threads could not be read.").
+A `getThread` failure on one thread in a scan drops that thread from the result and adds to a skipped count shown in `note` ("N thread(s) could not be read."). If the failure has a stop code (revoked, quota, offline and so on), the whole action fails with `{ error }` instead. Replied-to build errors of any kind give an empty, uncached set.
 
 ### Preview (REQ-004)
-Scan, then summarise. Zero write calls: no `modifyThread`, no `createLabel`. If any of the four labels are missing, `note` says which labels will be created on the first sort. Test: a recording client sees only GET calls.
+Scan, then summarise. Zero write calls: no `modifyThread`, no `createLabel`. If any of the four labels are missing, `note` reads "These labels will be created on the first sort: ...". It can be joined with the unreadable-threads note. Test: a recording client sees only GET calls.
 
 ### Sort (REQ-097)
 1. Create missing labels with `createLabel`, refresh the name -> ID map.
 2. Scan as above.
 3. For each row with `action !== 'keep'`, one at a time (not parallel): `modifyThread(id, { add:[labelId], remove:['INBOX'] })`, then `log.appendMove` and only then the next thread. Same `runId` for the run: `'run-' + ISO time`.
-4. If a modify fails (after retries), count it, keep going. If the error is `REVOKED` or `NOT_CONNECTED`, stop the run (every next call would fail) and report. If the error is quota, stop and report "retry later". Moves already logged stay undoable.
-5. Reply: summary of the scanned rows plus `runId`, `moved` (successes), and `note` when `failed > 0` or the run stopped early.
+4. If a modify fails (after retries), count it, keep going. If the error code is `REVOKED`, `NOT_CONNECTED`, `CONSENT_NEEDED`, `QUOTA` or `OFFLINE`, stop the run (every next call would fail the same way). A stopped sort returns `{ error }`, not a summary: the `describeError` text plus, if any moved, " N moved before it stopped; Undo will put them back." The panel shows it as an error. Moves already logged stay undoable.
+5. Reply: summary of the scanned rows plus `runId`, `moved` (successes), and `note` when `failed > 0` ("Moved 7. 2 could not be moved and were left in the Inbox.") or threads were unreadable.
 A move whose modify succeeded but whose log append failed (disk error) stops the run at once with an error that says how many were moved and that undo may miss the last one.
 
 ### Undo (REQ-098)
-`log.latestOpenRun()`; none -> `{ mode:'undo', restored:0, note:'Nothing to undo.' }`. Else for each move: `modifyThread(id, { add:['INBOX'], remove:[labelId] })` where `labelId` comes from the logged label name. A 404 (thread gone) is skipped, not counted. Other failures are counted; if all succeeded or were skipped, `appendUndo`. If some failed, no undo line is appended; the reply says "N could not be put back. Press Undo again to retry." and `restored` counts successes. (A retry re-applies the label changes; they are idempotent.) Runs made through Apps Script are not in the log and are never touched.
+`log.latestOpenRun()`; none -> `{ mode:'undo', restored:0, note:'Nothing to undo.' }`. Else for each move: `modifyThread(id, { add:['INBOX'], remove:[labelId] })` where `labelId` comes from the logged label name. A 404 (thread gone) is skipped, not counted. Other failures are counted (a move whose label name is no longer in the label list also counts as failed). A stop code (as in Sort) ends the undo with `{ error }`; the count restored so far is not reported and no undo line is written, so Undo can be pressed again. Undo is sequential. If all succeeded or were skipped, `appendUndo`. If some failed, no undo line is appended; the reply says "N could not be put back. Press Undo again to retry." and `restored` counts successes. (A retry re-applies the label changes; they are idempotent.) Runs made through Apps Script are not in the log and are never touched.
 
 ### Changes (REQ-099)
 `log.latestChanges(200)` wrapped with `account`.
 
 ### Status
-`status`: `inbox` = `getLabel('INBOX').threadsUnread`; each `labels[k]` = `getLabel(id).threadsUnread`, 0 if the label does not exist. Used by nothing on the sheet today (startup status call runs only for the script engine); kept for shape parity.
+`status`: `inbox` = `getLabel('INBOX').threadsUnread`; each `labels[k]` = `getLabel(id).threadsUnread`, 0 if the label does not exist. Also returns `account`. Uses `listLabels` and `getLabel` only, no write call. Used by nothing on the sheet today (startup status call runs only for the script engine); kept for shape parity.
 
 ### Error wording (REQ-101)
 `describeError` maps codes to plain text with a next step:
@@ -173,8 +176,10 @@ A move whose modify succeeded but whose log append failed (disk error) stops the
 | `CONSENT_NEEDED` | "Blobby needs your OK for something new. Open settings and press Connect Gmail." |
 | `OFFLINE` | "I could not reach Google. Check the internet and try again." |
 | `QUOTA` (429, or 403 with a rate-limit reason) | "Google says I am asking too often. Wait a few minutes and try again." |
-| `NO_ENCRYPTION`, `NO_REFRESH` | as above |
-| other | "Google returned an error (<status>). Try again; if it keeps happening, check Settings." |
+| `NO_ENCRYPTION` | "Windows will not let Blobby store the sign-in safely on this PC, so I did not save it." |
+| `NO_REFRESH` | "Google did not give Blobby a lasting sign-in. Remove Blobby under your Google account permissions, then press Connect Gmail again." |
+| `LISTEN_FAILED` | "I could not open the sign-in window on this PC. Press Connect Gmail to try again." |
+| other (including a raw `SyntaxError` from a bad reply body) | "Google returned an error (<status>). Try again; if it keeps happening, check Settings." |
 
 Texts never contain a token, secret or request URL.
 
@@ -185,7 +190,7 @@ Texts never contain a token, secret or request URL.
 - The Settings view for the script engine keeps the old boxes.
 
 ### Settings UI (REQ-087, 089, 093, 103)
-Shown only if `window.blobby` has all six new bridge calls, else hidden and link/secret save as today (REQ-083 pattern). Controls: engine choice (radio: Apps Script default, Gmail directly); client ID box (filled from `googleStatus().clientId`); client secret box (never filled back, placeholder "saved" when `hasClient`); Save; Connect Gmail; Disconnect with a "Forget the client ID and secret too" checkbox (default off); line "Connected as <address>" or "Not connected"; error text from main. Help text: the two engines keep separate logs; undo works only on the active engine's own runs. Ships through `ui-published` and requires apiLevel 4.
+Built in `panel.js` (`gmailControls`, called from `showSettings`) plus one CSS rule in `panel.html`; CSP and script tag unchanged. Shown only if `window.blobby` has all six new bridge calls (`engineGet`, `engineSet`, `googleStatus`, `googleSaveClient`, `googleConnect`, `googleDisconnect`), else nothing new is drawn and link/secret save as today (REQ-083 pattern). The panel needs no level logic; the apiLevel check stays in `main.js` and `ui-update.js`. Panel contract: `googleSaveClient({ clientId, clientSecret })`, `googleDisconnect({ forget })`, and `googleStatus()` returning `{ hasClient, clientId, connected, address, error? }`. Controls update in place, so typed text survives late replies; a late status reply fills the client ID box only if it is empty. The panel tracks the saved ID (`savedId`) and skips `googleSaveClient` when a client is saved, the ID is unchanged and the secret box is empty (so a saved secret is never overwritten with ''). Save sends `engineSet` (only if the choice changed) and `googleSaveClient` (only if an ID is typed) before `setCfg`, relying on IPC order. The secret box is cleared after a good save; on Connect it is kept until sign-in succeeds. Controls: engine choice (radio: Apps Script default, Gmail directly); client ID box (filled from `googleStatus().clientId`); client secret box (never filled back, placeholder "saved" when `hasClient`); Save; Connect Gmail; Disconnect with a "Forget the client ID and secret too" checkbox (default off); line "Connected as <address>" or "Not connected"; error text from main. Help text: the two engines keep separate logs; undo works only on the active engine's own runs. Ships through `ui-published` and requires apiLevel 4.
 
 ## Safety
 
@@ -200,14 +205,27 @@ Shown only if `window.blobby` has all six new bridge calls, else hidden and link
 
 ## Tests
 
-(Design: planned. Filled in fully at as-built.) New files, each added to `.github/workflows/test.yml`: `test-classify.js` (cases from `test-rules.js` against `classify.js`, parity against `Code.gs`), `test-google-auth.js` (fake token/revoke server: PKCE, state, one-shot listener, timeout, refresh, revoke failure, no safeStorage, no plain-text on disk, no secret in outputs, scope only `gmail.modify`), `test-gmail-client.js` (fake Gmail server: shapes, 429 retry, rejected labels, source scan), `test-move-log.js` (append-only bytes, undo lines, 200 newest first, truncated line), `test-sorter.js` (preview zero writes, log before next modify, failing thread continues, undo twice, nothing-to-undo, reply fields vs fields read by `panel.js`: `items`, `scanned`, `account`, `moved`, error texts). Extended: `test-main-ui.js` (engine default and persistence incl. `cfg:set` keeping `engine`, script engine unchanged, apiLevel 4 both sides, `build.files` covers every local `require` in `main.js` and its modules one level deep, first-start rule, open-link rule, no secret in files), `test-panel-settings.js` (controls hidden without bridge, link/secret still save). Existing tests asserting level 3 or version 1.2.0 are updated.
+All 16 files in `test/` pass (checked at build; Node 26 in the sandbox, CI uses Node 24). Every new test is listed in `.github/workflows/test.yml`; `publish-ui.yml` also runs them all, because `test-manifest.js` requires every test file there.
+
+New files:
+- `test-classify.js`: cases from `test-rules.js` against `classify.js`; parity against `Code.gs` (about 50k fixtures).
+- `test-google-auth.js` (about 130 checks): fake token/revoke server; PKCE, state, one-shot listener, timeout, refresh, `force`, revoke failure, no safeStorage (`blocked`), no plain text on disk, no secret in outputs, scope only `gmail.modify`; `saveClient` keeps the secret when the ID is unchanged and none is given.
+- `test-gmail-client.js`: fake Gmail server; shapes, 429 retry, 401 retry with force, rejected labels, source scan (forbidden paths, `DELETE`, other hosts).
+- `test-move-log.js`: append-only bytes, undo lines, 200 newest first, truncated line.
+- `test-sorter.js` (about 280 checks): preview makes zero writes, log written before the next modify, failing thread continues, stop codes, undo twice, nothing to undo, reply fields against what `panel.js` reads.
+- `test-main-gmail.js`: `main.js` with a stubbed `electron`; engine default and persistence, `cfg:set` merge, `google:*` replies, no secret in replies, sign-in URL rule and `blocked`, apiLevel 4.
+- `test-direct-e2e.js`: panel, main and fakes end to end.
+
+Extended: `test-main-ui.js` (version 1.3.0; `build.files` lists the five new modules and covers every local `require` in `main.js` and the modules it loads, with a negative case), `test-panel-settings.js` (controls hidden without the bridge, link/secret still save, typed text kept, saved secret not overwritten). Existing tests that asserted level 3 or version 1.2.0 were updated.
+
+Not tested here: the Windows installer, Electron 45 start-up, and real Google sign-in. These are owner checks.
 
 Manual (owner): T-21 to T-23 in tickets.md.
 
 ## Deploy
 
 1. Merge. UI files (Settings) publish to `ui-published`, but apiLevel 4 means level-3 apps keep the old look and say they need an app update.
-2. Tag and run the release workflow right away (1.3.0). 1.3.0 also carries the Electron upgrade (T-24), so T-21 depends on T-24. The owner checks that the installer runs and Blobby starts. Installed apps auto-update; the engine stays `script`.
+2. Tag and run the release workflow right away (1.3.0), after the PR is merged green (`release.yml` runs only `test-rules.js`, so `test.yml` on the PR is the gate). 1.3.0 also carries the Electron upgrade (T-24, done in code), so T-21 depends on T-24. The upgrade is built and the tests pass, but the installer is untested: the owner checks that the installer runs, Blobby starts (transparent always-on-top window), and Connect Gmail works and a saved token still decrypts. Installed apps auto-update; the engine stays `script`.
 3. Gary follows SETUP.md Part 1b (Google Cloud project, Gmail API, External consent screen, publish "In production", add `gmail.modify`, Desktop client), pastes the ID and secret, presses Connect Gmail, accepts the one-time "unverified app" warning. SETUP.md tells him to check the console for Google's current wording.
 4. Compare previews, then sort, undo, restart, disconnect (T-22, T-23). Retiring Apps Script is a separate later item.
 
@@ -215,22 +233,22 @@ No change to `Code.gs`, so no Apps Script redeploy.
 
 ## Dependencies
 
-Checked 2026-11-30. Electron dates are from endoflife.date, confirmed by web lookup on 2026-11-30. Other rows come from `build.md` (dependency check) and are marked where not re-checked.
+Checked 2026-11-30. Electron dates are from endoflife.date, confirmed by web lookup on 2026-11-30. Other rows come from `build.md` (dependency check, `npm outdated`, `npm audit`) and are marked where not re-checked.
 
 | Item | Version in repo | Status |
 |---|---|---|
-| Electron | `^33.2.0` (dev dependency; ships the runtime) | **End of support 2025-04-28.** Supported now: 43, 44, 45 (latest 45, released 2026-10-20). `^33.2.0` cannot move past 33.x, so `npm outdated` shows nothing. T-24 (group G6, built after G5) upgrades to 45 and ships in 1.3.0. |
-| electron-builder | `^25.1.8` | Not checked. T-24 upgrades it to a version compatible with Electron 45 and confirms it is current. |
+| Electron | `^45.5.0` (dev dependency; ships the runtime), locked 45.5.0 | Current: 45 is the latest line (released 2026-10-20) and is supported (43, 44, 45 are). Upgraded from `^33.2.0` (end of support 2025-04-28) by T-24. `npm outdated` prints nothing. Installer and start-up untested here (see Deploy, owner check). |
+| electron-builder | `^26.18.0`, locked 26.18.0 | Current per `npm outdated` (2026-11-30). `npm audit` (dev) shows 6 moderate `minimatch` findings inside builder's build tooling, not shipped in the app; the only offered fix is a downgrade to builder 24, so left as is. `npm audit --omit=dev`: 0 vulnerabilities. |
 | electron-updater | `^6.3.9` (6.8.11 latest per build.md) | Current per build.md. |
 | Node (CI) | 24 | Not checked; 24 is LTS as far as I know. |
 | actions/checkout, actions/setup-node | v5 | Current per build.md (B-006). |
 | Gmail API | v1 (REST) | Stable. Not checked for deprecations this run. |
 | Google OAuth desktop loopback flow with PKCE | n/a | The supported flow for desktop apps (the out-of-band flow is the one that was removed). Not re-checked this run. |
-| Electron `safeStorage` | in Electron 33 and later | Available in the current line; behaviour on Windows is DPAPI. T-24 checks it against Electron 45. |
+| Electron `safeStorage` (sync API: `isEncryptionAvailable`, `encryptString`, `decryptString`) | used in `google-auth.js` | **Deprecated in Electron 45 (and 44), removed in Electron 46.** Works in 45; behaviour on Windows is DPAPI. Follow-up needed before any move to 46 (see Open points 6). |
 
 New runtime, library or Action added by this feature: none. Uses Node built-ins `http`, `crypto`, `fs`, global `fetch`.
 
-This feature stores a Google refresh token, so the unsupported Electron 33 is not acceptable. T-24 upgrades Electron and electron-builder, re-runs the whole suite, and the owner checks the installer starts (part of T-21). Out of scope: any feature change.
+This feature stores a Google refresh token, so the unsupported Electron 33 was not acceptable. T-24 upgraded Electron and electron-builder, and the whole suite passes on it. No test or app code changed for the upgrade. The Electron 34 to 45 breaking-change list was reviewed: `session.fromPartition`, `webRequest.onBeforeRequest`, permission and window-open handlers, `will-navigate`, `shell.openExternal`, `electron-updater` and the sandboxed `preload.js` are not affected. Electron 45 drops Windows 32-bit; the build is x64 only. Installer untested (owner check in T-21).
 
 ## Limits
 
@@ -243,10 +261,11 @@ This feature stores a Google refresh token, so the unsupported Electron 33 is no
 
 ## Open points
 
-All five points were settled by Clarifications 1 to 5 in `questions-and-answers.md` and by T-24. Kept here as decisions.
+Points 1 to 5 were settled by Clarifications 1 to 5 in `questions-and-answers.md` and by T-24. Point 6 is a new follow-up. Kept here as decisions.
 
-1. Electron 33 is unsupported (ended 2025-04-28). Decided: T-24 upgrades Electron and electron-builder before the 1.3.0 release.
+1. Electron 33 is unsupported (ended 2025-04-28). Done: T-24 upgraded to Electron 45.5.0 and electron-builder 26.18.0 for 1.3.0; installer untested, owner checks it.
 2. `status` needs unread counts. Decided (Clarification 2): add the read-only `getLabel(id)` call to the R10 list. It cannot change mail. T-05 lists it.
 3. `cfg:set` currently drops unknown keys. Decided: it merges so `engine` is not lost. Tests cover it (T-11, T-12, T-16).
 4. Undo with partial failure leaves the run open (no undo line) so Undo can be pressed again. This differs slightly from `Code.gs`, which marks each row. Accepted.
 5. Sign-in address is shown via `getProfile()`; the profile call is the only network call `google:status` makes. Host lists: `www.googleapis.com` appears only as the scope string; `accounts.google.com` is only opened in the browser (Clarification 5).
+6. Follow-up ticket needed (not built): the sync `safeStorage` calls in `google-auth.js` are deprecated in Electron 44/45 and removed in 46. Before upgrading to 46, switch to `isAsyncEncryptionAvailable`, `encryptStringAsync` and `decryptStringAsync` (same key store, so saved tokens stay readable). This changes the injected-`safeStorage` design and the tests, so it was not done in T-24. Must land before Electron 46 and before 45 leaves support.

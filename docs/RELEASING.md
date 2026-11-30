@@ -6,7 +6,7 @@ Plain-language steps. You do not need to be a developer.
 | What changed | How it goes live |
 |---|---|
 | **Look only** (`index.html`, `renderer.js`, `panel.html`, `panel.js`) | Merge the pull request to `main`. The "Publish UI" workflow runs the tests, then publishes the new look to the `ui-published` branch. Installed Blobbys fetch it within 4 hours (or at next start), check it, and say "I've got a fresh look." No installer, no restart. |
-| **App code** (`main.js`, `preload.js`, anything else in `desktop-app/`) | Tagged release, as below. |
+| **App code** (`main.js`, `preload.js`, the Gmail modules `google-auth.js`, `gmail-client.js`, `classify.js`, `sorter.js`, `move-log.js`, anything else in `desktop-app/`) | Tagged release, as below. A look alone cannot carry app code. |
 
 The first publish creates the `ui-published` branch. Check it exists, is public and is not protected against the Actions push.
 
@@ -45,12 +45,17 @@ Release notes should say when a version also needs a new Code.gs.
 
 **Rollout order for v1.1.0:** release v1.1.0 first, and deploy the new `Code.gs` once (`SCRIPT_VERSION = 1`).
 
-**Rollout order for apiLevel 3 (Settings upgrades, app 1.2.0):**
-1. Merge to `main`. "Publish UI" publishes a level-3 look at once. Installed older apps (level 2) say once "There's a newer look, but I need an app update first." and keep their old look (REQ-082).
-2. Tag the installer release (`v1.2.0`) promptly, so the gap is short. Installed apps update, clear the cache and fetch the level-3 look.
-3. Install the new app. The new Settings features appear.
-4. The clearer secret messages in `Code.gs` need a manual redeploy (steps above, **New version**, same secret). Until then the old single message shows. `SCRIPT_VERSION` stays 1, so no warning appears.
-5. Rollback: revert the commit on `main` (see "Roll back a look"). Do not re-run an old "Publish UI" run.
+**Rollout order for apiLevel 4 (Gmail directly, app 1.3.0):**
+1. Merge to `main` once the tests are green. "Publish UI" publishes a level-4 look at once. Installed older apps (level 3) say once "There's a newer look, but I need an app update first." and keep their old look (REQ-082).
+2. Tag the installer release (`v1.3.0`) right away, so the gap is short. Installed apps update, clear the cache and fetch the level-4 look.
+3. 1.3.0 contains app code (the direct Gmail engine in the main process), so it needs this tagged release. A UI merge alone is not enough.
+4. 1.3.0 also upgrades Electron (from 33 to 45) and electron-builder, because Electron 33 is no longer supported and the app now stores a Google sign-in. Before you call it done, install `Blobby-Setup-1.3.0.exe` on your PC and check: the installer runs, Blobby starts and shows the new Settings, and Settings reports 1.3.0.
+5. The new engine ships switched off. Blobby keeps using the Apps Script until you choose "Gmail directly" in Settings, so updating cannot change how your mail is sorted. Follow `docs/SETUP.md` Part 1b to turn it on.
+6. `Code.gs` is not changed, so no Apps Script redeploy and `SCRIPT_VERSION` stays as is.
+7. Rollback: revert the commit on `main` (see "Roll back a look"). Do not re-run an old "Publish UI" run. A bad app release is fixed by tagging a newer version.
+
+**Earlier rollout (apiLevel 3, app 1.2.0):** same pattern, Settings upgrades. The clearer secret messages in `Code.gs` needed a manual redeploy.
 
 ## Where your private values go
 - The Apps Script web app link and secret: Google (the `SECRET` line) and Blobby's settings box. Never in GitHub.
+- The Google client ID, client secret and sign-in for the direct engine: Google Cloud console and Blobby's settings box (stored encrypted on your PC). Never in GitHub.

@@ -508,7 +508,7 @@ t('REQ-100 main.js names no host outside script.google.com, oauth2.googleapis.co
   ok(bad.length === 0, 'unexpected hosts: ' + bad.join(', '));
 });
 
-// ---------------- T-13: preload bridge (REQ-082) ----------------
+// ---------------- T-13: preload bridge (REQ-087, 089, 093; apiLevel: REQ-082 in test-app-update.js) ----------------
 function loadPreload() {
   const exposed = {}; const calls = [];
   const electron = {
@@ -519,11 +519,6 @@ function loadPreload() {
   new Function('require', fs.readFileSync(path.join(APP, 'preload.js'), 'utf8'))(req);
   return { api: exposed.blobby, calls };
 }
-t('REQ-082 preload apiLevel is 4 and equals API_LEVEL in ui-update.js', () => {
-  const { api } = loadPreload();
-  eq(api.apiLevel, 4);
-  eq(require(path.join(APP, 'ui-update.js')).API_LEVEL, 4);
-});
 t('REQ-087/089/093 preload bridges each of the six channels with the right argument', async () => {
   const { api, calls } = loadPreload();
   const cases = [

@@ -26,10 +26,10 @@ never stored in this repo.
 UI updates (main process only, HTTPS to `raw.githubusercontent.com`):
 1. Read `ui-published/latest.json` for the `uiVersion`.
 2. Read `<uiVersion>/ui-manifest.json`: `uiVersion`, `apiLevel`, `expectedScriptVersion`, SHA-256 per file.
-3. If the manifest `apiLevel` is above the app's built-in level, stop (REQ-059). The built-in `preload.js` reports its level (now 2).
+3. If the manifest `apiLevel` is above the app's built-in level, stop (REQ-059). The built-in `preload.js` reports its level (now 3).
 4. Fetch the four files. Check host, file name, 1 MB size cap, hash and CSP, then install atomically into `userData/ui/<uiVersion>/` (REQ-055, REQ-058).
 
-`main.js` and `preload.js` are always built-in and are never downloaded (REQ-060). A failed fetch is retried once after about 30 s.
+`main.js` and `preload.js` are always built-in and are never downloaded (REQ-060). A failed fetch is retried once after about 30 s (about 2 s for the manual check from Settings).
 The app compares `expectedScriptVersion` (manifest, else built-in value) with the `scriptVersion` in each reply and warns once per session if the script is older (REQ-063).
 
 ## Sorter (`Code.gs`)
@@ -39,13 +39,15 @@ The app compares `expectedScriptVersion` (manifest, else built-in value) with th
 - `scan_` reads up to `MAX_THREADS` (100) inbox threads that carry none of the four labels.
 - `sort_` adds a label and archives. It never deletes, marks spam, unsubscribes or sends.
 - Each move is appended to a Google Sheet ("Blobby move log"). `undo_` reverses the latest run that is not yet undone.
-- Every call needs the secret. A script lock serialises calls.
+- Every call needs the secret. A script lock serialises calls. A wrong secret gets one of three messages, checked in this order: the secret in `Code.gs` is still the placeholder (even if a token was sent, so the placeholder never grants access); Blobby sent no secret; the secret does not match. Replies never echo the secret or token (REQ-005, REQ-084).
 
 ## Desktop app
 
 - `main.js` (main process): two frameless always-on-top windows (Blobby, side sheet), config file in the user data folder, API calls (only the five known actions, only `script.google.com` over HTTPS), opens only Gmail links in the browser, auto-update through GitHub Releases in the installed app (check at start and every 4 hours, REQ-050; "Restart to update" through IPC `app:restart-update`, REQ-061).
 - UI source: `index.html`, `renderer.js`, `panel.html`, `panel.js` load from the newest verified cache folder, else from the built-in copy (REQ-056, REQ-057). The UI check runs at start and every 4 hours. A new UI is applied only when Blobby is idle and the side sheet is closed, otherwise at next start. The cache is cleared when the app version changes.
-- `preload.js`: the narrow bridge between windows and main. Built-in only. Reports `apiLevel` and offers `onUpdateReady` and `restartToUpdate`.
+- `preload.js`: the narrow bridge between windows and main. Built-in only. Reports `apiLevel` (3) and offers `onUpdateReady`, `restartToUpdate`, `getVersions` and `checkUiNow`.
+- IPC `ui:versions` (no input): returns `{ app, ui, source }`. `app` is the app version, `ui` the first 7 characters of the active look's `uiVersion` (null for the built-in look), `source` is `builtin` or `cache`. No URL or secret (REQ-086).
+- IPC `ui:check-now` (no input): runs the normal `checkAndInstall` with a 2 s retry and returns `{ status }`: `latest`, `ready`, `needs-app-update`, `failed` or `busy`. One `checkingNow` flag is shared with the scheduled check, so two checks never run at once (the second gets `busy`). It never reloads a window: a new look sets `pendingUi` and is applied by the existing sheet-hide step (REQ-080). It does not touch the once-per-session bubble messages.
 - `renderer.js` + `index.html`: Blobby, mood animations, round action buttons (shown on focus), hidden "Restart to update" button.
 - `panel.js` + `panel.html`: side sheet views (preview, sorted, log, settings, working, error).
 

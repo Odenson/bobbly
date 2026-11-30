@@ -31,7 +31,7 @@ A 700px-wide sheet beside Blobby (on the left, or the right if no room). Header 
 | Preview | Chips: To move, Junk, Subscriptions, Orders, To review, Staying in inbox, each with a count. Table: label, from, subject, why. Footer button "Sort these N". |
 | Sorted | Table of what moved. Footer "Undo this batch" (two presses to confirm). |
 | Log | Latest 200 moves, newest first, chips by label, time column. Struck-through rows were put back. "Undo last batch". |
-| Settings | Web app link and secret. Shown first on a fresh install. |
+| Settings | Web app link and secret, shown first on a fresh install. The secret box hides its text; a **Show** checkbox (unchecked on every open) reveals it on screen only (REQ-075, REQ-076). Under the form: "Blobby <app version>" and "Look <code> (built in or downloaded)", where the code is 7 characters and omitted for the built-in look (REQ-077). Button "Check for a new look now" with a status line under it (REQ-078 to REQ-081, see below). The version lines and the button appear only if the app offers them (older app code hides them, REQ-083). Typed link and secret stay in the boxes during a check. |
 | Working / Error | Spinner message, or the error text. |
 
 Label colours: junk red, subscriptions blue, orders green, to review yellow, staying grey.
@@ -39,6 +39,19 @@ Label colours: junk red, subscriptions blue, orders green, to review yellow, sta
 ## Messages
 
 Blobby speaks in the first person ("I'd sort 12 of 40. Nothing has moved."). Errors say what to do next.
+
+Settings check status (shown in the sheet, not the bubble):
+
+| Result | Text |
+|---|---|
+| Running | "Checking..." (button disabled) |
+| Already newest | "You're on the latest look" |
+| New look downloaded | "New look ready. It switches when you close this sheet" |
+| Needs a newer app | "I need an app update first" |
+| Another check is running | "A check is already running. Try again soon." (button enabled) |
+| Failed or error | "I couldn't check for a new look. Check your internet and try again." |
+
+A new look applies when the sheet closes, if Blobby is idle; otherwise at the next close or start. The manual check never says anything in the bubble.
 
 Update messages (bubble):
 

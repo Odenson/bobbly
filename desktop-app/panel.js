@@ -83,14 +83,47 @@ function showLog(v) {
     el('div', { class: 'foot' }, el('span', {}, 'Struck-through rows were put back. Click a row to open it in Gmail.'), undoButton('Undo last batch')));
 }
 
+const CHECK_TEXT = {
+  latest: "You're on the latest look",
+  ready: 'New look ready. It switches when you close this sheet',
+  'needs-app-update': 'I need an app update first',
+  busy: 'A check is already running. Try again soon.',
+  failed: "I couldn't check for a new look. Check your internet and try again.",
+};
+
 function showSettings(v) {
   const url = el('input', { id: 'url', placeholder: 'https://script.google.com/macros/s/.../exec', value: (v.cfg && v.cfg.url) || '' });
   const tok = el('input', { id: 'tok', type: 'password', value: (v.cfg && v.cfg.token) || '' });
-  render(header('Settings', v.first ? 'One time setup' : ''),
-    el('div', { class: 'form' },
-      el('label', { for: 'url' }, 'Web app link (from Google Apps Script)'), url,
-      el('label', { for: 'tok' }, 'Secret (the same one you put in Code.gs)'), tok,
-      el('div', { class: 'foot' }, el('button', { class: 'btn', onclick: () => window.blobby.setCfg({ url: url.value, token: tok.value }) }, 'Save'))));
+  const showBox = el('input', { id: 'showtok', type: 'checkbox' });
+  showBox.onchange = () => { tok.type = showBox.checked ? 'text' : 'password'; };
+  const parts = [
+    el('label', { for: 'url' }, 'Web app link (from Google Apps Script)'), url,
+    el('label', { for: 'tok' }, 'Secret (the same one you put in Code.gs)'), tok,
+    el('div', { class: 'showrow' }, showBox, el('label', { for: 'showtok' }, 'Show')),
+  ];
+  if (typeof window.blobby.getVersions === 'function') {
+    const info = el('div', { class: 'vers' });
+    parts.push(info);
+    Promise.resolve().then(() => window.blobby.getVersions()).then((r) => {
+      if (!r) return;
+      const look = r.ui && r.source !== 'builtin' ? 'Look ' + r.ui + ' (downloaded)' : 'Look (built in)';
+      info.append(el('div', {}, 'Blobby ' + r.app), el('div', {}, look));
+    }).catch(() => {});
+  }
+  if (typeof window.blobby.checkUiNow === 'function') {
+    const status = el('div', { class: 'status' });
+    const check = el('button', { class: 'btn no' }, 'Check for a new look now');
+    check.onclick = async () => {
+      if (check.disabled) return;
+      check.disabled = true; status.textContent = 'Checking...';
+      let key = 'failed';
+      try { const r = await window.blobby.checkUiNow(); if (r && CHECK_TEXT[r.status]) key = r.status; } catch (e) { key = 'failed'; }
+      check.disabled = false; status.textContent = CHECK_TEXT[key];
+    };
+    parts.push(check, status);
+  }
+  parts.push(el('div', { class: 'foot' }, el('button', { class: 'btn', onclick: () => window.blobby.setCfg({ url: url.value, token: tok.value }) }, 'Save')));
+  render(header('Settings', v.first ? 'One time setup' : ''), el('div', { class: 'form' }, ...parts));
 }
 
 window.blobby.onView((v) => {

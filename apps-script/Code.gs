@@ -335,8 +335,12 @@ function status_() {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   var res;
-  if (CONFIG.SECRET === 'CHANGE-ME-to-a-long-random-phrase' || p.token !== CONFIG.SECRET) {
-    res = { error: 'Wrong or missing token. Check the secret in Code.gs and in Blobby settings.' };
+  if (CONFIG.SECRET === 'CHANGE-ME-to-a-long-random-phrase') {
+    res = { error: 'The secret in Code.gs has not been set yet. Change CONFIG.SECRET in Code.gs, redeploy, then paste the same secret in Blobby settings.' };
+  } else if (!p.token) {
+    res = { error: 'Blobby sent no secret. Open settings and paste the secret.' };
+  } else if (p.token !== CONFIG.SECRET) {
+    res = { error: 'The secret in Blobby settings does not match the one in Code.gs. Use Show to compare them.' };
   } else {
     var lock = LockService.getScriptLock();
     try {

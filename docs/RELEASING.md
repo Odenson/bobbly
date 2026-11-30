@@ -45,5 +45,12 @@ Release notes should say when a version also needs a new Code.gs.
 
 **Rollout order for v1.1.0:** release v1.1.0 first, and deploy the new `Code.gs` once (`SCRIPT_VERSION = 1`).
 
+**Rollout order for apiLevel 3 (Settings upgrades, app 1.2.0):**
+1. Merge to `main`. "Publish UI" publishes a level-3 look at once. Installed older apps (level 2) say once "There's a newer look, but I need an app update first." and keep their old look (REQ-082).
+2. Tag the installer release (`v1.2.0`) promptly, so the gap is short. Installed apps update, clear the cache and fetch the level-3 look.
+3. Install the new app. The new Settings features appear.
+4. The clearer secret messages in `Code.gs` need a manual redeploy (steps above, **New version**, same secret). Until then the old single message shows. `SCRIPT_VERSION` stays 1, so no warning appears.
+5. Rollback: revert the commit on `main` (see "Roll back a look"). Do not re-run an old "Publish UI" run.
+
 ## Where your private values go
 - The Apps Script web app link and secret: Google (the `SECRET` line) and Blobby's settings box. Never in GitHub.

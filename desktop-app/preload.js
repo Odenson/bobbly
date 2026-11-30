@@ -14,5 +14,7 @@ contextBridge.exposeInMainWorld('blobby', {
   quit: () => ipcRenderer.send('win:quit'),
   onUpdateReady: (f) => ipcRenderer.on('update-ready', (_e, d) => f(d)),
   restartToUpdate: () => ipcRenderer.send('app:restart-update'),
-  apiLevel: 2 // must equal API_LEVEL in ui-update.js
+  getVersions: () => ipcRenderer.invoke('ui:versions'),
+  checkUiNow: () => ipcRenderer.invoke('ui:check-now'),
+  apiLevel: 3 // must equal API_LEVEL in ui-update.js
 });

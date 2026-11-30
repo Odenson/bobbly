@@ -27,6 +27,7 @@ jobs:
       - run: node test/test-manifest.js
       - run: node test/test-script-version.js
       - run: node test/test-code-gs.js
+      - run: node test/test-app-update.js
       - name: Build version folder
         run: |
           UI_VERSION=$(git rev-parse --short=10 HEAD)

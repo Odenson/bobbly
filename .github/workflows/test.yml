@@ -15,3 +15,4 @@ jobs:
       - run: node test/test-manifest.js
       - run: node test/test-script-version.js
       - run: node test/test-code-gs.js
+      - run: node test/test-app-update.js

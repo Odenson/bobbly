@@ -9,10 +9,12 @@ Docs tickets (T-01, T-02, T-03, T-16, T-17) are done in step 8 (requirements man
 | G1 | T-04, T-05 | Script version: Code.gs reply field and the pure check function | done |
 | G2 | T-06, T-07, T-18 | Manifest builder, publish workflow and the workflows' test lists | done |
 | G3 | T-08, T-09, T-15 | `ui-update.js`: validation, fetch, install, packaging | done |
-| G4 | T-10, T-11 | App update: 4 h timer, restart IPC, Restart button | pending |
+| G4 | T-10, T-11 | App update: 4 h timer, restart IPC, Restart button | built |
 | G5 | T-12, T-13, T-14 | `main.js` integration: load verified UI, blocking, script-version warning | pending |
 
 Order note: G3 is built before G2, because the manifest tests need `API_LEVEL` from `ui-update.js` and the test lists include `test-ui-update.js`.
+
+Review note: the G4 dev lead review is combined with G5's, since both groups edit `main.js`.
 
 Branch note: this session may only push to `claude/project-thread-olxukw`, so it is used instead of `build/self-updating-ui`.
 
@@ -65,3 +67,10 @@ Branch note: this session may only push to `claude/project-thread-olxukw`, so it
 - Deviation (five tests, not four): accepted, logged above.
 - Minor risk: if `git pull --rebase` hits a `latest.json` conflict, bash `-e` ends the step and leaves a rebase half done. The concurrency group makes this rare. A safer retry is `git rebase --abort || true; git fetch; git reset --hard origin/ui-published`, then redo copy and commit.
 - Later: re-running an old workflow run would point `latest.json` back at an older folder (a rollback by accident). Note in RELEASING.md. Confirm on the first real run that `ui-published` is created and not protected. Concurrency with `cancel-in-progress: false` still drops older pending runs; the newest run publishes everything, so this is fine.
+
+### 2026-11-30 G4 (T-10, T-11) built
+- `main.js`: 4 h interval; `update-downloaded` sets `updateDownloaded`/`updateVersion`, sends `update-ready`, new mood text per spec. IPC `app:restart-update` is registered at top level and ignored unless packaged, an updater exists and an update has downloaded. `did-finish-load` on `win` re-sends the flag so the button survives a reload (spec section on Restart button).
+- `preload.js`: `onUpdateReady`, `restartToUpdate`, `apiLevel: 2` (equals `API_LEVEL`; it was already 2 from G3).
+- `index.html`/`renderer.js`: hidden `#upd` button (`hidden` attribute, CSS in existing style block), wired with `$('upd')`. CSP meta and script tag unchanged.
+- Workflows: `test-app-update.js` added to `test.yml` and `publish-ui.yml` (before build/publish).
+- Follow-up for G5: if the Blobby window is reloaded from a new UI dir, the existing `did-finish-load` listener (bound to `win.webContents`) keeps working; keep `sendUpdateReady` when restructuring. The listener is added only when packaged.

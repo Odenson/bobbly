@@ -11,5 +11,8 @@ contextBridge.exposeInMainWorld('blobby', {
   moveBy: (dx, dy) => ipcRenderer.send('win:moveBy', dx, dy),
   openMail: (u) => ipcRenderer.send('open:mail', u),
   minimize: () => ipcRenderer.send('win:minimize'),
-  quit: () => ipcRenderer.send('win:quit')
+  quit: () => ipcRenderer.send('win:quit'),
+  onUpdateReady: (f) => ipcRenderer.on('update-ready', (_e, d) => f(d)),
+  restartToUpdate: () => ipcRenderer.send('app:restart-update'),
+  apiLevel: 2 // must equal API_LEVEL in ui-update.js
 });

@@ -125,17 +125,32 @@ ipcMain.on('win:quit', () => app.quit());
 
 // Auto-update: only in the installed app (not when started with Start-Blobby.bat).
 // Looks at GitHub Releases, downloads quietly, and installs when Blobby is next closed.
+let updater = null, updateDownloaded = false, updateVersion = '';
+function sendUpdateReady() {
+  if (updateDownloaded && win && !win.isDestroyed()) win.webContents.send('update-ready', { version: updateVersion });
+}
+// Restart button: only works in the installed app, and only once an update has downloaded.
+ipcMain.on('app:restart-update', () => {
+  if (!app.isPackaged || !updater || !updateDownloaded) return;
+  updater.quitAndInstall();
+});
 function setupAutoUpdate() {
   if (!app.isPackaged) return;
   let autoUpdater;
   try { ({ autoUpdater } = require('electron-updater')); } catch (e) { return; }
+  updater = autoUpdater;
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('update-available', (i) => mood('idle', `A new version (${i.version}) is downloading.`));
-  autoUpdater.on('update-downloaded', (i) => mood('happy', `Version ${i.version} is ready. It installs when you next close me.`));
+  autoUpdater.on('update-downloaded', (i) => {
+    updateDownloaded = true; updateVersion = i.version;
+    win.webContents.send('update-ready', { version: i.version });
+    mood('happy', `Version ${i.version} is ready. Press Restart to update, or it installs when you close me.`);
+  });
+  win.webContents.on('did-finish-load', sendUpdateReady);
   autoUpdater.on('error', () => {});
   autoUpdater.checkForUpdates().catch(() => {});
-  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 60 * 60 * 1000);
+  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 4 * 60 * 60 * 1000);
 }
 
 app.whenReady().then(() => { createWindows(); setupAutoUpdate(); });

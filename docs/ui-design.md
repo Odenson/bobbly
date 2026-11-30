@@ -15,7 +15,7 @@ Describes what is built today ("Orbit" design). Updated at build time, in the sa
 - Blobby is a green blob with moods: idle, thinking (fast bob), happy (hops), oops (squashed).
 - A speech bubble above him shows short messages.
 - Three round buttons orbit him: Preview (eye), Sort (sparkles), Review what I sorted (clipboard). A small gear opens Settings. Hovering a button shows what it does (REQ-031, REQ-072).
-- The four round buttons are hidden at launch and whenever the window lacks focus. They show when Blobby is clicked, focused or tabbed to, and hide when focus leaves, including while the side sheet is open, so pressing a button hides them at once (REQ-067 to REQ-069). Hidden buttons cannot be tabbed to, clicked or hovered, and clicks over them pass through (REQ-070).
+- The four round buttons are hidden at launch. They show when Blobby is hovered, clicked, focused or tabbed to (REQ-067 to REQ-069, REQ-075). They hide when the window loses focus and the pointer is not over Blobby or a button, and about 0.7 s after the pointer leaves them, so it can cross the gaps. Pressing a button opens the side sheet, which takes focus: the buttons stay while the pointer is still over them and hide once it moves away. Hidden buttons cannot be tabbed to, clicked or hovered, and clicks over them pass through (REQ-070).
 - Blobby can be reached by Tab. Enter or Space toggles the side sheet like a click (REQ-071, REQ-073).
 - Minimise and close buttons show and hide together with the round buttons (REQ-074).
 - Drag Blobby to move him. A click without moving opens or closes the side sheet.

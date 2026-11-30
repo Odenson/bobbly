@@ -46,7 +46,9 @@ function setup() {
   const byId = { stage, say, min, quit, upd };
   const win = { listeners: {}, addEventListener(type, fn) { (win.listeners[type] = win.listeners[type] || []).push(fn); } };
   let moodCb = null, updCb = null;
+  const timers = [];
   const state = { under: null, hasFocus: true };
+  const runTimers = (ms) => { timers.filter((q) => q.live && q.ms === ms).forEach((q) => { q.live = false; q.fn(); }); };
   const document = {
     body, documentElement,
     getElementById: (id) => byId[id] || null,
@@ -57,7 +59,9 @@ function setup() {
     addEventListener: win.addEventListener,
   };
   const ctx = {
-    document, console, setTimeout: () => 0, clearTimeout: () => {},
+    document, console,
+    setTimeout: (fn, ms) => { const id = timers.length + 1; timers.push({ id, fn, ms, live: true }); return id; },
+    clearTimeout: (id) => { const x = timers.find((q) => q.id === id); if (x) x.live = false; },
     blobby: {
       onMood: (cb) => { moodCb = cb; }, onUpdateReady: (cb) => { updCb = cb; },
       ignore: (v) => calls.ignore.push(v), toggle: () => { calls.toggle++; },
@@ -72,13 +76,13 @@ function setup() {
   vm.runInContext(rendererSrc, ctx, { filename: 'renderer.js' });
   const fire = (target, type, ev) => {
     const e = Object.assign({ target, type, preventDefault() { e.prevented = true; } }, ev || {});
-    const list = target === 'window' ? win.listeners[type] : target.listeners[type];
+    const list = target === 'window' ? win.listeners[type] : target === 'document' ? win.listeners[type] : target.listeners[type];
     (list || []).forEach((fn) => fn(e));
     // events bubble to window for the ones the renderer listens to there
     if (target !== 'window' && ['mousemove', 'mouseup', 'focusin'].includes(type)) (win.listeners[type] || []).forEach((fn) => fn(e));
     return e;
   };
-  return { body, stage, say, svg, orbs, min, quit, upd, calls, state, fire, mood: (d) => moodCb(d), updateReady: () => updCb(), win: 'window' };
+  return { body, stage, say, svg, orbs, min, quit, upd, timers, runTimers, calls, state, fire, mood: (d) => moodCb(d), updateReady: () => updCb(), win: 'window' };
 }
 const shown = (s) => s.body.classList.contains('show-orbit');
 
@@ -154,12 +158,14 @@ t('REQ-070: blur with nothing under the mouse calls ignore(true)', () => {
   s.state.under = s.stage; s.calls.ignore.length = 0;
   s.fire(s.win, 'blur'); eq(s.calls.ignore.slice(-1), [true]);
 });
-t('REQ-070: blur while an old orb is under the mouse calls ignore(true) (fade window)', () => {
+t('REQ-070: when the buttons hide with nothing under the pointer, ignore(true) is called (fade window)', () => {
   const s = setup(); s.fire(s.win, 'focus');
   s.fire(s.orbs[0], 'mousemove', { clientX: 20, clientY: 210, screenX: 0, screenY: 0 });
   eq(s.calls.ignore.slice(-1), [false], 'visible orb should catch clicks');
-  s.state.under = s.orbs[0]; s.fire(s.win, 'blur');
-  ok(!shown(s)); eq(s.calls.ignore.slice(-1), [true]);
+  s.fire(s.win, 'blur'); ok(shown(s), 'pointer still over a button: stays visible');
+  s.state.under = s.orbs[0];
+  s.fire(s.stage, 'mousemove', { clientX: 5, clientY: 5, screenX: 0, screenY: 0 });
+  s.runTimers(700); ok(!shown(s)); eq(s.calls.ignore.slice(-1), [true]);
 });
 t('REQ-070: mousemove over a hidden orb does not catch clicks', () => {
   const s = setup(); s.state.under = s.orbs[0];
@@ -176,11 +182,43 @@ t('REQ-074: mousemove over hidden minimise/close does not catch clicks', () => {
   s.fire(s.min, 'mousemove', { clientX: 250, clientY: 85, screenX: 0, screenY: 0 });
   eq(s.calls.ignore.slice(-1), [true]);
 });
-t('REQ-074: minimise/close catch clicks when shown, and release them on blur', () => {
+t('REQ-074: minimise/close catch clicks when shown, and release them once the buttons hide', () => {
   const s = setup(); s.fire(s.win, 'focus'); s.state.under = s.min;
   s.fire(s.min, 'mousemove', { clientX: 250, clientY: 85, screenX: 0, screenY: 0 });
   eq(s.calls.ignore.slice(-1), [false]);
-  s.fire(s.win, 'blur'); eq(s.calls.ignore.slice(-1), [true]);
+  s.fire(s.win, 'blur'); s.state.under = s.stage;
+  s.fire(s.stage, 'mousemove', { clientX: 5, clientY: 5, screenX: 0, screenY: 0 });
+  s.runTimers(700); ok(!shown(s)); eq(s.calls.ignore.slice(-1), [true]);
+});
+const mv = (s, el, x, y) => s.fire(el, 'mousemove', { clientX: x || 120, clientY: y || 150, screenX: 0, screenY: 0 });
+t('REQ-075: hovering Blobby (no focus, no click) shows the buttons', () => {
+  const s = setup(); ok(!shown(s)); mv(s, s.svg); ok(shown(s));
+});
+t('REQ-075: hovering a hidden button position does not show the buttons', () => {
+  const s = setup(); mv(s, s.orbs[0], 20, 210); ok(!shown(s));
+});
+t('REQ-075: leaving Blobby hides the buttons after a short grace delay', () => {
+  const s = setup(); mv(s, s.svg); mv(s, s.stage, 5, 5);
+  ok(shown(s), 'still shown during the grace delay');
+  eq(s.timers.filter((q) => q.live).map((q) => q.ms), [700]);
+  s.runTimers(700); ok(!shown(s));
+});
+t('REQ-075: re-entering Blobby or a button within the grace delay keeps them shown', () => {
+  const s = setup(); mv(s, s.svg); mv(s, s.stage, 5, 5); mv(s, s.orbs[1], 40, 150);
+  eq(s.timers.filter((q) => q.live).length, 0, 'grace timer should be cancelled');
+  ok(shown(s));
+});
+t('REQ-075: the pointer leaving the window starts the grace delay', () => {
+  const s = setup(); mv(s, s.svg); s.fire('document', 'mouseleave');
+  s.runTimers(700); ok(!shown(s));
+});
+t('REQ-075: focus keeps the buttons shown after the pointer leaves; blur then hides them', () => {
+  const s = setup(); s.fire(s.win, 'focus'); mv(s, s.svg); mv(s, s.stage, 5, 5); s.runTimers(700);
+  ok(shown(s), 'focused: stays shown'); s.fire(s.win, 'blur'); ok(!shown(s));
+});
+t('REQ-069/075: blur while the pointer is over Blobby keeps the buttons until the pointer leaves', () => {
+  const s = setup(); s.fire(s.win, 'focus'); mv(s, s.svg); s.fire(s.win, 'blur'); ok(shown(s));
+  mv(s, s.stage, 5, 5); s.runTimers(700); ok(!shown(s));
 });
 t('REQ-070: focus with the mouse over an orb calls ignore(false)', () => {
   const s = setup();

@@ -67,14 +67,15 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-064: `docs/RELEASING.md` describes the UI-merge path, the "Restart to update" button and the script-version warning, including that bumping `SCRIPT_VERSION` makes every PC warn until the new Code.gs is redeployed. It also describes the apiLevel 3 release order (merge, tag the installer promptly; old apps keep the old look and say they need an app update).
 - REQ-065: The app rejects a downloaded UI (as in REQ-057) unless `index.html` and `panel.html` each contain exactly one CSP meta tag equal to the built-in policy, and contain no inline scripts, `<base>`, `<iframe>`, `<object>`, `<embed>` or `http://` / `https://` URLs.
 - REQ-066: The Blobby and sheet windows cannot make `http`, `https`, `ws` or `wss` requests, cannot navigate away, and cannot open new windows. Only the main process talks to the network.
-- REQ-067: At launch, and whenever the Blobby window does not have focus, the four orbit buttons are not visible (even if the window starts focused).
+- REQ-067: At launch the four orbit buttons are not visible (even if the window starts focused). Afterwards they are visible only as described in REQ-068, REQ-069 and REQ-075.
 - REQ-068: When the Blobby window has focus, or the owner clicks Blobby, the four orbit buttons are visible.
-- REQ-069: When the Blobby window loses focus (click on the side sheet, another app or the desktop), the orbit buttons hide, including while the side sheet is open.
+- REQ-069: When the Blobby window loses focus (click on the side sheet, another app or the desktop), the orbit buttons hide, including while the side sheet is open, unless the pointer is over Blobby or a button (REQ-075).
 - REQ-070: Hidden orbit buttons cannot be reached by Tab, cannot take focus, cannot be clicked, and show no hover. Clicks over their old positions pass through to the desktop, including right after they hide with no mouse move.
 - REQ-071: Blobby can be reached by Tab, and Enter or Space on Blobby toggles the side sheet like a click. Focusing Blobby shows the orbit buttons, and they are then tabbable in order.
 - REQ-072: Hovering a visible orbit button shows its tip in Blobby's bubble. When the buttons hide, no button tip stays in the bubble.
 - REQ-073: Clicking Blobby without dragging toggles the side sheet; dragging moves him.
-- REQ-074: The minimise and close buttons follow the same show and hide rule as the orbit buttons (REQ-067 to REQ-070): hidden at launch and when the window lacks focus, visible when it has focus, and clicks over them pass through while hidden.
+- REQ-074: The minimise and close buttons follow the same show and hide rule as the orbit buttons (REQ-067 to REQ-070, REQ-075): hidden at launch, visible when they would show for the orbit buttons, and clicks over them pass through while hidden.
+- REQ-075: Hovering Blobby or one of the visible buttons also shows the orbit buttons and minimise and close, without a click or focus. When the pointer leaves Blobby and the buttons, or leaves the window, they hide after a short grace delay (about 0.7 s) so the pointer can cross the gaps, unless the window has focus. A hidden button position is not a hover target.
 
 ## Settings tab
 

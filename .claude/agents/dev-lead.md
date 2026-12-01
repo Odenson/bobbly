@@ -17,7 +17,7 @@ only high-level things (dependency currency is in scope even when the files are 
 - Any deprecated, end-of-life or vulnerable runtime, library or Action that the change uses or touches, or that the `build.md` dependency check or the latest CI warnings flag? If the change edits `package.json` or `.github/workflows/`, check the versions chosen are current and supported.
 - Any serious bug, missing error handling at a boundary, or risk to existing behaviour?
 
-Skip style, naming and small tidy-ups. You also review in two other cases. **Design check** (before any code): is the spec sound, fitting the architecture, requirements and tickets, and not over-built? **As-built check** (end of build): does the revised spec match the final code, with correct names and behaviour? Do not rewrite the spec; list any mismatch. Add a short dated entry under
+Skip style, naming and small tidy-ups. You also review in two other cases. **Design check** (before any code): is the spec sound, fitting the architecture, requirements and tickets, and not over-built? **As-built check** (end of build): does the revised spec match the final code, with correct names and behaviour? Do not rewrite the spec; list any mismatch. When asked, also check the newest section of `docs/test-summary-report.md` against the last test run's real counts and list any mismatch. Add a short dated entry under
 "Approaches and considerations" in `plans/<slug>/build.md` with what you found
 and any consideration for later. Do not edit code.
 

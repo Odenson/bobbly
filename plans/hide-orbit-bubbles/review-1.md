@@ -1,0 +1,11 @@
+# Review 1 — Hide the bubbles around Blobby (B-005)
+## Gaps
+1. [needs-detail] The `show-orbit` class on `#stage` will be wiped. `renderer.js` `onMood` does `stage.className = d.mood`, which replaces all classes on every mood change (thinking, happy, oops). The buttons would vanish or stick after each mood message. Put the class on `document.body` (or `documentElement`), or change `onMood` to use `classList`. Fix the plan's Approach and Changes to name the chosen element.
+2. [needs-detail] R1 and the "start Blobby unfocused" manual test do not fit how the window opens. The always-on-top `win` is created and shown at launch, so it will probably have focus and the buttons will show until Gary clicks away. Decide and state the intended start state (visible until first blur is acceptable, or force hidden at load and rely on click/Tab). Then align R1, REQ-067, and the manual steps. Do not use `document.hasFocus()` on load if the aim is hidden by default.
+3. [needs-detail] Opening the sheet from an orbit button (`panel.show()` in `main.js`) moves focus to the panel. The buttons will hide immediately after Gary clicks Sort, Preview and so on. This matches Q2, but the plan should say so explicitly. It should also confirm that clicking Blobby after the panel opens re-focuses `win`. If the click does not refocus it, the SVG mousedown fallback covers the case, but then no `blur` follows when he clicks the sheet again. Check that this case still hides the buttons.
+4. [needs-detail] Verification is thin for the riskiest parts (class/mood interaction, focus/blur, click-through). The repo has no jsdom. Say how `test-orbit.js` runs the handlers (a hand-rolled fake DOM, or static checks only). Also drop "R10 checked via git diff in CI" as a test, since no such CI check exists. Make it a manual or review step.
+## Notes (non-blocking)
+- Requirements changes and the REQ-067 to REQ-073 mapping look consistent with the Q&A answers (Q1 to Q3).
+- Keeping `main.js` and `preload.js` untouched is workable. Windows focus behaviour for a frameless transparent window still needs the manual check on a real PC.
+- The `tabindex`/Enter/Space addition is small and well flagged. It does not need an owner decision.
+VERDICT: GAPS

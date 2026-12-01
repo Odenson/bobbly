@@ -1,6 +1,6 @@
 {
   "name": "blobby",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "description": "Blobby, a little desktop helper that sorts Gmail using rules (no AI).",
   "main": "main.js",
   "scripts": {
@@ -9,8 +9,8 @@
     "release": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
   },
   "license": "MIT",
   "author": "Gary",
@@ -25,6 +25,11 @@
       "preload.js",
       "ui-update.js",
       "script-version.js",
+      "google-auth.js",
+      "gmail-client.js",
+      "classify.js",
+      "sorter.js",
+      "move-log.js",
       "index.html",
       "renderer.js",
       "panel.html",

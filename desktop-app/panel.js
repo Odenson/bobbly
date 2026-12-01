@@ -83,14 +83,155 @@ function showLog(v) {
     el('div', { class: 'foot' }, el('span', {}, 'Struck-through rows were put back. Click a row to open it in Gmail.'), undoButton('Undo last batch')));
 }
 
+const CHECK_TEXT = {
+  latest: "You're on the latest look",
+  ready: 'New look ready. It switches when you close this sheet',
+  'needs-app-update': 'I need an app update first',
+  busy: 'A check is already running. Try again soon.',
+  failed: "I couldn't check for a new look. Check your internet and try again.",
+};
+
+const GOOGLE_CALLS = ['engineGet', 'engineSet', 'googleStatus', 'googleSaveClient', 'googleConnect', 'googleDisconnect'];
+const SAVE_FAILED = 'I could not save that. Try again.';
+const TRY_AGAIN = 'That did not work. Try again.';
+
+// Gmail directly (REQ-087, 089, 093, 103). Adds controls to `parts` only if the bridge has all six calls.
+// Updates the boxes in place, so typed text is never lost.
+function gmailControls(parts) {
+  const b = window.blobby;
+  if (!GOOGLE_CALLS.every((n) => typeof b[n] === 'function')) return null;
+  let engine = 'script', choice = 'script', picked = false, hasClient = false, savedId = '', connected = false, busy = false;
+  const radio = (value, text) => {
+    const r = el('input', { id: 'eng-' + value, type: 'radio', name: 'engine', value });
+    r.onchange = () => { picked = true; choice = value; };
+    return { r, row: el('div', { class: 'showrow' }, r, el('label', { for: 'eng-' + value }, text)) };
+  };
+  const rs = radio('script', 'Apps Script (default)'), rd = radio('direct', 'Gmail directly');
+  rs.r.checked = true;
+  const cid = el('input', { id: 'gcid', autocomplete: 'off' });
+  const csec = el('input', { id: 'gcsec', type: 'password', autocomplete: 'off' });
+  const showCs = el('input', { id: 'showcs', type: 'checkbox' });
+  showCs.onchange = () => { csec.type = showCs.checked ? 'text' : 'password'; };
+  const forget = el('input', { id: 'gforget', type: 'checkbox' });
+  forget.checked = false;
+  const line = el('div', { class: 'status' });
+  const err = el('div', { class: 'status' });
+  const connect = el('button', { class: 'btn no' }, 'Connect Gmail');
+  const disconnect = el('button', { class: 'btn no' }, 'Disconnect');
+  const showErr = (t) => { err.textContent = t || ''; };
+  const draw = () => {
+    csec.setAttribute('placeholder', hasClient ? 'saved (type to replace)' : '');
+    disconnect.disabled = !connected || busy;
+  };
+  const setConnected = (on, address, note) => {
+    connected = !!on;
+    line.textContent = connected ? (address ? 'Connected as ' + address : 'Connected') : 'Not connected';
+    if (note) showErr(note);
+    draw();
+  };
+  const saveClient = async (keepSecret) => {
+    const id = cid.value.trim();
+    if (!id) return true;
+    // Saved client, nothing new typed: skip, so the stored secret is not touched.
+    if (hasClient && id === savedId && !csec.value) return true;
+    let r = null;
+    try { r = await b.googleSaveClient({ clientId: id, clientSecret: csec.value }); } catch (e) { r = null; }
+    if (r && r.ok) { if (!keepSecret) csec.value = ''; hasClient = true; savedId = id; draw(); return true; }
+    showErr((r && typeof r.error === 'string' && r.error) || SAVE_FAILED);
+    return false;
+  };
+    const saveAll = async () => {
+    showErr('');
+    const jobs = [];
+    if (picked && choice !== engine) { const want = choice; jobs.push(Promise.resolve().then(() => b.engineSet(want)).then(() => { engine = want; }, () => showErr(SAVE_FAILED))); }
+    jobs.push(saveClient());
+    await Promise.all(jobs);
+  };
+  connect.onclick = async () => {
+    if (busy) return;
+    busy = true; connect.disabled = true; showErr(''); draw();
+    try {
+      if (!(await saveClient(true))) return;
+      let r = null;
+      try { r = await b.googleConnect(); } catch (e) { r = null; }
+      if (r && r.ok) { csec.value = ''; setConnected(true, typeof r.address === 'string' ? r.address : null); }
+      else showErr((r && typeof r.error === 'string' && r.error) || TRY_AGAIN);
+    } finally { busy = false; connect.disabled = false; draw(); }
+  };
+  disconnect.onclick = async () => {
+    if (busy || !connected) return;
+    busy = true; draw(); showErr('');
+    const wipe = forget.checked === true;
+    let r = null;
+    try { r = await b.googleDisconnect({ forget: wipe }); } catch (e) { r = null; }
+    busy = false;
+    if (r && r.ok) {
+      setConnected(false);
+      if (wipe) { cid.value = ''; csec.value = ''; hasClient = false; savedId = ''; forget.checked = false; draw(); }
+    } else { showErr(TRY_AGAIN); draw(); }
+  };
+  parts.push(
+    el('div', { class: 'sep' }, 'How Blobby reaches Gmail'), rs.row, rd.row,
+    el('div', { class: 'status' }, 'The two engines keep separate logs. Undo only works on the runs the active engine made itself (its own runs).'),
+    el('label', { for: 'gcid' }, 'Google client ID (for Gmail directly)'), cid,
+    el('label', { for: 'gcsec' }, 'Google client secret'), csec,
+    el('div', { class: 'showrow' }, showCs, el('label', { for: 'showcs' }, 'Show')),
+    line, err, connect, disconnect,
+    el('div', { class: 'showrow' }, forget, el('label', { for: 'gforget' }, 'Forget the client ID and secret too')));
+  draw();
+  Promise.resolve().then(() => b.engineGet()).then((e) => {
+    if (picked || (e !== 'script' && e !== 'direct')) return;
+    engine = e; rs.r.checked = e === 'script'; rd.r.checked = e === 'direct';
+  }).catch(() => {});
+  Promise.resolve().then(() => b.googleStatus()).then((st) => {
+    st = st || {};
+    hasClient = st.hasClient === true;
+    savedId = hasClient && typeof st.clientId === 'string' ? st.clientId : '';
+    if (!cid.value && typeof st.clientId === 'string') cid.value = st.clientId;
+    setConnected(st.connected === true, typeof st.address === 'string' ? st.address : null, typeof st.error === 'string' ? st.error : '');
+  }).catch(() => setConnected(false));
+  return { save: saveAll };
+}
+
 function showSettings(v) {
   const url = el('input', { id: 'url', placeholder: 'https://script.google.com/macros/s/.../exec', value: (v.cfg && v.cfg.url) || '' });
   const tok = el('input', { id: 'tok', type: 'password', value: (v.cfg && v.cfg.token) || '' });
-  render(header('Settings', v.first ? 'One time setup' : ''),
-    el('div', { class: 'form' },
-      el('label', { for: 'url' }, 'Web app link (from Google Apps Script)'), url,
-      el('label', { for: 'tok' }, 'Secret (the same one you put in Code.gs)'), tok,
-      el('div', { class: 'foot' }, el('button', { class: 'btn', onclick: () => window.blobby.setCfg({ url: url.value, token: tok.value }) }, 'Save'))));
+  const showBox = el('input', { id: 'showtok', type: 'checkbox' });
+  showBox.onchange = () => { tok.type = showBox.checked ? 'text' : 'password'; };
+  const parts = [
+    el('label', { for: 'url' }, 'Web app link (from Google Apps Script)'), url,
+    el('label', { for: 'tok' }, 'Secret (the same one you put in Code.gs)'), tok,
+    el('div', { class: 'showrow' }, showBox, el('label', { for: 'showtok' }, 'Show')),
+  ];
+  if (typeof window.blobby.getVersions === 'function') {
+    const info = el('div', { class: 'vers' });
+    parts.push(info);
+    Promise.resolve().then(() => window.blobby.getVersions()).then((r) => {
+      if (!r) return;
+      const look = r.ui && r.source !== 'builtin' ? 'Look ' + r.ui + ' (downloaded)' : 'Look (built in)';
+      info.append(el('div', {}, 'Blobby ' + r.app), el('div', {}, look));
+    }).catch(() => {});
+  }
+  if (typeof window.blobby.checkUiNow === 'function') {
+    const status = el('div', { class: 'status' });
+    const check = el('button', { class: 'btn no' }, 'Check for a new look now');
+    check.onclick = async () => {
+      if (check.disabled) return;
+      check.disabled = true; status.textContent = 'Checking...';
+      let key = 'failed';
+      try { const r = await window.blobby.checkUiNow(); if (r && CHECK_TEXT[r.status]) key = r.status; } catch (e) { key = 'failed'; }
+      check.disabled = false; status.textContent = CHECK_TEXT[key];
+    };
+    parts.push(check, status);
+  }
+  const gmail = typeof window.blobby.googleStatus === 'function' ? gmailControls(parts) : null;
+  const save = () => {
+    const pending = gmail ? gmail.save() : null; // starts engine and client saves first so main sees them before the link save
+    window.blobby.setCfg({ url: url.value, token: tok.value });
+    return pending;
+  };
+  parts.push(el('div', { class: 'foot' }, el('button', { class: 'btn', onclick: save }, 'Save')));
+  render(header('Settings', v.first ? 'One time setup' : ''), el('div', { class: 'form' }, ...parts));
 }
 
 window.blobby.onView((v) => {

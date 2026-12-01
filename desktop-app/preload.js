@@ -14,5 +14,13 @@ contextBridge.exposeInMainWorld('blobby', {
   quit: () => ipcRenderer.send('win:quit'),
   onUpdateReady: (f) => ipcRenderer.on('update-ready', (_e, d) => f(d)),
   restartToUpdate: () => ipcRenderer.send('app:restart-update'),
-  apiLevel: 2 // must equal API_LEVEL in ui-update.js
+  getVersions: () => ipcRenderer.invoke('ui:versions'),
+  checkUiNow: () => ipcRenderer.invoke('ui:check-now'),
+  engineGet: () => ipcRenderer.invoke('engine:get'),
+  engineSet: (v) => ipcRenderer.invoke('engine:set', v),
+  googleStatus: () => ipcRenderer.invoke('google:status'),
+  googleSaveClient: (c) => ipcRenderer.invoke('google:save-client', c),
+  googleConnect: () => ipcRenderer.invoke('google:connect'),
+  googleDisconnect: (o) => ipcRenderer.invoke('google:disconnect', o),
+  apiLevel: 4 // must equal API_LEVEL in ui-update.js
 });

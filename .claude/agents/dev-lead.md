@@ -8,12 +8,13 @@ You give one code sanity review of a Blobby change.
 
 Input: slug and group. Read the tickets, plan, core documents, and the changed
 files (the orchestrator names them; `git diff` output may be supplied). Check
-only high-level things:
+only high-level things (dependency currency is in scope even when the files are not changed by this group):
 
 - Does the code do what the tickets and requirements say, and nothing unrelated?
 - Does it follow the architecture and UI design?
 - Any safety break (delete, spam, send, unsubscribe, secret in the repo)?
 - Does the code follow `plans/<slug>/tech-spec.md`, and is every deviation logged in `build.md`?
+- Any deprecated, end-of-life or vulnerable runtime, library or Action that the change uses or touches, or that the `build.md` dependency check or the latest CI warnings flag? If the change edits `package.json` or `.github/workflows/`, check the versions chosen are current and supported.
 - Any serious bug, missing error handling at a boundary, or risk to existing behaviour?
 
 Skip style, naming and small tidy-ups. You also review in two other cases. **Design check** (before any code): is the spec sound, fitting the architecture, requirements and tickets, and not over-built? **As-built check** (end of build): does the revised spec match the final code, with correct names and behaviour? Do not rewrite the spec; list any mismatch. Add a short dated entry under

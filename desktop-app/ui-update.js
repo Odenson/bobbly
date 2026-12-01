@@ -6,7 +6,7 @@ const crypto = require('crypto');
 
 const UI_FILES = ['index.html', 'renderer.js', 'panel.html', 'panel.js'];
 const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'";
-const API_LEVEL = 2; // must equal apiLevel in preload.js
+const API_LEVEL = 4; // must equal apiLevel in preload.js
 const SIZE_CAP = 1048576;
 const BASE = 'https://raw.githubusercontent.com/Odenson/bobbly/ui-published/';
 const HOST = 'raw.githubusercontent.com';

@@ -44,9 +44,9 @@ function needFn() {
 t('REQ-053 makeManifest returns uiVersion, apiLevel, expectedScriptVersion, files', () => {
   needFn();
   const d = makeUiDir();
-  const m = makeManifest(d, 'abc1234', 2);
+  const m = makeManifest(d, 'abc1234', 3);
   eq(m.uiVersion, 'abc1234');
-  eq(m.apiLevel, 2);
+  eq(m.apiLevel, 3); // REQ-082 (makeManifest echoes its argument)
   eq(typeof m.expectedScriptVersion, 'number');
   eq(JSON.stringify(Object.keys(m.files).sort()), JSON.stringify(UI_FILES.slice().sort()));
 });
@@ -103,6 +103,7 @@ t('REQ-053 CLI writes four UI files and ui-manifest.json into a new folder', () 
   });
   const m = JSON.parse(read(path.join(out, 'ui-manifest.json')));
   eq(m.uiVersion, 'abc1234');
+  eq(m.apiLevel, 4); // REQ-082: CLI takes apiLevel from API_LEVEL in ui-update.js
   UI_FILES.forEach(n => eq(m.files[n], sha(fs.readFileSync(path.join(out, n)))));
 });
 t('REQ-053 CLI refuses an existing output folder and leaves it unchanged', () => {

@@ -7,9 +7,9 @@ jobs:
   rules:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
       - run: node test/test-rules.js
       - run: node test/test-ui-update.js
       - run: node test/test-manifest.js
@@ -17,3 +17,12 @@ jobs:
       - run: node test/test-code-gs.js
       - run: node test/test-app-update.js
       - run: node test/test-main-ui.js
+      - run: node test/test-orbit.js
+      - run: node test/test-panel-settings.js
+      - run: node test/test-main-gmail.js
+      - run: node test/test-classify.js
+      - run: node test/test-gmail-client.js
+      - run: node test/test-move-log.js
+      - run: node test/test-google-auth.js
+      - run: node test/test-sorter.js
+      - run: node test/test-direct-e2e.js

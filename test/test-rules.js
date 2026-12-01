@@ -49,7 +49,7 @@ t('WV <a@worldvision.com.au>', 'Stories of hope', 'subs');
 t('WV <a@worldvision.com.au>', 'Your sponsorship account', 'review');
 t('Random <a@unknown-shop.com>', 'Big sale', 'junk', { promo: true });
 t('Medibank <a@medibank.com.au>', 'Something', 'review', { promo: true });
-t('Friend <matis.febb@gmail.com>', 'Dinner?', 'keep');
+t('Friend <friend@example.com>', 'Dinner?', 'keep');
 t('Bob <bob@example.com>', 'Hi Gary', 'keep', { replied: true });
 t('Bob <bob@example.com>', 'Hi Gary', 'keep');
 t('News <n@unknown-news.com>', 'Weekly', 'review', { bulk: true });

@@ -17,9 +17,17 @@ and `build.md`.
    say which tests cover it and how. Add rows for new REQ IDs, correct changed
    ones, remove rows for deleted ones. A requirement with no test must say why.
 3. Run every test file and report the result.
+4. **Maintain the test summary report** `docs/test-summary-report.md`. After the
+   final run, update "Current state" (file count, pass state, known gaps, open
+   manual checks) and add a new section at the top of the release list for this
+   build: test files added or changed with their counts, requirements built, gaps
+   and why, manual checks (pending owner unless already done), and a one-line
+   verdict (ready, ready with gaps, or not ready). Take every number from the real
+   run, never from memory. Never rewrite older sections; only close a manual check
+   when told it was done, and say who and when.
 
 Reply with: tests merged or removed, traceability rows changed, remaining
-gaps, and the test result. Keep the table concise.
+gaps, the test result, and the report section you added. Keep the table concise.
 
 ## Asking for input
 

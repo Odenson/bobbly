@@ -15,7 +15,7 @@ recommended answer with each.
 ## Core documents
 
 Everything reads the core documents in `docs/`: `requirements.md`,
-`architecture.md`, `ui-design.md`, `test-traceability.md`. They change **only
+`architecture.md`, `ui-design.md`, `test-traceability.md`, `test-summary-report.md`. They change **only
 here**, in the same PR as the code (requirements manager and testing lead, plus
 architecture and UI docs if a ticket says so).
 
@@ -101,7 +101,10 @@ Then the next group. Do not push yet.
   Spawn **dev-lead** once to check the revised spec against the code.
 - Spawn **testing-lead**: it de-duplicates tests across the whole suite, keeps
   them lean, and updates `docs/test-traceability.md` for the requirements built.
-  Run all tests again.
+  Run all tests again, then it adds this release's section to
+  `docs/test-summary-report.md` (real counts, gaps, manual checks pending the
+  owner, verdict). Spawn **dev-lead** to check the report's numbers against the
+  run you just did.
 - Spawn **requirements-manager in apply mode**: it updates
   `docs/requirements.md` to match what was built. Spawn the developer or
   dev-lead to update `docs/architecture.md` and `docs/ui-design.md` if the build
@@ -115,7 +118,7 @@ Then the next group. Do not push yet.
    repo and session require), assign the owner, and subscribe to its activity.
 3. When CI is green, squash-merge it (standing permission from the owner; always
    squash). If CI fails, fix the root cause; never skip a test.
-4. Tell the owner: what was built, where the technical specification is, what to try, and the PR. If `Code.gs` changed,
+4. Tell the owner: what was built, where the technical specification is, what to try, the test verdict from `docs/test-summary-report.md`, and the PR. If `Code.gs` changed,
    remind them it needs **Deploy > Manage deployments > New version**. If the
    change should ship to the installed app, offer `/release-blobby`.
 

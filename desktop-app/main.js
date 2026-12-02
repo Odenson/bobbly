@@ -34,7 +34,7 @@ const prefs = { preload: path.join(__dirname, 'preload.js'), contextIsolation: t
 let uiSource = { dir: __dirname, manifest: null, source: 'builtin' };
 let pendingUi = false, winLoaded = false, pendingMood = null;
 let scriptWarned = false, apiLevelShown = false, failShownFor = null;
-const EXPECTED_SCRIPT_VERSION = 1; // overridden by a verified manifest's expectedScriptVersion
+const EXPECTED_SCRIPT_VERSION = 2; // overridden by a verified manifest's expectedScriptVersion
 let expectedScriptVersion = EXPECTED_SCRIPT_VERSION;
 
 function useExpectedVersion() {

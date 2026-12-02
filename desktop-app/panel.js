@@ -37,11 +37,12 @@ const colSubj = { h: 'Subject', cell: (it) => el('td', { class: 's', title: it.s
 const colRule = { h: 'Why', cell: (it) => el('td', { class: 'r' }, it.rule) };
 const colTime = { h: 'When', cell: (it) => el('td', { class: 'r' }, it.time ? new Date(it.time).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '') };
 
-function chips(keys, counts, total, current, onPick, allLabel) {
+function chips(keys, counts, total, current, onPick, allLabel, extra) {
   const row = el('div', { class: 'chips' });
   const add = (k, text) => row.append(el('button', { class: 'chip' + (current === k ? ' on' : ''), onclick: () => onPick(k) }, text));
   add('all', allLabel + ' ' + total);
   keys.forEach((k) => add(k, (NAMES[k] || k) + ' ' + (counts[k] || 0)));
+  if (extra) add(extra.key, extra.text);
   return row;
 }
 
@@ -49,13 +50,14 @@ function showPreview(v) {
   const d = v.data, items = d.items || [];
   const moving = items.filter((i) => i.label !== 'keep');
   const counts = {}; items.forEach((i) => { counts[i.label] = (counts[i.label] || 0) + 1; });
+  const unread = items.filter((i) => i.unread).length;
   filter = filter || 'all';
-  const shown = filter === 'all' ? moving : items.filter((i) => i.label === filter);
+  const shown = filter === 'all' ? moving : filter === 'unread' ? items.filter((i) => i.unread) : items.filter((i) => i.label === filter);
   const title = v.intent === 'sort' ? `Ready to sort ${moving.length} emails` : `I'd sort ${moving.length} of ${d.scanned} emails`;
   const foot = el('div', { class: 'foot' }, el('span', {}, 'Nothing moves until you press Sort. Click a row to open it in Gmail.'),
     moving.length ? el('button', { class: 'btn', onclick: () => window.blobby.cmd('sort-run') }, `Sort these ${moving.length}`) : '');
   render(header(title, 'Check the list, then press Sort'),
-    chips(['junk', 'subs', 'orders', 'review', 'keep'], counts, moving.length, filter, (k) => { filter = k; showPreview(v); }, 'To move'),
+    chips(['junk', 'subs', 'orders', 'review', 'keep'], counts, moving.length, filter, (k) => { filter = k; showPreview(v); }, 'To move', { key: 'unread', text: 'Unread ' + unread }),
     table(shown, d.account, [colLabel, colFrom, colSubj, colRule]), foot);
 }
 
@@ -75,6 +77,7 @@ function showSorted(v) {
 function showLog(v) {
   const d = v.data, items = d.items || [];
   const counts = {}; items.forEach((i) => { const k = labelKey(i.label); counts[k] = (counts[k] || 0) + 1; });
+  if (filter === 'unread') filter = 'all';
   filter = filter || 'all';
   const shown = filter === 'all' ? items : items.filter((i) => labelKey(i.label) === filter);
   render(header('What I sorted', `latest ${items.length} moves, newest first`),

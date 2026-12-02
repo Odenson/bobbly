@@ -15,7 +15,7 @@
  */
 
 // Bump when behaviour changes. Every doGet reply carries it; Blobby warns if it is older than expected.
-var SCRIPT_VERSION = 1;
+var SCRIPT_VERSION = 2;
 
 var CONFIG = {
   SECRET: 'CHANGE-ME-to-a-long-random-phrase',
@@ -223,7 +223,7 @@ function scan_(limit) {
       bulk: !!header_(first, 'List-Unsubscribe') || /bulk|list/i.test(header_(first, 'Precedence'))
     };
     var d = classify(info);
-    out.push({ thread: t, id: t.getId(), from: first.getFrom(), subject: first.getSubject(), action: d.action, rule: d.rule });
+    out.push({ thread: t, id: t.getId(), from: first.getFrom(), subject: first.getSubject(), action: d.action, rule: d.rule, unread: t.isUnread() });
   }
   return out;
 }
@@ -238,7 +238,7 @@ function summarise_(rows, mode) {
     }
   });
   var items = rows.map(function (r) {
-    return { id: r.id, from: r.from.replace(/<.*>/, '').trim() || r.from, subject: r.subject, label: r.action, rule: r.rule };
+    return { id: r.id, from: r.from.replace(/<.*>/, '').trim() || r.from, subject: r.subject, label: r.action, rule: r.rule, unread: !!r.unread };
   });
   return { mode: mode, account: me_(), scanned: rows.length, counts: counts, samples: samples, items: items,
            wouldMove: counts.junk + counts.subs + counts.orders + counts.review };

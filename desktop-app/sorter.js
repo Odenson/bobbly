@@ -26,7 +26,7 @@ function summarise(rows, mode, account) {
     counts[r.action]++;
     if (samples[r.action] && samples[r.action].length < 6) samples[r.action].push({ from: stripFrom(r.from), subject: r.subject, rule: r.rule });
   });
-  const items = rows.map(function (r) { return { id: r.id, from: stripFrom(r.from), subject: r.subject, label: r.action, rule: r.rule }; });
+  const items = rows.map(function (r) { return { id: r.id, from: stripFrom(r.from), subject: r.subject, label: r.action, rule: r.rule, unread: !!r.unread }; });
   return { mode: mode, account: account, scanned: rows.length, counts: counts, samples: samples, items: items,
     wouldMove: counts.junk + counts.subs + counts.orders + counts.review };
 }
@@ -107,7 +107,8 @@ function createSorter(opts) {
         bulk: !!header(first, 'List-Unsubscribe') || /bulk|list/i.test(header(first, 'Precedence'))
       };
       const d = classify(info);
-      rows.push({ id: list[i].id, from: from, subject: info.subject, action: d.action, rule: d.rule });
+      rows.push({ id: list[i].id, from: from, subject: info.subject, action: d.action, rule: d.rule,
+        unread: msgs.some(function (m) { return (m.labelIds || []).indexOf('UNREAD') >= 0; }) });
     });
     return { rows: rows, skipped: skipped };
   }

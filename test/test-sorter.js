@@ -172,11 +172,52 @@ async function t(name, fn) {
     eq(r.items.map(i => i.id), ['t-junk', 't-subs', 't-order', 't-bulk', 't-star', 't-mine', 't-friend', 't-cc', 't-draft', 't-plain'], 'REQ-094 items keep input order');
     r.items.forEach(i => check(i.label === EXPECT[i.id], 'R12 label for ' + i.id + ' is ' + EXPECT[i.id] + ' (got ' + i.label + ')'));
     const j = r.items[0];
-    eq(Object.keys(j).sort(), ['from', 'id', 'label', 'rule', 'subject'], 'REQ-094 item fields');
+    eq(Object.keys(j).sort(), ['from', 'id', 'label', 'rule', 'subject', 'unread'], 'REQ-094 item fields (REQ-106 adds unread)');
     check(j.from === 'Shop' && j.subject === 'Big sale' && /Promotions/.test(j.rule), 'REQ-094 from has <..> stripped; rule text from classify');
     eq(Object.keys(r.samples).sort(), ['junk', 'orders', 'review', 'subs'], 'REQ-094 samples keys');
     eq(r.samples.junk, [{ from: 'Shop', subject: 'Big sale', rule: j.rule }], 'REQ-094 sample fields');
     check(!('scriptVersion' in r), 'REQ-094 no scriptVersion');
+  });
+
+  // ------------------------------------------------------------ REQ-106 unread flag
+  await t('preview unread flag', async () => {
+    const g = makeGmail({ empty: true });
+    g.add('u-one', [msg('A <a@x.org>', 'one', ['INBOX']), msg('A <a@x.org>', 'two', ['INBOX', 'UNREAD'])]);   // unread on a later message
+    g.add('u-first', [msg('B <b@x.org>', 'first', ['INBOX', 'UNREAD']), msg('B <b@x.org>', 'second', ['INBOX'])]);
+    g.add('u-read', [msg('C <c@x.org>', 'read', ['INBOX']), msg('C <c@x.org>', 'read2', ['INBOX', 'STARRED'])]);
+    g.add('u-junk', [msg('Shop <deals@randomshop.com>', 'Big sale', ['INBOX', 'UNREAD'])], true);   // moved category, unread
+    g.add('u-keep', [msg('Bob <bob@x.org>', 'Lunch', ['INBOX', 'UNREAD'])]);                         // keep category, unread
+    const m = mk({ gmail: g });
+    const r = await m.sorter.preview();
+    const by = {}; r.items.forEach(i => { by[i.id] = i; });
+    check(by['u-one'].unread === true, 'REQ-106 UNREAD on any one message (later) -> true');
+    check(by['u-first'].unread === true, 'REQ-106 UNREAD on the first message -> true');
+    check(by['u-read'].unread === false, 'REQ-106 no UNREAD -> false');
+    check(by['u-junk'].unread === true && by['u-junk'].label === 'junk', 'REQ-106 unread item in a move category');
+    check(by['u-keep'].unread === true && by['u-keep'].label === 'keep', 'REQ-106 unread keep item');
+    r.items.forEach(i => check(typeof i.unread === 'boolean', 'REQ-106 unread is boolean for ' + i.id));
+    check(r.counts.keep === 4 && r.wouldMove === 1, 'REQ-106 unread does not change counts/wouldMove (' + JSON.stringify(r.counts) + ')');
+  });
+  await t('unread adds no Gmail calls and keeps 100 limit', async () => {
+    const calls = (withUnread) => {
+      const g = makeGmail({ empty: true });
+      for (let i = 0; i < 5; i++) g.add('c' + i, [msg('P <p' + i + '@x.org>', 's' + i, withUnread ? ['INBOX', 'UNREAD'] : ['INBOX'])]);
+      return mk({ gmail: g }).sorter.preview().then(() => g);
+    };
+    const a = await calls(true), b = await calls(false);
+    eq(a.calls.map(c => c.fn), b.calls.map(c => c.fn), 'REQ-106 same Gmail calls whether threads are unread or not');
+    check(a.count('getThread') === 5, 'REQ-106 one getThread per thread, no extra fetch (' + a.count('getThread') + ')');
+    check(a.count('getLabel') === 0 || b.count('getLabel') === a.count('getLabel'), 'REQ-106 no extra label calls');
+    check(a.calls.every(c => ['listThreads', 'getThread', 'listLabels', 'getLabel', 'getProfile'].indexOf(c.fn) >= 0), 'REQ-106 only existing read calls');
+    const inbox = a.calls.find(c => c.fn === 'listThreads' && /^in:inbox/.test(c.q) && !/category/.test(c.q));
+    check(inbox && inbox.max === 100, 'REQ-023 scan size still 100');
+  });
+  await t('sort reply items unaffected by unread', async () => {
+    const g = makeGmail({ empty: true });
+    g.add('s-1', [msg('Shop <deals@randomshop.com>', 'Big sale', ['INBOX', 'UNREAD'])], true);
+    const m = mk({ gmail: g });
+    const r = await m.sorter.sort();
+    check(r.moved === 1 && !r.error, 'REQ-094 sort still moves an unread thread (' + JSON.stringify(r) + ')');
   });
 
   await t('preview writes nothing', async () => {

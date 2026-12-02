@@ -26,10 +26,10 @@ function load() {
 }
 const reply = (ctx, p) => JSON.parse(ctx.doGet({ parameter: p }).getContent());
 
-t('REQ-062 SCRIPT_VERSION is a positive integer (value 1)', () => {
+t('REQ-062 SCRIPT_VERSION is a positive integer (value 2)', () => {
   const ctx = load();
   const v = vm.runInContext('typeof SCRIPT_VERSION === "undefined" ? undefined : SCRIPT_VERSION', ctx);
-  if (v !== 1) throw new Error('SCRIPT_VERSION is ' + v + ', expected 1');
+  if (v !== 2) throw new Error('SCRIPT_VERSION is ' + v + ', expected 2');
 });
 t('REQ-062 source has bump comment near SCRIPT_VERSION', () => {
   if (!/bump[^\n]*behaviou?r/i.test(code)) throw new Error('no "bump when behaviour changes" comment');
@@ -37,19 +37,19 @@ t('REQ-062 source has bump comment near SCRIPT_VERSION', () => {
 for (const a of ['status', 'preview', 'sort', 'undo', 'changes']) {
   t('REQ-062 ' + a + ' reply has scriptVersion', () => {
     const ctx = load(), r = reply(ctx, { token: 'good-secret', action: a });
-    if (r.scriptVersion !== 1) throw new Error('scriptVersion=' + r.scriptVersion);
+    if (r.scriptVersion !== 2) throw new Error('scriptVersion=' + r.scriptVersion);
   });
 }
 t('REQ-062 error reply after valid secret has scriptVersion', () => {
   const ctx = load(); ctx.status_ = () => { throw new Error('boom'); };
   const r = reply(ctx, { token: 'good-secret', action: 'status' });
   if (!r.error) throw new Error('expected error reply');
-  if (r.scriptVersion !== 1) throw new Error('scriptVersion=' + r.scriptVersion);
+  if (r.scriptVersion !== 2) throw new Error('scriptVersion=' + r.scriptVersion);
 });
 t('REQ-062 wrong-token reply has scriptVersion (spec choice)', () => {
   const ctx = load(), r = reply(ctx, { token: 'bad', action: 'status' });
   if (!r.error) throw new Error('expected error reply');
-  if (r.scriptVersion !== 1) throw new Error('scriptVersion=' + r.scriptVersion);
+  if (r.scriptVersion !== 2) throw new Error('scriptVersion=' + r.scriptVersion);
 });
 t('REQ-062 reply keeps its own fields', () => {
   const ctx = load(); ctx.status_ = () => ({ ok: true, n: 7 });
@@ -113,10 +113,10 @@ t('REQ-084 old single message is gone', () => {
   for (const e of [m.a.error, m.b.error, m.c.error])
     if (/Wrong or missing token/.test(e || '')) throw new Error('old message still used');
 });
-t('REQ-084 each error reply has scriptVersion 1', () => {
+t('REQ-084 each error reply has scriptVersion 2', () => {
   const m = msgs();
   for (const k of ['a', 'a2', 'b', 'b2', 'c'])
-    if (m[k].scriptVersion !== 1) throw new Error(k + ' scriptVersion=' + m[k].scriptVersion);
+    if (m[k].scriptVersion !== 2) throw new Error(k + ' scriptVersion=' + m[k].scriptVersion);
 });
 t('REQ-005 error replies never contain the real secret', () => {
   const real = 'good-secret-xyz-123';
@@ -132,8 +132,63 @@ t('REQ-005 correct secret still works and runs the action', () => {
   if (r.error || r.ok !== true) throw new Error('rejected: ' + JSON.stringify(r));
   if (ran.join() !== 'sort') throw new Error('ran: ' + ran);
 });
-t('REQ-084 SCRIPT_VERSION unchanged (1)', () => {
+t('REQ-084 / REQ-106 SCRIPT_VERSION is the integer 2 (raised by REQ-106)', () => {
   const v = vm.runInContext('SCRIPT_VERSION', load());
-  if (v !== 1) throw new Error('SCRIPT_VERSION is ' + v);
+  if (v !== 2) throw new Error('SCRIPT_VERSION is ' + v);
+});
+
+// ---- REQ-106: unread flag on items (scan_ / summarise_) ----
+function mkMsg(from, subject) {
+  return { getFrom: () => from, getSubject: () => subject, getHeader: () => '', isDraft: () => false };
+}
+function mkThread(id, unread, withMethod) {
+  const t = { getId: () => id, hasStarredMessages: () => false };
+  if (withMethod !== false) t.isUnread = () => unread;
+  return t;
+}
+function loadScan(threads) {
+  const ctx = load();
+  ctx.me_ = () => 'me@example.com';
+  ctx.repliedToSet_ = () => ({});
+  ctx.GmailApp = {
+    search: (q) => (/category:promotions/.test(q) ? [] : threads),
+    getMessagesForThreads: (ts) => ts.map(t => [mkMsg('Bob <bob@x.org>', 'Lunch ' + t.getId())])
+  };
+  return ctx;
+}
+t('REQ-106 scan_ row: unread thread gives unread true, read thread gives false', () => {
+  const ctx = loadScan([mkThread('a', true), mkThread('b', false)]);
+  const rows = ctx.scan_(100);
+  if (rows.length !== 2) throw new Error('rows=' + rows.length);
+  if (rows[0].unread !== true) throw new Error('a unread=' + rows[0].unread);
+  if (rows[1].unread !== false) throw new Error('b unread=' + rows[1].unread);
+});
+t('REQ-106 preview items carry a boolean unread (true and false)', () => {
+  const ctx = loadScan([mkThread('a', true), mkThread('b', false)]);
+  const r = ctx.summarise_(ctx.scan_(100), 'preview');
+  if (r.items[0].unread !== true || r.items[1].unread !== false) throw new Error(JSON.stringify(r.items));
+  r.items.forEach(i => { if (typeof i.unread !== 'boolean') throw new Error('not boolean'); });
+});
+t('REQ-106 summarise_: row with no unread gives false (older data)', () => {
+  const ctx = load(); ctx.me_ = () => 'me@example.com';
+  const r = ctx.summarise_([{ id: 'x', from: 'A <a@b.c>', subject: 's', action: 'keep', rule: 'r' }], 'preview');
+  if (r.items[0].unread !== false) throw new Error('unread=' + r.items[0].unread);
+});
+t('REQ-106 summarise_: unread keep item is true too', () => {
+  const ctx = load(); ctx.me_ = () => 'me@example.com';
+  const r = ctx.summarise_([{ id: 'x', from: 'A', subject: 's', action: 'keep', rule: 'r', unread: true }], 'preview');
+  if (r.items[0].unread !== true) throw new Error('unread=' + r.items[0].unread);
+});
+t('REQ-106 unread does not change counts, wouldMove or samples', () => {
+  const ctx = load(); ctx.me_ = () => 'me@example.com';
+  const mkRows = (u) => [
+    { id: '1', from: 'A <a@b.c>', subject: 's1', action: 'junk', rule: 'r1', unread: u },
+    { id: '2', from: 'B', subject: 's2', action: 'keep', rule: 'r2', unread: u },
+    { id: '3', from: 'C', subject: 's3', action: 'subs', rule: 'r3', unread: u }];
+  const a = ctx.summarise_(mkRows(true), 'preview'), b = ctx.summarise_(mkRows(false), 'preview');
+  if (JSON.stringify(a.counts) !== JSON.stringify({ junk: 1, subs: 1, orders: 0, review: 0, keep: 1 })) throw new Error('counts ' + JSON.stringify(a.counts));
+  if (a.wouldMove !== 2 || b.wouldMove !== 2) throw new Error('wouldMove');
+  if (JSON.stringify(a.counts) !== JSON.stringify(b.counts) || JSON.stringify(a.samples) !== JSON.stringify(b.samples)) throw new Error('differs by unread');
+  if ('unread' in a.samples.junk[0]) throw new Error('samples must not carry unread');
 });
 process.exit(fail ? 1 : 0);

@@ -138,8 +138,8 @@ t('REQ-066 open:mail stays limited to Gmail URLs', () => {
 });
 
 // ---------- script version (REQ-063) ----------
-t('REQ-063 EXPECTED_SCRIPT_VERSION is 1 and a manifest expectedScriptVersion overrides it', () => {
-  ok(/EXPECTED_SCRIPT_VERSION\s*=\s*1\b/.test(main), 'EXPECTED_SCRIPT_VERSION = 1 not found');
+t('REQ-063 EXPECTED_SCRIPT_VERSION is 2 (REQ-106 bump) and a manifest expectedScriptVersion overrides it', () => {
+  ok(/EXPECTED_SCRIPT_VERSION\s*=\s*2\b/.test(main), 'EXPECTED_SCRIPT_VERSION = 2 not found');
   ok(/expectedScriptVersion/.test(main), 'manifest expectedScriptVersion not used');
   ok(/typeof[^;\n]*expectedScriptVersion[^;\n]*['"]number['"]|Number\.isInteger\([^)]*expectedScriptVersion|isFinite\([^)]*expectedScriptVersion/.test(main),
     'override should apply only when expectedScriptVersion is a number');
@@ -218,12 +218,12 @@ t('REQ-063 behaviour: scriptVersion lower than expected warns', async () => {
 });
 t('REQ-063 behaviour: scriptVersion equal to expected does not warn', async () => {
   const h = harness();
-  await withFetch(jsonReply({ scriptVersion: 1, scanned: 1 }), async () => { await h.api('status'); await h.api('preview'); });
+  await withFetch(jsonReply({ scriptVersion: 2, scanned: 1 }), async () => { await h.api('status'); await h.api('preview'); });
   eq(h.warns().length, 0);
 });
 t('REQ-063 behaviour: error reply with a current scriptVersion does not warn', async () => {
   const h = harness();
-  await withFetch(jsonReply({ error: 'Wrong token', scriptVersion: 1 }), () => h.api('status'));
+  await withFetch(jsonReply({ error: 'Wrong token', scriptVersion: 2 }), () => h.api('status'));
   eq(h.warns().length, 0);
 });
 t('REQ-063 behaviour: network failure (no reply) is not "outdated" and does not use up the one warning', async () => {

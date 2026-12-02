@@ -146,7 +146,7 @@ Gary wants to see, add and change the sorting rules from inside Blobby on the ne
 
 ### B-012 — Unread filter in the review side sheet
 
-- **Status:** 📋 plan complete (2026-12-02)
+- **Status:** 🔨 building (2026-12-02)
 - **Slug:** unread-filter
 - **Kind:** feature
 - **Area:** side sheet

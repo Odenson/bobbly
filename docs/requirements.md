@@ -37,7 +37,7 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-030: Blobby sits bottom right, always on top, and can be dragged.
 - REQ-031: Round buttons give Preview, Sort and Review; a gear opens Settings. They are shown only as described in REQ-067 to REQ-071.
 - REQ-032: Sort first shows the preview. Nothing moves until the owner presses "Sort these N".
-- REQ-033: The preview lists each thread with label, from, subject and rule, filterable by label.
+- REQ-033: The preview lists each thread with label, from, subject and rule, filterable by label and by an "Unread" chip (see REQ-107).
 - REQ-034: Clicking a row opens that email in Gmail.
 - REQ-035: After a sort, the owner can undo the batch, after a second confirming press.
 - REQ-036: The log shows the latest 200 moves, newest first, with undone moves struck through.
@@ -88,7 +88,7 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-081: Scheduled and manual look checks share one in-progress flag, so two checks never run at once. While a check is running, pressing the button (again, or during a scheduled check) starts no second check or download. The press shows "A check is already running. Try again soon." and the button is enabled again.
 - REQ-082: `apiLevel` in `preload.js` and `API_LEVEL` in `ui-update.js` are both 4 and equal. A level-3 app does not load a level-4 look (REQ-059).
 - REQ-083: If the app does not offer `getVersions` or `checkUiNow`, Settings hides the version lines and the button respectively, and still saves the link and secret normally.
-- REQ-084: `Code.gs` replies with a different message for each case: (a) the default secret is still in Code.gs, (b) no token was sent, (c) a token was sent but does not match. The default-secret case (a) wins even if a token is sent. The replies still include `scriptVersion` (REQ-062). `SCRIPT_VERSION` is not changed.
+- REQ-084: `Code.gs` replies with a different message for each case: (a) the default secret is still in Code.gs, (b) no token was sent, (c) a token was sent but does not match. The default-secret case (a) wins even if a token is sent. The replies still include `scriptVersion` (REQ-062). The version is raised to 2 by REQ-106.
 - REQ-085: The `package.json` version is higher than 1.2.0 (now 1.3.0), so the installer release updates installed apps.
 - REQ-086: The version and manual-check calls never return the secret or the link, and never log them. Only the app version, the look version (first 7 characters) and its source, or a check status, are returned.
 
@@ -101,7 +101,7 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-091: Only the `gmail.modify` scope is requested.
 - REQ-092: The refresh token is stored only encrypted with Electron `safeStorage` in the user data folder. If encryption is not available, nothing is stored, the sign-in page is not opened, and Blobby says why in plain words. Access tokens are never written to disk.
 - REQ-093: When connected, Settings shows "Connected as <address>". "Disconnect" calls Google's revoke endpoint, deletes the stored token and shows "Not connected". The client ID and secret are kept unless the owner ticks "forget" in the same step, which clears them too. If revoke fails, the local token is still removed.
-- REQ-094: On the direct engine, `status`, `preview`, `sort`, `undo` and `changes` return the same fields the side sheet reads today (`account`, `scanned`, `counts`, `samples`, `items`, `wouldMove`, `moved`, `runId`, `restored`, `note`, label counts), so the sheet shows them unchanged.
+- REQ-094: On the direct engine, `status`, `preview`, `sort`, `undo` and `changes` return the same fields the side sheet reads today (`account`, `scanned`, `counts`, `samples`, `items` (each with `unread`, see REQ-106), `wouldMove`, `moved`, `runId`, `restored`, `note`, label counts), so the sheet shows them unchanged.
 - REQ-095: For the same input, the direct engine's `classify.js` gives the same decision and rule as `Code.gs`. A parity test fails if they differ.
 - REQ-096: The Gmail client offers only: list threads, get thread (metadata), modify labels (add one of the four `ai-*` labels and remove `INBOX`; undo the reverse), list labels, get label, create label (only the four `ai-*` names), get profile. It has no trash, delete, spam, send, draft-send or unsubscribe call. A test scans the module source for those endpoints.
 - REQ-097: Every direct move is appended to the local move log before the next thread is processed. If one thread fails, the run continues, the failure is counted and reported, and the successful moves stay logged and undoable. If the run cannot continue (sign-in revoked or missing, consent needed, no internet, quota) or the log cannot be written, the run stops with a plain error that says how many moved and that Undo puts them back.
@@ -113,3 +113,6 @@ Changed only by `/build-feature`, in the same PR as the code. Planned changes li
 - REQ-103: If the app lacks the new Google bridge calls, Settings hides the new controls and still saves the link and secret.
 - REQ-104: `docs/SETUP.md` has a step-by-step Google Cloud setup ("Part 1b"). No client ID, client secret, token or Google project detail is in the repo.
 - REQ-105: Every new module is listed in `package.json` `build.files`. A test (`test-main-ui.js`) checks that each local `require` in `main.js`, and in the modules it loads, is in `build.files`.
+- REQ-106: Every preview item, from both `Code.gs` (`scan_`/`summarise_`) and the direct engine (`sorter.js`), carries a boolean `unread`. It is true when the thread has at least one unread message (Apps Script: `isUnread()`; direct: `UNREAD` label on any message), otherwise false. An item from an older script with no `unread` is treated as false. It adds no Gmail request and does not change the scan size (REQ-023).
+- REQ-107: The preview side sheet shows an "Unread N" chip after the category chips. N is the number of scanned items with `unread` true, in every category including "Staying in inbox". Picking it lists exactly those items. Other chips and "To move" list and count as before, and an unread item still appears under its own category. Counts in the title, `wouldMove` and the "Sort these N" button do not change.
+- REQ-108: The "What I sorted" log has no Unread chip. Opening it after the Unread chip was picked in the preview shows the full log (filter reset to "all"), not an empty list.

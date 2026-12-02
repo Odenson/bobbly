@@ -13,7 +13,7 @@ Components touched:
 | `desktop-app/sorter.js` | `scan` and `summarise` carry `unread`. |
 | `desktop-app/panel.js` | Unread chip and filter in `showPreview` (lines 53-60); filter reset in `showLog` (line 80); `chips` gets `extra` (line 40). |
 | `desktop-app/main.js` | `EXPECTED_SCRIPT_VERSION` 1 -> 2 (line 37). |
-| docs | requirements, ui-design, architecture, test-traceability (T-05, 06, 09, 11). **Not done at the time of this as-built check** (see Docs below). |
+| docs | requirements, ui-design, architecture done; test-traceability still open (see Docs below). |
 
 `main.js`, `preload.js`, IPC and `toPanel` pass `items` through untouched (no `items` use in `main.js`), so the field reaches the panel with no change. `apiLevel` stays 4 (no new bridge call). `panel.js` is a UI file: it goes live on merge to `main`. `Code.gs` and `sorter.js` change behaviour, so `Code.gs` needs a manual redeploy and `sorter.js` needs an app release (owner decisions, not part of the build).
 
@@ -56,11 +56,12 @@ Each file runs with `node test/<file>`; all `test/test-*.js` pass (build.md). T-
 - `test/test-panel-unread.js` (new, REQ-107, REQ-108): runs `panel.js` in a vm. Covers: "Unread N" chip counts every category incl. `keep`; chip after the category chips; picking it lists exactly the unread items with their own label tags; unread item still under its category chip and "To move"; other chip counts unchanged; no `unread` field -> "Unread 0"; missing `items` -> "Unread 0", no throw; title (preview and sort intent) and "Sort these N" unchanged, button still sends `sort-run`; unread-only-in-`keep` case; `NAMES` unchanged; log view has no Unread chip and is full after `'unread'` was picked (also via sorted view); log category chips still filter; re-opening preview after the log starts at "To move"; no `innerHTML`. Added to `.github/workflows/test.yml` (line 22) and `publish-ui.yml` (line 34).
 - `test/test-main-ui.js` (lines 141-142): `EXPECTED_SCRIPT_VERSION = 2` regex; title updated.
 - `test/test-manifest.js`: unchanged; derives the version from `Code.gs`.
-- Docs: `docs/test-traceability.md` rows for REQ-106, 107, 108 and the REQ-033/094 `unread` mentions are **not yet written**.
+- Docs: `docs/test-traceability.md` rows for REQ-106, 107, 108 and the REQ-033/094 `unread` mentions are **not yet written** (see Docs).
 - Manual (owner, T-13, open): redeploy `Code.gs`; leave one email unread; preview; press Unread; only it shows and it also shows under its category; "What I sorted" has no Unread chip. Check on both engines in use.
 
-## Docs (open)
-At this check, `docs/requirements.md`, `docs/test-traceability.md`, `docs/architecture.md` and the UI design doc hold no mention of REQ-106/107/108 or `unread`. Still to do (T-05, 06, 09, 11): add REQ-106/107/108; edit REQ-084 (drops "`SCRIPT_VERSION` is not changed"; it is now 2) and its traceability row ("`SCRIPT_VERSION` still 1"); add the `unread` field to REQ-033/094 and the traceability rows; update `requirements-changes.md`. Until then the docs disagree with the code on `SCRIPT_VERSION`.
+## Docs
+Done: `docs/requirements.md` (REQ-033, 084, 094, 106, 107, 108), `docs/architecture.md` (item shape, direct-engine `unread`), `docs/ui-design.md` (Preview chips).
+Still open (T-11): `docs/test-traceability.md` has no rows for REQ-106/107/108, no `unread` mention in REQ-033/094 rows, and its REQ-084 row still says "`SCRIPT_VERSION` still 1" (it is 2). `docs/RELEASING.md` lines 46 and 54 describe the v1.1.0 rollout (`SCRIPT_VERSION = 1`); history, left as is.
 
 ## Deploy
 1. Merge to `main`: `panel.js` and `Code.gs` changes publish a new UI folder automatically (manifest `expectedScriptVersion` = 2).

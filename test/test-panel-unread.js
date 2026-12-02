@@ -65,7 +65,7 @@ t('REQ-107 Unread chip comes after the category chips', () => {
   eq(texts[texts.length - 1], 'Unread 4'); ok(texts.length >= 7, 'expected To move + 5 category + Unread: ' + texts);
   eq(texts[0], 'To move 5');
 });
-t('REQ-107 picking Unread lists exactly the unread items (keep included)', () => {
+t('REQ-107, REQ-033 picking Unread lists exactly the unread items (keep included)', () => {
   const s = setup(); s.open(prev(ITEMS));
   s.click(s.chip(/^Unread/));
   eq(s.subjects().sort(), ['S1', 'S3', 'S6', 'S7']);

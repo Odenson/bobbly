@@ -7,13 +7,23 @@ Which test covers which requirement is in `test-traceability.md`.
 
 ## Current state (v1.3.0, 2026-12-02)
 
-- 16 test files, all passing on `main`. CI runs every file on each PR and on `main`.
+- 18 test files, all passing (2026-12-02, unread-filter build, not yet merged to `main`). CI runs every file on each PR and on `main`.
 - Known gaps (no automated test): REQ-001, 002, 003 and 023 on the Apps Script
-  engine (no Gmail stub), REQ-030, 032 to 036, 038, 039 (Electron UI, checked by
+  engine (no Gmail stub), REQ-030, 032, 034 to 036, 038, 039 (Electron UI, checked by
   hand), REQ-008, 064 and 104 (docs or review only).
-- Manual checks still open: the six B-001 checks (1 to 6 in
+- Manual checks still open: unread-filter (pending Gary): redeploy `Code.gs` and see the Unread chip. The six B-001 checks (1 to 6 in
   `plans/self-updating-ui/tech-spec.md`). The 1.1.0 install and script deploy
   worked, but the live `ui-published` update has not been confirmed.
+
+## unread-filter (2026-12-02): Unread chip in the review side sheet (T-11)
+
+- Test files added: `test-panel-unread.js` (19 checks), `test-report.js` (13 checks).
+- Test files changed: `test-code-gs.js` (27 checks, REQ-106 and version 2), `test-sorter.js` (296 checks, `unread` field, no extra Gmail calls), `test-main-ui.js` (54 checks, expected version 2), `test-direct-e2e.js` (7 checks, one test name now cites REQ-094).
+- Requirements built: REQ-033, 084, 094 (changed); REQ-106, 107, 108 (new).
+- Full run: 18 files, 439 named checks, all pass (`node scripts/make-test-report.js unread-filter`). Report in `plans/unread-filter/test-report.md` and `.html`.
+- Gaps: none new. Real Apps Script `isUnread()` is only tested against a stub (the Apps Script engine has no Gmail stub, as before).
+- Manual checks: pending Gary: redeploy `Code.gs` (version 2) and see the Unread chip. Until then every PC warns "script out of date".
+- Verdict: ready. Release only after Gary redeploys `Code.gs`.
 
 ## v1.3.0 baseline (2026-12-02)
 

@@ -68,7 +68,7 @@ function fakeNet() {
 async function withNet(net, fn) { const r = global.fetch; global.fetch = net.f; try { return await fn(); } finally { global.fetch = r; } }
 const writes = (net) => net.log.filter((c) => c.method !== 'GET');
 
-t('REQ-087/094: direct engine preview returns the fields the sheet reads and reaches Gmail only', async () => {
+t('REQ-087, REQ-094: direct engine preview returns the fields the sheet reads and reaches Gmail only', async () => {
   const m = boot({ engine: 'direct' }), net = fakeNet();
   const r = await withNet(net, () => m.callApi('preview'));
   ok(!r.error, 'preview error: ' + JSON.stringify(r));

@@ -25,6 +25,11 @@ and `build.md`.
    verdict (ready, ready with gaps, or not ready). Take every number from the real
    run, never from memory. Never rewrite older sections; only close a manual check
    when told it was done, and say who and when.
+5. **Generate the feature test report.** Run `node scripts/make-test-report.js <slug>`.
+   It runs every test file and writes `plans/<slug>/test-report.md` and
+   `test-report.html` from the real run. Never edit them by hand. If a requirement
+   shows `NO` (no passing test), say why in your reply and in the summary report's
+   gaps. A non-zero exit means a test fails: stop and report it.
 
 Reply with: tests merged or removed, traceability rows changed, remaining
 gaps, the test result, and the report section you added. Keep the table concise.

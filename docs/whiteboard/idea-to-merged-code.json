@@ -379,6 +379,16 @@
    "toSide": "top",
    "type": "arrow"
   },
+  "b48": {
+   "color": "white",
+   "h": 110,
+   "kind": "document",
+   "text": "plans/‹slug›/test-report.md and .html agents read the .md, Gary reads the .html",
+   "type": "shape",
+   "w": 280,
+   "x": 3640,
+   "y": 400
+  },
   "p6": {
    "color": "purple",
    "h": 220,
@@ -567,7 +577,7 @@
   "k11": {
    "bends": [
     "v",
-    1230
+    1185.7705674305207
    ],
    "dash": true,
    "from": "b41",
@@ -847,7 +857,7 @@
   "k9": {
    "bends": [
     "v",
-    1190
+    1220.4103927038232
    ],
    "dash": true,
    "from": "b41",
@@ -861,7 +871,7 @@
    "color": "purple",
    "h": 220,
    "kind": "rounded",
-   "text": "**8a · Testing lead**\nRemoves doubles, merges overlaps, keeps the suite lean. Updates test tracing. After the final run, adds this release's section to the test summary report.",
+   "text": "**8a · Testing lead**\nRemoves doubles, merges overlaps, keeps the suite lean. Updates test tracing and the test summary report. Runs the report script to write the feature test report.",
    "type": "shape",
    "w": 200,
    "x": 3716.172487804878,
@@ -892,7 +902,7 @@
   "r7": {
    "bends": [
     "v",
-    1220
+    1256.9473436628257
    ],
    "dash": true,
    "from": "r5",
@@ -919,6 +929,14 @@
    "w": 464,
    "x": 538,
    "y": -270
+  },
+  "b49": {
+   "from": "b41",
+   "fromSide": "bottom",
+   "label": "generates from a real run",
+   "to": "b48",
+   "toSide": "top",
+   "type": "arrow"
   },
   "r1": {
    "color": "purple",

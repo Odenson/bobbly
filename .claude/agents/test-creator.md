@@ -15,7 +15,9 @@ Input: slug and group (ticket IDs). Read `plans/<slug>/tickets.md`,
 exit code 1 on failure; `Code.gs` is loaded with stubbed Google globals).
 Cover each requirement the group builds or changes: the normal case and the
 likely edge. Put the REQ ID in each test's name or comment. Add new rule cases
-to `test/test-rules.js`; use a new file under `test/` for other areas. Run them
+to `test/test-rules.js`; use a new file under `test/` for other areas. Add every new test
+file to the run lists in `.github/workflows/test.yml` and `publish-ui.yml`
+(`test-manifest.js` fails if a test file is missing from either). Run them
 and confirm they fail for the right reason (the feature is missing), not
 because of a typo. Do not touch app code.
 

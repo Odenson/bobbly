@@ -87,9 +87,9 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 ### T-09 — Docs: requirements.md REQ-107/108, ui-design.md
 - **Status:** ☐ todo
 - **Depends on:** T-05
-- **Covers:** REQ-107, REQ-108
+- **Covers:** REQ-107, REQ-108, REQ-084
 - **Files:** docs/requirements.md, docs/ui-design.md
-- **Do:** Add REQ-107 and REQ-108 after REQ-106 using the exact "add" wording. In `docs/ui-design.md` add the "Unread N" chip (after the category chips, preview only, first 100 scanned, not in "What I sorted") to the preview side sheet description.
+- **Do:** Add REQ-107 and REQ-108 after REQ-106 using the exact "add" wording. Edit REQ-084 as in requirements-changes.md (drop "`SCRIPT_VERSION` is not changed"). In `docs/ui-design.md` add the "Unread N" chip (after the category chips, preview only, first 100 scanned, not in "What I sorted") to the preview side sheet description.
 - **Done when:** entries match requirements-changes.md; ui-design.md describes the chip.
 
 ### T-10 — Script version bump

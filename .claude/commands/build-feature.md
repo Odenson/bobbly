@@ -75,7 +75,7 @@ it logs the deviation and why in `build.md` (it does not edit the spec).
 
 ## 6. Run tests
 
-Run `node test/test-rules.js` and any new test files. If tests fail, spawn
+Run **every** test file (`for f in test/test-*.js; do node $f || echo FAIL $f; done`), not only the new ones, so nothing existing breaks. If tests fail, spawn
 **test-creator** once with the failures. It judges whether the test or the code
 is wrong; a wrong test it fixes, wrong code goes back to the developer. Run
 again. **One round only.** If tests still fail, stop and tell the owner exactly
@@ -116,7 +116,7 @@ Then the next group. Do not push yet.
 
 ## 10. Ship
 
-1. Check `tech-spec.md` is marked as built and is complete. Mark every ticket `done` in `tickets.md`. Backlog status to
+1. Check `tech-spec.md` is marked as built and is complete. Mark every ticket `done` in `tickets.md`, except tickets marked `**Owner action:** yes` (deploying `Code.gs`, running a release, manual checks): leave those open and list them for the owner. Set them in the backlog line as `✅ built (<date>), owner steps still to do: <tickets>`, and record the manual checks as pending in the test summary report. Backlog status to
    `✅ built (<today>)`, with `- **Built:** PR #N`.
 2. Commit, push `build/<slug>` once, open a PR (template and attribution as the
    repo and session require), assign the owner, and subscribe to its activity.

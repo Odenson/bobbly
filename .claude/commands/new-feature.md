@@ -143,8 +143,15 @@ including a ticket to apply each core document change.
 4. Tell the owner, briefly: what the plan is (3–5 sentences), how many tickets,
    anything they should look at, and the files in `plans/<slug>/`.
 5. Make the final commit (see "Committing" below), then **push the branch**
-   (`git push -u origin plan/<slug>`). This is the only push, and only now that
-   the whole orchestration is complete. Say which branch it is on.
+   (`git push -u origin plan/<slug>`; use the branch the session requires if it
+   fixes one). This is the only push, and only now that the whole orchestration is
+   complete.
+6. **Land the plan on `main`.** Open a PR for the plan (template and attribution as
+   the repo and session require), assign the owner, and subscribe to its activity.
+   When CI is green, squash-merge it (standing permission from the owner; always
+   squash). If CI fails, fix the root cause. `/build-feature` branches from `main`,
+   so the plan must be merged before it can start. Tell the owner the PR and that
+   it is merged.
 
 ## Committing
 
@@ -161,8 +168,7 @@ one commit each time, with a clear message:
 - at close off: the backlog change
 
 Before the first commit, if you are on `main`, create and switch to a branch
-`plan/<slug>`. **Commit after each file, but do not push until close off (step 7). Never merge
-or open a PR unless the owner asks.**
+`plan/<slug>`. **Commit after each file, but do not push until close off (step 7).**
 
 ## Folder layout
 
@@ -182,7 +188,7 @@ plans/<slug>/
   ticket file should be easy to skim in a couple of minutes.
 - Planning only: no changes to app code, workflows or releases. The only git
   actions are committing plan files and backlog changes as they are written,
-  and one push at the end, as described above.
+  one push at the end, and the plan PR with its squash-merge, as described above.
 - Subagents get the slug and file paths, not your paraphrase of the plan; they
   read the files themselves.
 - If anything in the backlog item conflicts with the owner's answers, the

@@ -79,9 +79,9 @@
   "k7": {
    "dash": true,
    "from": "k5",
-   "fromSide": "left",
+   "fromSide": "bottom",
    "to": "k3",
-   "toSide": "right",
+   "toSide": "top",
    "type": "arrow"
   },
   "b39": {
@@ -116,7 +116,7 @@
    "color": "blue",
    "h": 220,
    "kind": "rounded",
-   "text": "**9 · Ship**\nChecks the tech spec is marked as built. Commit, push, open a pull request. The orchestrator approves and squash-merges. Tickets marked done.",
+   "text": "**9 · Ship**\nChecks the tech spec is built. Commit, push, PR, squash-merge. Tickets done. Tells Gary the test verdict from the summary report.",
    "type": "shape",
    "w": 200,
    "x": 4244.172487804878,
@@ -144,8 +144,8 @@
    "text": "Subagent",
    "type": "shape",
    "w": 220,
-   "x": 244,
-   "y": 680
+   "x": 3736.1724878048785,
+   "y": 1649.707100296688
   },
   "p18": {
    "from": "p5",
@@ -193,8 +193,8 @@
    "text": "**Decided:** 3 to 7 interview questions, asked one at a time with selectable options and room for his own answer. Each plan file is committed as soon as it is written, and again when updated (commit only). The branch is pushed once, at close off, when everything is complete.",
    "type": "text",
    "wrap": 900,
-   "x": 0,
-   "y": 820
+   "x": 3492.1724878048785,
+   "y": 1789.707100296688
   },
   "b38": {
    "color": "white",
@@ -240,8 +240,8 @@
    "text": "Skill step",
    "type": "shape",
    "w": 220,
-   "x": 0,
-   "y": 680
+   "x": 3492.1724878048785,
+   "y": 1649.707100296688
   },
   "b11": {
    "color": "white",
@@ -306,6 +306,16 @@
    "to": "b6",
    "toSide": "top",
    "type": "arrow"
+  },
+  "k10": {
+   "color": "white",
+   "h": 190,
+   "kind": "document",
+   "text": "**Test summary report**\ndocs/test-summary-report.md\nHow well tested each release is: counts, gaps, manual checks, verdict. One section per release.",
+   "type": "shape",
+   "w": 260,
+   "x": 2240,
+   "y": 1060
   },
   "p28": {
    "bends": [
@@ -414,11 +424,11 @@
    "type": "arrow"
   },
   "k5": {
-   "text": "**/build-feature reads and applies**\n- Tech designer: designs from the plan, tickets and core documents, then revises the tech spec to as built\n- Test creator: tests for the new and changed requirements and the spec\n- Developer and dev lead: tickets, plan, spec and core documents\n- Testing lead: keeps test traceability current\n- Requirements manager: updates requirements.md after tests pass",
+   "text": "**/build-feature reads and applies**\n- Tech designer: designs from the plan, tickets and core documents, then revises the tech spec to as built\n- Test creator: tests for the new and changed requirements and the spec\n- Developer and dev lead: tickets, plan, spec and core documents\n- Testing lead: keeps test traceability current and adds each release to the test summary report\n- Requirements manager: updates requirements.md after tests pass",
    "type": "text",
    "wrap": 500,
-   "x": 2400,
-   "y": 1060
+   "x": 1520,
+   "y": 712
   },
   "k3": {
    "color": "white",
@@ -553,6 +563,19 @@
    "wrap": 560,
    "x": 2744.172487804878,
    "y": -151.6081951219512
+  },
+  "k11": {
+   "bends": [
+    "v",
+    1230
+   ],
+   "dash": true,
+   "from": "b41",
+   "fromSide": "bottom",
+   "label": "adds release section",
+   "to": "k10",
+   "toSide": "bottom",
+   "type": "arrow"
   },
   "p19": {
    "from": "p6",
@@ -775,8 +798,8 @@
    "text": "File in the repo",
    "type": "shape",
    "w": 220,
-   "x": 732,
-   "y": 680
+   "x": 4224.172487804879,
+   "y": 1649.707100296688
   },
   "b33": {
    "groups": [
@@ -800,7 +823,7 @@
    "color": "purple",
    "h": 220,
    "kind": "rounded",
-   "text": "**6 · Dev lead**\nSanity check: too complex? Simpler way? Follows the tech spec? Any deprecated or end-of-life dependency? Notes go in build.md.",
+   "text": "**6 · Dev lead**\nSanity check: too complex? Follows the tech spec? Any end-of-life dependency? At the end also checks the summary report's numbers against the run.",
    "type": "shape",
    "w": 200,
    "x": 3452.172487804878,
@@ -818,8 +841,8 @@
    "size": "large",
    "text": "Key",
    "type": "text",
-   "x": 0,
-   "y": 620
+   "x": 3492.1724878048785,
+   "y": 1589.707100296688
   },
   "k9": {
    "bends": [
@@ -838,7 +861,7 @@
    "color": "purple",
    "h": 220,
    "kind": "rounded",
-   "text": "**8a · Testing lead**\nComparing new tests with all existing ones: removes doubles, merges overlaps, keeps the suite lean. Tests run once more.",
+   "text": "**8a · Testing lead**\nRemoves doubles, merges overlaps, keeps the suite lean. Updates test tracing. After the final run, adds this release's section to the test summary report.",
    "type": "shape",
    "w": 200,
    "x": 3716.172487804878,
@@ -924,8 +947,8 @@
    "text": "Gary is asked",
    "type": "shape",
    "w": 220,
-   "x": 488,
-   "y": 680
+   "x": 3980.1724878048785,
+   "y": 1649.707100296688
   },
   "p42": {
    "color": "blue",

@@ -103,7 +103,11 @@ Then the next group. Do not push yet.
   them lean, and updates `docs/test-traceability.md` for the requirements built.
   Run all tests again, then it adds this release's section to
   `docs/test-summary-report.md` (real counts, gaps, manual checks pending the
-  owner, verdict). Spawn **dev-lead** to check the report's numbers against the
+  owner, verdict). The testing lead also runs `node scripts/make-test-report.js <slug>`,
+  which runs every test file and writes the **feature test report**:
+  `plans/<slug>/test-report.md` (for agents) and `plans/<slug>/test-report.html`
+  (for the owner: verdict, requirements covered, every named check; failing files
+  open). It is generated, never hand-edited. Commit both in the same PR. Spawn **dev-lead** to check the report's numbers against the
   run you just did.
 - Spawn **requirements-manager in apply mode**: it updates
   `docs/requirements.md` to match what was built. Spawn the developer or
@@ -118,7 +122,7 @@ Then the next group. Do not push yet.
    repo and session require), assign the owner, and subscribe to its activity.
 3. When CI is green, squash-merge it (standing permission from the owner; always
    squash). If CI fails, fix the root cause; never skip a test.
-4. Tell the owner: what was built, where the technical specification is, what to try, the test verdict from `docs/test-summary-report.md`, and the PR. If `Code.gs` changed,
+4. Tell the owner: what was built, where the technical specification is, what to try, the test verdict from `docs/test-summary-report.md`, where to open `plans/<slug>/test-report.html`, and the PR. If `Code.gs` changed,
    remind them it needs **Deploy > Manage deployments > New version**. If the
    change should ship to the installed app, offer `/release-blobby`.
 

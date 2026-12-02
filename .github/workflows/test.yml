@@ -25,4 +25,5 @@ jobs:
       - run: node test/test-move-log.js
       - run: node test/test-google-auth.js
       - run: node test/test-sorter.js
+      - run: node test/test-report.js
       - run: node test/test-direct-e2e.js

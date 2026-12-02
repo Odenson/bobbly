@@ -14,7 +14,7 @@ Describes what is built today. Updated at build time, in the same PR as the code
 | Manifest builder | `scripts/make-ui-manifest.js` | Builds a version folder: the four UI files plus `ui-manifest.json` (SHA-256 per file). |
 | Publish workflow | `.github/workflows/publish-ui.yml` | On a push to `main` that touches a UI file, `Code.gs` or the manifest script: runs all tests, then publishes to `ui-published`. No installer, no Release. |
 | `ui-published` branch | GitHub | Immutable `<uiVersion>/` folders (UI files and `ui-manifest.json`) plus `latest.json` pointing to the newest. Created by the first publish. |
-| Tests | `test/` | `test-rules.js` loads `Code.gs` with stubbed Google globals. Other tests cover the UI updater, manifest, script version and `main.js` rules. |
+| Tests | `test/` | `test-rules.js` loads `Code.gs` with stubbed Google globals. Other tests cover the UI updater, manifest, script version and `main.js` rules. `scripts/make-test-report.js` runs them all and writes a feature test report (`.md` and `.html`) into the plan folder. |
 | CI | `.github/workflows/` | `test.yml` runs the tests on every PR and on main. `release.yml` builds the Windows installer and publishes a GitHub Release. |
 
 ## How they talk

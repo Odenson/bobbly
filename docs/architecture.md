@@ -24,7 +24,7 @@ Actions: `status`, `preview` (read only), `sort`, `undo`, `changes` (read only).
 The reply is JSON and carries `scriptVersion` (REQ-062). The URL and secret are held in the app's local settings and are
 never stored in this repo.
 
-Engine `direct`: `callApi(action)` in `main.js` hands the same five action names to `sorter.js`, which returns the same reply shape (no `scriptVersion`). The side sheet and `toPanel` views do not change. See "Direct engine" below.
+Engine `direct`: `callApi(action)` in `main.js` hands the same five action names to `sorter.js`, which returns the same reply shape (no `scriptVersion`). Preview items have the same shape on both engines: `{ id, from, subject, label, rule, unread }`. `unread` is a boolean: true if any message in the thread is unread (script version 2). An old script omits it, and it counts as false. The side sheet and `toPanel` views do not change. See "Direct engine" below.
 
 UI updates (main process only, HTTPS to `raw.githubusercontent.com`):
 1. Read `ui-published/latest.json` for the `uiVersion`.
@@ -60,7 +60,7 @@ Modules (all main process, none requires `electron` at top level; Electron parts
 
 Flow: renderer `cmd` -> `main.js` -> `callApi(action)` -> `sorter[action]()` -> `gmail-client` -> `google-auth.getAccessToken()` -> Google. `callApi` checks the action list first. On `direct` it skips the link and secret check and the script-version warning, and any error becomes plain text. The startup `status` call runs only on `script`. Nothing in the direct engine calls `script.google.com`, and nothing in the script engine calls Gmail.
 
-Rules are the same as `Code.gs`: up to 100 inbox threads without an `ai-*` label; replied-to set from sent mail of the last 365 days (up to 300 threads), kept in memory for 6 hours; promotions from `in:inbox category:promotions`; starred and draft from message labels. Preview makes no write call (missing labels are reported, not created).
+Rules are the same as `Code.gs`: up to 100 inbox threads without an `ai-*` label; replied-to set from sent mail of the last 365 days (up to 300 threads), kept in memory for 6 hours; promotions from `in:inbox category:promotions`; starred and draft from message labels. `unread` is true when any message in the thread has the `UNREAD` label; no extra Gmail call. Preview makes no write call (missing labels are reported, not created).
 
 ### Credentials
 - The client ID, client secret and refresh token live in one file, `userData/google-credentials.bin`, encrypted with Electron `safeStorage` (DPAPI on Windows, tied to the Windows user). If `safeStorage` is unavailable, nothing is saved; there is no plain-text fallback.

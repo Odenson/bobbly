@@ -21,7 +21,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 ## Tickets
 
 ### T-01 — Code.gs: unread flag on items
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** none
 - **Covers:** R1, REQ-106
 - **Files:** apps-script/Code.gs
@@ -29,7 +29,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** a preview from `Code.gs` returns items with a boolean `unread`; existing `test/test-code-gs.js` still passes.
 
 ### T-02 — Test: Code.gs unread
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-01
 - **Covers:** R1, REQ-106
 - **Files:** test/test-code-gs.js
@@ -37,7 +37,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** `node test/test-code-gs.js` passes with the new cases.
 
 ### T-03 — sorter.js: unread flag on items
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** none
 - **Covers:** R2, R5, REQ-106, REQ-094
 - **Files:** desktop-app/sorter.js
@@ -45,7 +45,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** direct-engine preview items carry a boolean `unread`; existing sorter tests pass.
 
 ### T-04 — Test: sorter unread and call count
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-03
 - **Covers:** R2, R5, REQ-106, REQ-094
 - **Files:** test/test-sorter.js, test/test-direct-e2e.js (only if its shape check needs `unread`)
@@ -53,7 +53,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** `node test/test-sorter.js` and `node test/test-direct-e2e.js` pass.
 
 ### T-05 — Docs: requirements.md for REQ-033 and REQ-106
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** none
 - **Covers:** REQ-033, REQ-106
 - **Files:** docs/requirements.md
@@ -61,7 +61,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** the two entries match requirements-changes.md word for word.
 
 ### T-06 — Docs: requirements.md REQ-094, architecture.md
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** none
 - **Covers:** REQ-094, R2
 - **Files:** docs/requirements.md, docs/architecture.md
@@ -69,7 +69,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** REQ-094 matches requirements-changes.md; architecture.md mentions `unread` in the items shape.
 
 ### T-07 — panel.js: Unread chip, filter, log reset
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** none
 - **Covers:** R3, R4, R6, REQ-107, REQ-108, REQ-033
 - **Files:** desktop-app/panel.js
@@ -77,7 +77,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** preview shows the chip with the right count, including `keep` items; picking it lists only unread items; the log view shows no chip and is not empty after Unread was picked.
 
 ### T-08 — Test: panel Unread chip
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-07
 - **Covers:** R3, R4, R6, R7, REQ-107, REQ-108
 - **Files:** test/test-panel-settings.js (or new test/test-panel-unread.js; if new, follow how existing tests load panel.js and check `package.json` test script/build.files rules)
@@ -85,15 +85,15 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** the panel test passes and fails if the chip filter or the log reset is removed.
 
 ### T-09 — Docs: requirements.md REQ-107/108, ui-design.md
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-05
-- **Covers:** REQ-107, REQ-108
+- **Covers:** REQ-107, REQ-108, REQ-084
 - **Files:** docs/requirements.md, docs/ui-design.md
-- **Do:** Add REQ-107 and REQ-108 after REQ-106 using the exact "add" wording. In `docs/ui-design.md` add the "Unread N" chip (after the category chips, preview only, first 100 scanned, not in "What I sorted") to the preview side sheet description.
+- **Do:** Add REQ-107 and REQ-108 after REQ-106 using the exact "add" wording. Edit REQ-084 as in requirements-changes.md (drop "`SCRIPT_VERSION` is not changed"). In `docs/ui-design.md` add the "Unread N" chip (after the category chips, preview only, first 100 scanned, not in "What I sorted") to the preview side sheet description.
 - **Done when:** entries match requirements-changes.md; ui-design.md describes the chip.
 
 ### T-10 — Script version bump
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-01, T-03
 - **Covers:** R1, R2, R5
 - **Files:** apps-script/Code.gs (line 18), desktop-app/main.js (line 37), test/test-script-version.js and any test asserting version 1
@@ -101,7 +101,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** both constants are 2; `test/` script-version and code-gs tests pass. A bump makes every PC warn until `Code.gs` is redeployed (T-13).
 
 ### T-11 — Traceability docs
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-02, T-04, T-08, T-09
 - **Covers:** REQ-033, REQ-094, REQ-106, REQ-107, REQ-108
 - **Files:** docs/test-traceability.md
@@ -109,7 +109,7 @@ Requirement changes: plans/unread-filter/requirements-changes.md
 - **Done when:** every new or changed REQ in this feature has a traceability row naming a real test file.
 
 ### T-12 — Full test run
-- **Status:** ☐ todo
+- **Status:** ✅ done
 - **Depends on:** T-02, T-04, T-08, T-10
 - **Covers:** R7, R5
 - **Files:** none

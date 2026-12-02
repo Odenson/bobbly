@@ -28,7 +28,7 @@ A 700px-wide sheet beside Blobby (on the left, or the right if no room). Header 
 
 | View | Content |
 |---|---|
-| Preview | Chips: To move, Junk, Subscriptions, Orders, To review, Staying in inbox, each with a count. Table: label, from, subject, why. Footer button "Sort these N". |
+| Preview | Chips: To move, Junk, Subscriptions, Orders, To review, Staying in inbox, each with a count. After them, an "Unread N" chip lists the unread emails among the first 100 scanned (any category, also shown under their own chip). It is a view only: the title, counts and "Sort these N" do not change. It is not shown in "What I sorted" or the Log. Table: label, from, subject, why. Footer button "Sort these N". |
 | Sorted | Table of what moved. Footer "Undo this batch" (two presses to confirm). |
 | Log | Latest 200 moves, newest first, chips by label, time column. Struck-through rows were put back. "Undo last batch". |
 | Settings | Web app link and secret, and (app 1.3.0 and newer) the Gmail controls below. Settings is shown first on a fresh install only when there is no saved link and no Google connection. The secret box hides its text; a **Show** checkbox (unchecked on every open) reveals it on screen only (REQ-075, REQ-076). Under the form: "Blobby <app version>" and "Look <code> (built in or downloaded)", where the code is 7 characters and omitted for the built-in look (REQ-077). Button "Check for a new look now" with a status line under it (REQ-078 to REQ-081, see below). The version lines and the button appear only if the app offers them (older app code hides them, REQ-083). Typed link and secret stay in the boxes during a check. |

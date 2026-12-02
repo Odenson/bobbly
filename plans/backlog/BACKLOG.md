@@ -146,11 +146,12 @@ Gary wants to see, add and change the sorting rules from inside Blobby on the ne
 
 ### B-012 — Unread filter in the review side sheet
 
-- **Status:** 📋 plan complete (2026-12-02)
+- **Status:** ✅ built (2026-12-02), owner steps still to do: T-13 (redeploy Code.gs, check the chip)
 - **Slug:** unread-filter
 - **Kind:** feature
 - **Area:** side sheet
 - **Added:** 2026-12-02
 - **Plan:** plans/unread-filter/
+- **Built:** PR #42
 
 Gary wants another filter chip in Blobby's side sheet for emails that are unread in the inbox, so he can see what he hasn't read yet. It only needs to cover the emails the scan already looks at (the first 100), not the whole inbox. An unread email still shows under its own category as well.

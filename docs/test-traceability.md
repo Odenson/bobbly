@@ -28,7 +28,8 @@ Test names refer to cases in `test/test-rules.js` by sender and subject. "CI" me
 | REQ-021 | News bulk; Bob personal; Calendar agenda | review, keep, review. |
 | REQ-022 | all `t()` cases print the rule | Output shows rule; not asserted. |
 | REQ-023 | none (gap) | `scan_` not tested. |
-| REQ-030, 032 to 036, 038, 039 | none (gap) | UI is checked by hand. |
+| REQ-030, 032, 034 to 036, 038, 039 | none (gap) | UI is checked by hand. |
+| REQ-033 | `test-panel-unread.js` | Preview side sheet filters by category chip and by the "Unread N" chip (see REQ-107); other chips list and count as before. Rest of the sheet is checked by hand. |
 | REQ-037 | `test-main-gmail.js` | Settings opens on first start only with no link and no Google client or connection; not when either exists. |
 | REQ-031 | `test-orbit.js` | All four buttons exist with their commands; clicking one runs its command. Visibility rules: REQ-067 to 071. |
 | REQ-050 | `test-app-update.js` | Source checks: 4 h interval, start check before the timer, install on quit kept, skipped when not packaged. `test-main-ui.js` checks the UI timers are 4 h. Real update flow: manual step 4. |
@@ -66,7 +67,7 @@ Test names refer to cases in `test/test-rules.js` by sender and subject. "CI" me
 | REQ-081 | `test-panel-settings.js`; `test-main-ui.js` | Panel: button disabled while running, second click starts nothing. Main: second call returns `busy` with no second download; flag cleared after success, failure and throw. |
 | REQ-082 | `test-app-update.js`; `test-ui-update.js` | Preload `apiLevel` equals `API_LEVEL` and both are 4. `test-manifest.js` CLI takes `apiLevel` from `API_LEVEL`. Level-3 app rejects level-4 look: REQ-059. |
 | REQ-083 | `test-panel-settings.js` | No `getVersions`, no `checkUiNow`, or neither: that part is hidden; Save still saves link and secret. |
-| REQ-084 | `test-code-gs.js` | Cases (a) default secret (wins even with a token), (b) no or empty token, (c) wrong token: three different messages, nothing runs, `scriptVersion` present, `SCRIPT_VERSION` still 1. Live redeploy: owner step. |
+| REQ-084 | `test-code-gs.js` | Cases (a) default secret (wins even with a token), (b) no or empty token, (c) wrong token: three different messages, nothing runs, `scriptVersion` present on each reply (now 2 after the REQ-106 bump; the old "not changed" sentence is gone). Live redeploy: owner step. |
 | REQ-085 | `test-app-update.js` | `package.json` version is 1.3.0, above 1.2.0; lockfile agrees. |
 | REQ-086 | `test-main-ui.js` | `ui:versions` and `ui:check-now` return only the listed fields, take no input, log no secret or link; preload passes no arguments. |
 | REQ-087 | `test-main-gmail.js`; `test-panel-settings.js`; `test-direct-e2e.js` | `engine:get` defaults to script (old, missing or unknown value); `engine:set` persists across restart, keeps other keys, refuses other values; `cfg:set` keeps `engine`. Panel: engine choice, default, saves only on change. E2E: direct engine works with no link. |
@@ -76,7 +77,7 @@ Test names refer to cases in `test/test-rules.js` by sender and subject. "CI" me
 | REQ-091 | `test-google-auth.js`; `test-main-gmail.js` | Scope constant is `gmail.modify`; only that scope string appears in source and in the sign-in URL. |
 | REQ-092 | `test-google-auth.js` | Refresh token stored only through `safeStorage`; no plain-text fallback; `NO_ENCRYPTION` message when unavailable; access token never written. Real key store: owner check (T-21). |
 | REQ-093 | `test-google-auth.js`; `test-main-gmail.js`; `test-panel-settings.js` | Revoke call, token deleted even if revoke fails, forget or keep client. Main: "Connected as" address in status. Panel: connected and not-connected text, Disconnect and Forget. |
-| REQ-094 | `test-sorter.js`; `test-direct-e2e.js` | Each of the five actions returns the `Code.gs` fields; end to end through `callApi` with the real sorter, client and log (network stubbed). |
+| REQ-094 | `test-sorter.js`; `test-direct-e2e.js` | Each of the five actions returns the `Code.gs` fields, and each preview item has exactly `id`, `label`, `from`, `subject`, `rule`, `unread` (REQ-106); end to end through `callApi` with the real sorter, client and log (network stubbed). |
 | REQ-095 | `test-classify.js` | `classify.js` against `Code.gs` on about 50k generated fixtures: same decision and rule; fails on drift. |
 | REQ-096 | `test-gmail-client.js`; `test-sorter.js`; `test-direct-e2e.js` | Client exposes only the seven listed calls; `modifyThread` accepts only `ai-*` add with `INBOX` remove (or reverse) for learned label IDs; `createLabel` only the four names; source scan for trash, delete, spam, send, draft and unsubscribe paths, with positive and negative cases. |
 | REQ-097 | `test-move-log.js`; `test-sorter.js` | Each move appended before the next thread; one failure counted and the run continues; log write failure stops the run; truncated last line repaired. |
@@ -88,5 +89,8 @@ Test names refer to cases in `test/test-rules.js` by sender and subject. "CI" me
 | REQ-103 | `test-panel-settings.js` | Any of the six bridge calls missing: new controls not drawn, link and secret still save. |
 | REQ-104 | none (manual) | Docs only. Read `docs/SETUP.md` Part 1b; check no client ID, secret or token is in the repo (manual step 5). |
 | REQ-105 | `test-main-ui.js` | `build.files` lists every new module and the old files; every local `require` in `main.js` and its modules is listed; check fails if a module is removed. |
+| REQ-106 | `test-code-gs.js`; `test-sorter.js`; `test-main-ui.js` | `Code.gs` `scan_`/`summarise_`: unread thread true, read false, missing field (older data) false, keep items too, counts, `wouldMove` and `samples` unchanged. Direct engine: `UNREAD` on any message gives true, boolean on every item, same Gmail calls and one `getThread` per thread (no extra request), sort still moves unread threads. `SCRIPT_VERSION` and `EXPECTED_SCRIPT_VERSION` are 2. Real `isUnread()` on Apps Script: manual check (owner redeploys). |
+| REQ-107 | `test-panel-unread.js` | Chip "Unread N" after the category chips, counts every category incl. keep, lists exactly unread items, unread item still under its own chip and To move, other counts, title, `wouldMove` and "Sort these N" unchanged, missing `unread` counts 0, no `innerHTML`. Seeing the chip in the app: manual check (owner). |
+| REQ-108 | `test-panel-unread.js` | Log has no Unread chip; opening it after Unread was picked shows the full log; log category chips still filter. |
 
 Gaps are known and accepted until a ticket closes them.

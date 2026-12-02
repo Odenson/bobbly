@@ -143,3 +143,13 @@ The direct Gmail engine (B-009) stores its Google sign-in with Electron's synchr
 - **Added:** 2026-11-30
 
 Gary wants to see, add and change the sorting rules from inside Blobby on the new direct Gmail engine, instead of editing the rule lists in code and waiting for a release. This matters because new senders keep turning up in the review pile and each one currently needs a code change. No direction yet on how rules should be shown or stored.
+
+### B-012 — Unread filter in the review side sheet
+
+- **Status:** 💡 idea (2026-12-02)
+- **Slug:** unread-filter
+- **Kind:** feature
+- **Area:** side sheet
+- **Added:** 2026-12-02
+
+Gary wants another filter chip in Blobby's side sheet for emails that are unread in the inbox, so he can see what he hasn't read yet. It only needs to cover the emails the scan already looks at (the first 100), not the whole inbox. An unread email still shows under its own category as well.

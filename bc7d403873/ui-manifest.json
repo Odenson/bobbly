@@ -1,0 +1,11 @@
+{
+  "uiVersion": "bc7d403873",
+  "apiLevel": 4,
+  "expectedScriptVersion": 2,
+  "files": {
+    "index.html": "7f70916853f516ef492d3cf2772f75080483450445c0eb1b5494c9f1fce4b0d4",
+    "renderer.js": "5139b0fbc40e83bfea4e9b654eeb01728740ded4b9f557fdbe91582bd2f61354",
+    "panel.html": "ed6ecea6a60338d331060cd473f7478f9b4afc9340fb969401c2cca65fd09ce9",
+    "panel.js": "d449eabb8019d8e2e6b51a149e26295fbaf324329ccbad48d04ecd64ad1b9d80"
+  }
+}

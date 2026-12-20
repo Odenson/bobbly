@@ -155,3 +155,13 @@ Gary wants to see, add and change the sorting rules from inside Blobby on the ne
 - **Built:** PR #42
 
 Gary wants another filter chip in Blobby's side sheet for emails that are unread in the inbox, so he can see what he hasn't read yet. It only needs to cover the emails the scan already looks at (the first 100), not the whole inbox. An unread email still shows under its own category as well.
+
+### B-013 — Change a suggested label in the preview
+
+- **Status:** ✅ built (2026-12-20), not yet released (v1.5.0, apiLevel 5)
+- **Slug:** relabel-suggestion
+- **Kind:** feature
+- **Area:** side sheet, direct Gmail engine
+- **Added:** 2026-12-20
+
+Gary wants to click the suggested label on a preview row and change it to another standard label or a free-text label before pressing Sort. Direct engine only; the Apps Script engine would need a Code.gs redeploy and is being retired. Choices are not remembered as rules (see B-011).

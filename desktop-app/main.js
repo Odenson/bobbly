@@ -141,11 +141,11 @@ function tryApplyUi() {
 
 // Only these actions are ever sent to the script. Nothing here can delete or send mail.
 const ACTIONS = ['status', 'preview', 'sort', 'undo', 'changes'];
-async function callApi(action) {
+async function callApi(action, arg) {
   const cfg = readCfg();
   if (!ACTIONS.includes(action)) return { error: 'Unknown action' };
   if (engineOf() === 'direct') {
-    try { return await getDirect().sorter[action](); } catch (e) { return { error: describeError(e) }; }
+    try { return await getDirect().sorter[action](arg); } catch (e) { return { error: describeError(e) }; }
   }
   if (!cfg.url || !cfg.token) return { error: 'Open settings (the gear) and add the web app link and secret first.' };
   try {
@@ -168,24 +168,24 @@ async function callApi(action) {
   }
 }
 
-async function work(action, thinking, panelText) {
+async function work(action, thinking, panelText, arg) {
   busy = true; mood('thinking', thinking); toPanel({ type: 'working', text: panelText });
-  const r = await callApi(action);
+  const r = await callApi(action, arg);
   busy = false;
   if (!r || r.error) { const m = (r && r.error) || 'Something went wrong.'; mood('oops', m); toPanel({ type: 'error', text: m }); return null; }
   return r;
 }
 
-async function cmd(name) {
+async function cmd(name, arg) {
   if (busy) return;
   if (name === 'settings') { toPanel({ type: 'settings', cfg: readCfg() }); return; }
   if (name === 'preview' || name === 'sort') {
     const r = await work('preview', 'Having a look. Nothing will change.', 'Looking through your inbox...');
     if (!r) return;
     mood('idle', r.wouldMove ? `I'd sort ${r.wouldMove} of ${r.scanned}. Nothing has moved.` : 'Nothing to sort right now!');
-    toPanel({ type: 'preview', data: r, intent: name });
+    toPanel({ type: 'preview', data: r, intent: name, editable: engineOf() === 'direct' });
   } else if (name === 'sort-run') {
-    const r = await work('sort', 'Sorting...', 'Sorting your emails...');
+    const r = await work('sort', 'Sorting...', 'Sorting your emails...', arg && typeof arg === 'object' ? arg : undefined);
     if (!r) return;
     mood('happy', `Done! Sorted ${r.moved} emails.`);
     toPanel({ type: 'sorted', data: r });
@@ -202,7 +202,7 @@ async function cmd(name) {
   }
 }
 
-ipcMain.on('cmd', (_e, name) => { if (typeof name === 'string') cmd(name); });
+ipcMain.on('cmd', (_e, name, arg) => { if (typeof name === 'string') cmd(name, arg); });
 ipcMain.handle('cfg:get', () => readCfg());
 ipcMain.handle('cfg:set', (_e, cfg) => {
   cfg = cfg || {};

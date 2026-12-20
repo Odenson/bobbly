@@ -1,6 +1,8 @@
 const sheet = document.getElementById('sheet');
-const NAMES = { junk: 'Junk', subs: 'Subscriptions', orders: 'Orders', review: 'To review', keep: 'Staying in inbox' };
+const NAMES = { junk: 'Junk', subs: 'Subscriptions', orders: 'Orders', review: 'To review', keep: 'Staying in inbox', custom: 'Your labels' };
 let view = null, filter = null, undoArmed = false;
+let overrides = {}, editingId = null; // owner's label choices in the preview (B-013): id -> 'junk'|...|'keep' or { text }
+const CHOICES = [['junk', 'Junk'], ['subs', 'Subscriptions'], ['orders', 'Orders'], ['review', 'To review'], ['keep', 'Leave in inbox']];
 
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -46,19 +48,61 @@ function chips(keys, counts, total, current, onPick, allLabel, extra) {
   return row;
 }
 
+function effective(it) {
+  const o = overrides[it.id];
+  if (!o) return it;
+  if (typeof o === 'string') return Object.assign({}, it, { label: o, custom: false, edited: true });
+  return Object.assign({}, it, { label: o.text, custom: true, edited: true });
+}
+function pickLabel(v, id, choice) { // choice: a standard key, or { text }
+  const orig = (v.data.items || []).find((i) => i.id === id);
+  if (orig && typeof choice === 'string' && choice === orig.label && !orig.custom) delete overrides[id]; else overrides[id] = choice;
+  editingId = null; showPreview(v);
+}
+function editorCell(v, it) {
+  const sel = el('select', { 'aria-label': 'Change label' });
+  CHOICES.forEach(([k, n]) => sel.append(el('option', { value: k }, n)));
+  sel.append(el('option', { value: '_other' }, 'Other (type your own)...'));
+  const known = CHOICES.some(([k]) => k === it.label) && !it.custom;
+  sel.value = known ? it.label : '_other';
+  const txt = el('input', { class: 'lblin', placeholder: 'Label name', maxlength: '40', 'aria-label': 'Your own label name' });
+  if (it.custom) txt.value = it.label;
+  const set = el('button', { class: 'btn no', type: 'button' }, 'Set');
+  const box = el('div', { class: 'edit' }, sel, txt, set, el('button', { class: 'btn no', type: 'button', onclick: () => { editingId = null; showPreview(v); } }, 'Cancel'));
+  const sync = () => { const o = sel.value === '_other'; txt.hidden = !o; set.hidden = !o; };
+  sel.onchange = () => { if (sel.value === '_other') { sync(); txt.focus && txt.focus(); } else pickLabel(v, it.id, sel.value); };
+  const commit = () => { const t = txt.value.trim(); if (t) pickLabel(v, it.id, { text: t }); };
+  set.onclick = commit;
+  txt.onkeydown = (e) => { if (e.key === 'Enter') commit(); else if (e.key === 'Escape') { e.stopPropagation(); editingId = null; showPreview(v); } };
+  sync();
+  return el('td', { class: 'ed', onclick: (e) => e.stopPropagation && e.stopPropagation() }, box);
+}
+function labelCol(v) {
+  return { h: 'Label', cell: (it) => {
+    if (editingId === it.id) return editorCell(v, it);
+    const k = it.custom ? 'custom' : labelKey(it.label);
+    const tag = el('span', { class: 'tag t-' + k }, (it.custom ? it.label : NAMES[k] || it.label) + (it.edited ? ' \u270e' : ''));
+    if (!v.editable) return el('td', {}, tag);
+    const b = el('button', { class: 'tagbtn', type: 'button', title: 'Change this label', onclick: (e) => { e.stopPropagation(); editingId = it.id; showPreview(v); } }, tag);
+    return el('td', {}, b);
+  } };
+}
+
 function showPreview(v) {
-  const d = v.data, items = d.items || [];
+  const d = v.data, items = (d.items || []).map(effective);
   const moving = items.filter((i) => i.label !== 'keep');
-  const counts = {}; items.forEach((i) => { counts[i.label] = (counts[i.label] || 0) + 1; });
+  const counts = {}; items.forEach((i) => { const k = i.custom ? 'custom' : i.label; counts[k] = (counts[k] || 0) + 1; });
   const unread = items.filter((i) => i.unread).length;
   filter = filter || 'all';
-  const shown = filter === 'all' ? moving : filter === 'unread' ? items.filter((i) => i.unread) : items.filter((i) => i.label === filter);
+  if (filter === 'custom' && !counts.custom) filter = 'all';
+  const shown = filter === 'all' ? moving : filter === 'unread' ? items.filter((i) => i.unread) : filter === 'custom' ? items.filter((i) => i.custom) : items.filter((i) => i.label === filter && !i.custom);
   const title = v.intent === 'sort' ? `Ready to sort ${moving.length} emails` : `I'd sort ${moving.length} of ${d.scanned} emails`;
-  const foot = el('div', { class: 'foot' }, el('span', {}, 'Nothing moves until you press Sort. Click a row to open it in Gmail.'),
-    moving.length ? el('button', { class: 'btn', onclick: () => window.blobby.cmd('sort-run') }, `Sort these ${moving.length}`) : '');
+  const hint = v.editable ? 'Nothing moves until you press Sort. Click a label to change it, or a row to open it in Gmail.' : 'Nothing moves until you press Sort. Click a row to open it in Gmail.';
+  const foot = el('div', { class: 'foot' }, el('span', {}, hint),
+    moving.length ? el('button', { class: 'btn', onclick: () => window.blobby.cmd('sort-run', v.editable ? overrides : undefined) }, `Sort these ${moving.length}`) : '');
   render(header(title, 'Check the list, then press Sort'),
-    chips(['junk', 'subs', 'orders', 'review', 'keep'], counts, moving.length, filter, (k) => { filter = k; showPreview(v); }, 'To move', { key: 'unread', text: 'Unread ' + unread }),
-    table(shown, d.account, [colLabel, colFrom, colSubj, colRule]), foot);
+    chips(['junk', 'subs', 'orders', 'review'].concat(counts.custom ? ['custom'] : [], ['keep']), counts, moving.length, filter, (k) => { filter = k; showPreview(v); }, 'To move', { key: 'unread', text: 'Unread ' + unread }),
+    table(shown, d.account, [labelCol(v), colFrom, colSubj, colRule]), foot);
 }
 
 function undoButton(text) {
@@ -239,6 +283,7 @@ function showSettings(v) {
 
 window.blobby.onView((v) => {
   if (!view || view.type !== v.type) { filter = null; }
+  if (v.type === 'preview') { overrides = {}; editingId = null; }
   view = v; undoArmed = false;
   if (v.type === 'working') render(header('Blobby'), msg(v.text, true));
   else if (v.type === 'error') render(header('Oops'), msg(v.text));

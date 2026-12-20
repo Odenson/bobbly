@@ -19,16 +19,54 @@ function header(msg, name) {
 }
 function stripFrom(s) { return s.replace(/<.*>/, '').trim() || s; }
 
+// Owner's label choices from the preview (B-013): { threadId: 'junk'|'subs'|'orders'|'review'|'keep' | { text: 'My label' } }.
+// Anything malformed is dropped. A typed label may not clash with Gmail's own labels.
+const RESERVED = ['inbox', 'sent', 'draft', 'drafts', 'spam', 'trash', 'starred', 'important', 'unread', 'chat', 'chats', 'all mail', 'category'];
+const MAX_LABEL = 40;
+function cleanOverrides(o) {
+  const out = {};
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  Object.keys(o).forEach(function (id) {
+    const v = o[id];
+    if (typeof v === 'string') { if (v === 'keep' || LABELS[v]) out[id] = v; return; }
+    if (!v || typeof v.text !== 'string') return;
+    const t = v.text.replace(/\s+/g, ' ').trim();
+    if (!t || t.length > MAX_LABEL || /[\u0000-\u001f\/\\]/.test(t)) return;
+    const low = t.toLowerCase();
+    if (RESERVED.indexOf(low) >= 0 || low.indexOf('category/') === 0) return;
+    out[id] = { text: t };
+  });
+  return out;
+}
+// Applies choices to scanned rows. A typed name equal to a standard label name counts as that standard label.
+function applyOverrides(rows, overrides) {
+  return rows.map(function (r) {
+    const v = overrides[r.id];
+    if (!v) return r;
+    const c = Object.assign({}, r, { rule: 'you chose this label' });
+    if (typeof v === 'string') { c.action = v; return c; }
+    const std = KEYS.filter(function (k) { return LABELS[k].toLowerCase() === v.text.toLowerCase(); })[0];
+    if (std) { c.action = std; return c; }
+    c.action = 'custom'; c.custom = v.text;
+    return c;
+  });
+}
+function labelNameOf(row) { return row.action === 'custom' ? row.custom : LABELS[row.action]; }
+
 function summarise(rows, mode, account) {
   const counts = { junk: 0, subs: 0, orders: 0, review: 0, keep: 0 };
   const samples = { junk: [], subs: [], orders: [], review: [] };
   rows.forEach(function (r) {
-    counts[r.action]++;
+    counts[r.action] = (counts[r.action] || 0) + 1;
     if (samples[r.action] && samples[r.action].length < 6) samples[r.action].push({ from: stripFrom(r.from), subject: r.subject, rule: r.rule });
   });
-  const items = rows.map(function (r) { return { id: r.id, from: stripFrom(r.from), subject: r.subject, label: r.action, rule: r.rule, unread: !!r.unread }; });
+  const items = rows.map(function (r) {
+    const it = { id: r.id, from: stripFrom(r.from), subject: r.subject, label: r.action === 'custom' ? r.custom : r.action, rule: r.rule, unread: !!r.unread };
+    if (r.action === 'custom') it.custom = true;
+    return it;
+  });
   return { mode: mode, account: account, scanned: rows.length, counts: counts, samples: samples, items: items,
-    wouldMove: counts.junk + counts.subs + counts.orders + counts.review };
+    wouldMove: rows.length - counts.keep };
 }
 
 function createSorter(opts) {
@@ -38,15 +76,15 @@ function createSorter(opts) {
   let repliedCache = null; // { set, at }
 
   function guard(fn) {
-    return async function () {
-      try { return await fn(); } catch (e) { return { error: describeError(e) }; }
+    return async function (a) {
+      try { return await fn(a); } catch (e) { return { error: describeError(e) }; }
     };
   }
   function exclusive(fn) {
-    return async function () {
+    return async function (a) {
       if (running) return { error: BUSY };
       running = true;
-      try { return await fn(); } finally { running = false; }
+      try { return await fn(a); } finally { running = false; }
     };
   }
 
@@ -136,7 +174,7 @@ function createSorter(opts) {
     return r;
   });
 
-  const sort = guard(exclusive(async function () {
+  const sort = guard(exclusive(async function (overrides) {
     const me = await account();
     const ids = await labelMap();
     for (let i = 0; i < KEYS.length; i++) {
@@ -144,21 +182,27 @@ function createSorter(opts) {
       if (!ids[n]) ids[n] = (await gmail.createLabel(n)).id;
     }
     const s = await scan(me);
+    s.rows = applyOverrides(s.rows, cleanOverrides(overrides));
+    const lowIds = {};
+    Object.keys(ids).forEach(function (n) { lowIds[n.toLowerCase()] = ids[n]; });
     const r = summarise(s.rows, 'sort', me);
     const runId = 'run-' + now().toISOString();
     let moved = 0, failed = 0, stopped = null;
     for (let i = 0; i < s.rows.length && !stopped; i++) {
       const row = s.rows[i];
       if (row.action === 'keep') continue;
+      const name = labelNameOf(row);
       try {
-        await gmail.modifyThread(row.id, { add: [ids[LABELS[row.action]]], remove: ['INBOX'] });
+        let lid = ids[name] || lowIds[name.toLowerCase()];
+        if (!lid) { lid = (await gmail.createLabel(name)).id; ids[name] = lid; lowIds[name.toLowerCase()] = lid; }
+        await gmail.modifyThread(row.id, { add: [lid], remove: ['INBOX'] });
       } catch (e) {
         if (stops(e)) stopped = e; else failed++;
         continue;
       }
       moved++;
       try {
-        log.appendMove({ runId: runId, time: now().toISOString(), id: row.id, from: row.from, subject: row.subject, label: LABELS[row.action], rule: row.rule });
+        log.appendMove({ runId: runId, time: now().toISOString(), id: row.id, from: row.from, subject: row.subject, label: name, rule: row.rule });
       } catch (e) {
         return { error: 'Moved ' + moved + ', then the move log could not be written, so I stopped. Undo may miss the last one.' };
       }
@@ -200,7 +244,7 @@ function createSorter(opts) {
     return { mode: 'changes', account: me, items: log.latestChanges(200) };
   });
 
-  return { status: status, preview: preview, sort: sort, undo: undo, changes: changes };
+  return { status: status, preview: preview, sort: function (o) { return sort(o); }, undo: undo, changes: changes };
 }
 
-module.exports = { createSorter: createSorter };
+module.exports = { createSorter: createSorter, cleanOverrides: cleanOverrides };

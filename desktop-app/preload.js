@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('blobby', {
-  cmd: (n) => ipcRenderer.send('cmd', n),
+  cmd: (n, a) => ipcRenderer.send('cmd', n, a),
   onMood: (f) => ipcRenderer.on('mood', (_e, d) => f(d)),
   onView: (f) => ipcRenderer.on('view', (_e, d) => f(d)),
   getCfg: () => ipcRenderer.invoke('cfg:get'),
@@ -22,5 +22,5 @@ contextBridge.exposeInMainWorld('blobby', {
   googleSaveClient: (c) => ipcRenderer.invoke('google:save-client', c),
   googleConnect: () => ipcRenderer.invoke('google:connect'),
   googleDisconnect: (o) => ipcRenderer.invoke('google:disconnect', o),
-  apiLevel: 4 // must equal API_LEVEL in ui-update.js
+  apiLevel: 5 // must equal API_LEVEL in ui-update.js
 });

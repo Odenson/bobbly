@@ -79,7 +79,7 @@ function makeGmail(o) {
     try {
       if (g.beforeModify) await g.beforeModify(id);
       const ai = ch.add[0] === 'INBOX' ? ch.remove[0] : ch.add[0];
-      if (ch.add.length !== 1 || ch.remove.length !== 1 || !known[ai] || aiIds().indexOf(ai) < 0) throw new Error('label not learned via listLabels/createLabel, or bad change');
+      if (ch.add.length !== 1 || ch.remove.length !== 1 || !known[ai] || (aiIds().indexOf(ai) < 0 && !labels.some(l => l.id === ai))) throw new Error('label not learned via listLabels/createLabel, or bad change');
       if (g.failModify) { const e = g.failModify(id, ch); if (e) throw e; }
       const t = threads[id];
       if (!t) throw gerr('HTTP', 404);
@@ -535,6 +535,35 @@ async function t(name, fn) {
     const m = mk({ failProfile: new SyntaxError('Unexpected token < in JSON Bearer abc123') });
     const r = await m.sorter.preview();
     check(r.error === describeError(new SyntaxError('x')) && r.error.indexOf('abc123') < 0, 'REQ-101 unknown error becomes the generic text, without the raw message');
+  });
+
+  // ------------------------------------------------------------ B-013 owner label choices
+  await t('sort with label choices', async () => {
+    const g = makeGmail({ empty: true });
+    g.add('o-1', [msg('Shop <deals@randomshop.com>', 'Sale one', ['INBOX'])], true);
+    g.add('o-2', [msg('Shop <deals@randomshop.com>', 'Sale two', ['INBOX'])], true);
+    g.add('o-3', [msg('Shop <deals@randomshop.com>', 'Sale three', ['INBOX'])], true);
+    g.add('o-4', [msg('Shop <deals@randomshop.com>', 'Sale four', ['INBOX'])], true);
+    const m = mk({ gmail: g });
+    const r = await m.sorter.sort({ 'o-1': 'subs', 'o-2': { text: 'Hobby stuff' }, 'o-3': 'keep', 'o-4': { text: 'Inbox' }, 'nope': 'junk' });
+    check(!r.error && r.moved === 3, 'B-013 moved 3 (' + JSON.stringify(r) + ')');
+    const mods = g.calls.filter(c => c.fn === 'modifyThread');
+    check(!mods.some(c => c.id === 'o-3'), 'B-013 "keep" stays in the inbox');
+    const hobby = g.labelId('Hobby stuff');
+    check(!!hobby && JSON.stringify(mods.find(c => c.id === 'o-2')).indexOf(hobby) > 0, 'B-013 typed label created and applied');
+    check(JSON.stringify(mods.find(c => c.id === 'o-1')).indexOf(g.labelId(LABELS.subs)) > 0, 'B-013 standard choice applied');
+    check(!g.labelId('Inbox'), 'B-013 reserved Gmail name is ignored, thread gets its own rule label');
+    const logged = lines(m.file).filter(x => x.id === 'o-2');
+    check(logged.length === 1 && logged[0].label === 'Hobby stuff', 'B-013 move log records the typed label name');
+    const it = r.items.find(i => i.id === 'o-2');
+    check(it.label === 'Hobby stuff' && it.custom === true, 'B-013 reply item carries the typed label');
+    const u = await m.sorter.undo();
+    check(u.restored === 3, 'B-013 undo puts all three back (' + JSON.stringify(u) + ')');
+  });
+  await t('cleanOverrides drops junk', async () => {
+    const { cleanOverrides } = require('../desktop-app/sorter.js');
+    eq(cleanOverrides({ a: 'bogus', b: { text: '  ' }, c: { text: 'x'.repeat(41) }, d: { text: 'a/b' }, e: { text: 'Spam' }, f: { text: ' Ok  label ' }, g: 'junk' }), { f: { text: 'Ok label' }, g: 'junk' }, 'B-013 cleanOverrides');
+    eq(cleanOverrides(null), {}, 'B-013 null'); eq(cleanOverrides([1]), {}, 'B-013 array');
   });
 
   console.log((fail ? 'FAILED ' + fail + ' of ' : 'passed all ') + count + ' checks');

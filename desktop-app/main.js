@@ -116,11 +116,16 @@ function mood(m, msg) {
 
 // Background UI check (start and every 4 h). A new verified UI is applied only when idle.
 let checkingNow = false; // shared by the scheduled check and the Settings button so they never overlap
+let currentCheck = null; // promise of the running check, so the Settings button can wait for it instead of failing
+const CHECK_CAP_MS = 45000; // a check can never hold the flag longer than this
+const withCap = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('check timed out')), CHECK_CAP_MS).unref())]);
 async function checkUiUpdate() {
   if (checkingNow) return;
   checkingNow = true;
   let r;
-  try { r = await checkAndInstall({ userDataDir: app.getPath('userData') }); } catch (e) { return; } finally { checkingNow = false; }
+  const run = withCap(checkAndInstall({ userDataDir: app.getPath('userData'), retryMs: 5000 }));
+  currentCheck = run.catch(() => {});
+  try { r = await run; } catch (e) { return; } finally { checkingNow = false; currentCheck = null; }
   if (r.ok) { if (r.changed) { pendingUi = true; tryApplyUi(); } return; }
   if (r.reason === 'api-level') {
     if (!apiLevelShown) { apiLevelShown = true; mood('idle', "There's a newer look, but I need an app update first."); }
@@ -265,10 +270,11 @@ ipcMain.handle('ui:versions', () => {
   return { app: app.getVersion(), ui: m && typeof m.uiVersion === 'string' ? m.uiVersion.slice(0, 7) : null, source: uiSource.source };
 });
 ipcMain.handle('ui:check-now', async () => {
+  if (checkingNow && currentCheck) await currentCheck; // wait for the background check, then run our own
   if (checkingNow) return { status: 'busy' };
   checkingNow = true;
   try {
-    const r = await checkAndInstall({ userDataDir: app.getPath('userData'), retryMs: 2000 });
+    const r = await withCap(checkAndInstall({ userDataDir: app.getPath('userData'), retryMs: 2000 }));
     if (r.ok && r.changed) { pendingUi = true; return { status: 'ready' }; } // applied on panel hide
     if (r.ok) return { status: pendingUi ? 'ready' : 'latest' };
     return { status: r.reason === 'api-level' ? 'needs-app-update' : 'failed' };

@@ -252,7 +252,7 @@ function showSettings(v) {
   ];
   if (typeof window.blobby.getVersions === 'function') {
     const info = el('div', { class: 'vers' });
-    parts.push(info);
+    parts.unshift(info); // top of Settings so the version is easy to find
     Promise.resolve().then(() => window.blobby.getVersions()).then((r) => {
       if (!r) return;
       const look = r.ui && r.source !== 'builtin' ? 'Look ' + r.ui + ' (downloaded)' : 'Look (built in)';

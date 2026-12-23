@@ -1,4 +1,6 @@
-const { app, BrowserWindow, ipcMain, screen, session, shell, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, session, shell, safeStorage, net } = require('electron');
+// Chromium's network stack (Windows proxy, certificate store, IPv6 fallback), not Node's fetch.
+const netFetch = (u, o) => (net && net.fetch ? net.fetch(u, o) : fetch(u, o));
 const fs = require('fs');
 const path = require('path');
 const { checkAndInstall, pickUiDir, clearCacheOnAppChange } = require('./ui-update');
@@ -18,8 +20,8 @@ const engineOf = () => (readCfg().engine === 'direct' ? 'direct' : 'script');
 let direct = null;
 function getDirect() {
   if (direct) return direct;
-  const auth = createAuth({ dir: app.getPath('userData'), safeStorage });
-  const gmail = createGmail({ getToken: (o) => auth.getAccessToken([GMAIL_MODIFY], o && o.force ? { force: true } : undefined) });
+  const auth = createAuth({ dir: app.getPath('userData'), safeStorage, fetch: netFetch });
+  const gmail = createGmail({ fetch: netFetch, getToken: (o) => auth.getAccessToken([GMAIL_MODIFY], o && o.force ? { force: true } : undefined) });
   const log = createLog(path.join(app.getPath('userData'), 'move-log.jsonl'));
   direct = { auth, gmail, log, sorter: createSorter({ gmail, log }) };
   return direct;
@@ -153,7 +155,7 @@ async function callApi(action, arg) {
     if (u.protocol !== 'https:' || u.hostname !== 'script.google.com') return { error: 'The link must be a script.google.com web app link.' };
     u.searchParams.set('action', action);
     u.searchParams.set('token', cfg.token);
-    const res = await fetch(u, { signal: AbortSignal.timeout(300000) });
+    const res = await netFetch(u.toString(), { signal: AbortSignal.timeout(300000) });
     const text = await res.text();
     let r;
     try { r = JSON.parse(text); } catch (e) { return { error: 'Google did not return data. Check the web app is deployed for "Anyone".' }; }
@@ -164,7 +166,8 @@ async function callApi(action, arg) {
     }
     return r;
   } catch (err) {
-    return { error: 'Could not reach Google: ' + (err && err.message || err) };
+    const why = (err && err.cause && (err.cause.code || err.cause.message)) || (err && err.message) || err;
+    return { error: 'Could not reach Google: ' + why };
   }
 }
 

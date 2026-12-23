@@ -1,6 +1,5 @@
-const { app, BrowserWindow, ipcMain, screen, session, shell, safeStorage, net } = require('electron');
-// Chromium's network stack (Windows proxy, certificate store, IPv6 fallback), not Node's fetch.
-const netFetch = (u, o) => (net && net.fetch ? net.fetch(u, o) : fetch(u, o));
+const { app, BrowserWindow, ipcMain, screen, session, shell, safeStorage } = require('electron');
+const { netFetch } = require('./net'); // the single network path (see net.js)
 const fs = require('fs');
 const path = require('path');
 const { checkAndInstall, pickUiDir, clearCacheOnAppChange } = require('./ui-update');

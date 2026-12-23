@@ -97,9 +97,9 @@ function clearCacheOnAppChange({ userDataDir, appVersion }) {
   return true;
 }
 
-async function defaultFetch(url) {
+async function defaultFetch(url, netFetch = require('./net').netFetch) {
   if (!validUrl(url)) throw new Error('blocked url');
-  const res = await fetch(url, { signal: AbortSignal.timeout(10000), redirect: 'error' });
+  const res = await netFetch(url, { signal: AbortSignal.timeout(10000), redirect: 'error' });
   if (res.status !== 200) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
   const chunks = []; let n = 0;
   for await (const c of res.body) {
@@ -161,7 +161,7 @@ async function attempt(fetchFn, userDataDir) {
   return { ok: true, changed: true, uiVersion: ver };
 }
 
-async function checkAndInstall({ fetchFn = defaultFetch, userDataDir, sleep, retryMs = 30000 }) {
+async function checkAndInstall({ netFetch, fetchFn = (u) => defaultFetch(u, netFetch), userDataDir, sleep, retryMs = 30000 }) {
   sleep = sleep || (ms => new Promise(r => setTimeout(r, ms)));
   let err;
   for (let i = 0; i < 2; i++) {

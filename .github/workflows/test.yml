@@ -12,6 +12,7 @@ jobs:
         with: { node-version: 24 }
       - run: node test/test-rules.js
       - run: node test/test-ui-update.js
+      - run: node test/test-net-single-path.js
       - run: node test/test-manifest.js
       - run: node test/test-script-version.js
       - run: node test/test-code-gs.js

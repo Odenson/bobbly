@@ -22,7 +22,7 @@ function gmailError(status, code, extra) {
 function createGmail(opts) {
   opts = opts || {};
   const getToken = opts.getToken;
-  const doFetch = opts.fetch || globalThis.fetch;
+  const doFetch = opts.fetch || require('./net').netFetch;
   const base = (opts.baseUrl || BASE).replace(/\/+$/, '');
   const concurrency = opts.concurrency || 5;
   const sleep = opts.sleep || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };

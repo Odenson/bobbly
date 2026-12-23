@@ -368,6 +368,18 @@ t('REQ-055 clearCacheOnAppChange: a cache installed after the wipe survives the 
   ok(fs.existsSync(path.join(d, 'index.html')), 'cache removed on same-version start');
 });
 
+t('REQ-055 look check uses the injected Electron net.fetch, not Node fetch', async () => {
+  const urls = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('Node fetch must not be used'); };
+  try {
+    const nf = async (u) => { urls.push(u); return { status: 404, body: (async function* () {})() }; };
+    const r = await U.checkAndInstall({ netFetch: nf, userDataDir: tmp(), sleep: async () => {}, retryMs: 0 });
+    ok(urls.length > 0 && urls[0].startsWith(BASE), 'injected fetch not called with the ui-published address');
+    ok(!/Node fetch/.test(JSON.stringify(r)), 'Node fetch was used');
+  } finally { globalThis.fetch = orig; }
+});
+
 (async () => {
   for (const [name, fn] of tests) {
     if (!U && !name.includes('package.json')) { fail++; console.log('FAIL ' + name + ' -> ui-update.js missing'); continue; }

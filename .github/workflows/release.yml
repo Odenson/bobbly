@@ -36,6 +36,17 @@ jobs:
         run: |
           V=$(node -p "require('./package.json').version")
           if [ "v$V" != "${GITHUB_REF_NAME}" ]; then echo "Tag ${GITHUB_REF_NAME} does not match package.json version $V"; exit 1; fi
+      # The Run workflow button has no tag, so electron-builder would create the release and the tag together;
+      # GitHub rejects that first try ("Published releases must have a valid tag") and leaves a half release.
+      # Create the tag first so the release always has a valid one.
+      - name: Create the version tag (Run workflow button only)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null 2>&1; then echo "Tag v$V already exists"; else
+            git tag "v$V" && git push origin "v$V"
+          fi
       - run: npm ci
       - run: npx electron-builder --win nsis --x64 --publish always
         env:

@@ -1,6 +1,5 @@
-const { app, BrowserWindow, ipcMain, screen, session, shell, safeStorage, net } = require('electron');
-// Chromium's network stack (Windows proxy, certificate store, IPv6 fallback), not Node's fetch.
-const netFetch = (u, o) => (net && net.fetch ? net.fetch(u, o) : fetch(u, o));
+const { app, BrowserWindow, ipcMain, screen, session, shell, safeStorage } = require('electron');
+const { netFetch } = require('./net'); // the single network path (see net.js)
 const fs = require('fs');
 const path = require('path');
 const { checkAndInstall, pickUiDir, clearCacheOnAppChange } = require('./ui-update');
@@ -121,7 +120,7 @@ async function checkUiUpdate() {
   if (checkingNow) return;
   checkingNow = true;
   let r;
-  try { r = await checkAndInstall({ netFetch, userDataDir: app.getPath('userData') }); } catch (e) { return; } finally { checkingNow = false; }
+  try { r = await checkAndInstall({ userDataDir: app.getPath('userData') }); } catch (e) { return; } finally { checkingNow = false; }
   if (r.ok) { if (r.changed) { pendingUi = true; tryApplyUi(); } return; }
   if (r.reason === 'api-level') {
     if (!apiLevelShown) { apiLevelShown = true; mood('idle', "There's a newer look, but I need an app update first."); }
@@ -269,7 +268,7 @@ ipcMain.handle('ui:check-now', async () => {
   if (checkingNow) return { status: 'busy' };
   checkingNow = true;
   try {
-    const r = await checkAndInstall({ netFetch, userDataDir: app.getPath('userData'), retryMs: 2000 });
+    const r = await checkAndInstall({ userDataDir: app.getPath('userData'), retryMs: 2000 });
     if (r.ok && r.changed) { pendingUi = true; return { status: 'ready' }; } // applied on panel hide
     if (r.ok) return { status: pendingUi ? 'ready' : 'latest' };
     return { status: r.reason === 'api-level' ? 'needs-app-update' : 'failed' };

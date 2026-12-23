@@ -97,9 +97,9 @@ function clearCacheOnAppChange({ userDataDir, appVersion }) {
   return true;
 }
 
-async function defaultFetch(url, netFetch) {
+async function defaultFetch(url, netFetch = require('./net').netFetch) {
   if (!validUrl(url)) throw new Error('blocked url');
-  const res = await (netFetch || fetch)(url, { signal: AbortSignal.timeout(10000), redirect: 'error' });
+  const res = await netFetch(url, { signal: AbortSignal.timeout(10000), redirect: 'error' });
   if (res.status !== 200) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
   const chunks = []; let n = 0;
   for await (const c of res.body) {

@@ -50,7 +50,7 @@ function createAuth(opts) {
   opts = opts || {};
   const dir = opts.dir;
   const safeStorage = opts.safeStorage;
-  const doFetch = opts.fetch;
+  const doFetch = opts.fetch || require('./net').netFetch;
   const authBase = opts.authBase || 'https://accounts.google.com';
   const tokenBase = opts.tokenBase || 'https://oauth2.googleapis.com';
   const timeoutMs = opts.timeoutMs || 300000;

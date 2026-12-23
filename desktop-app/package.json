@@ -1,6 +1,6 @@
 {
   "name": "blobby",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Blobby, a little desktop helper that sorts Gmail using rules (no AI).",
   "main": "main.js",
   "scripts": {
